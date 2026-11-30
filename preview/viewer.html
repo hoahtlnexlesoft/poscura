@@ -101,6 +101,26 @@
   .exitdesk:hover { background:rgba(31,139,255,.22); border-color:rgba(31,139,255,.55); }
   .exitdesk:focus-visible { outline:2px solid #1f8bff; outline-offset:2px; }
   .full .exitdesk { display:inline-flex; }
+  /* macOS traffic lights: glyphs show when the pointer is over the group, like the real thing */
+  .tlg { display:flex; gap:8px; position:relative; z-index:8; }
+  .tlg i { position:relative; width:12px; height:12px; border-radius:50%; cursor:default; box-shadow:inset 0 0 0 .5px rgba(0,0,0,.25); }
+  .tlg i[data-tl=close] { background:#ff5f57; } .tlg i[data-tl=min] { background:#febc2e; } .tlg i[data-tl=zoom] { background:#28c840; }
+  .tlg i::after { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font:700 10px/1 -apple-system,system-ui,sans-serif; color:rgba(0,0,0,.55); opacity:0; transition:opacity .1s; }
+  .tlg i[data-tl=close]::after { content:"×"; font-size:11px; } .tlg i[data-tl=min]::after { content:"−"; } .tlg i[data-tl=zoom]::after { content:"+"; }
+  .tlg.zoomed i[data-tl=zoom]::after { content:"–"; }
+  .tlg:hover i::after { opacity:1; }
+  .tlg i:active { filter:brightness(.8); }
+  /* zoomed desktop app window takes the whole browser window, like a maximised Mac window */
+  body.macmax .left, body.macmax .right { display:none; }
+  body.macmax .center { position:fixed; top:0; left:0; bottom:0; right:54px; padding:0 !important; }
+  /* minimise / close: the window shrinks into the dock and comes back from it */
+  .holder { transition:opacity .28s ease, transform .32s cubic-bezier(.4,0,.2,1); transform-origin:50% 100%; }
+  .holder.gone { opacity:0; transform:translateY(38vh) scale(.08); pointer-events:none; }
+  .dock { position:absolute; left:50%; bottom:22px; transform:translateX(-50%) translateY(16px); opacity:0; pointer-events:none; display:flex; align-items:center; gap:10px; padding:8px 14px 8px 8px; border-radius:18px; background:rgba(28,33,43,.72); backdrop-filter:blur(18px); border:1px solid rgba(255,255,255,.1); box-shadow:0 18px 40px -16px rgba(0,0,0,.7); color:#eef2fa; font:600 13px/1 Quicksand,system-ui,sans-serif; cursor:pointer; transition:opacity .25s ease .1s, transform .25s ease .1s, background .15s; }
+  .dock.show { opacity:1; transform:translateX(-50%); pointer-events:auto; }
+  .dock:hover { background:rgba(40,48,62,.85); }
+  .dock b { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#1f8bff,#18c29c); box-shadow:inset 0 1px 0 rgba(255,255,255,.25); }
+  .dock small { display:block; margin-top:3px; font-weight:500; font-size:11px; color:#8b97ad; }
 </style>
 </head>
 <body>
@@ -113,6 +133,7 @@
 <button type="button" class="exitdesk" id="exitdesk" title="Back to phone and foldable previews"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>Mobile devices</button>
 <section class="center" id="center">
   <div class="holder" id="holder"><div class="scaler" id="scaler"></div></div>
+  <button type="button" class="dock" id="dock" title="Open Poscura"><b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></b><span>Poscura<small id="dockhint">Click to restore</small></span></button>
 </section>
 
 <section class="right">
@@ -318,8 +339,8 @@
       // macOS app window: unified dark title bar with traffic lights, no device bezel
       ow = d.w; oh = d.h + 38; sl = 0; st = 38; radius = 12; scr = "0 0 12px 12px"; top = 0; bot = 0;
       bg = "#14171d";
-      extra = '<div style="position:absolute;left:0;right:0;top:0;height:38px;display:flex;align-items:center;padding:0 16px;gap:8px;border-bottom:1px solid rgba(255,255,255,.06);border-radius:12px 12px 0 0;background:linear-gradient(180deg,#1d2129,#161920)">' +
-        '<i style="width:12px;height:12px;border-radius:50%;background:#ff5f57;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.25)"></i><i style="width:12px;height:12px;border-radius:50%;background:#febc2e;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.25)"></i><i style="width:12px;height:12px;border-radius:50%;background:#28c840;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.25)"></i>' +
+      extra = '<div data-titlebar style="position:absolute;left:0;right:0;top:0;height:38px;display:flex;align-items:center;padding:0 16px;gap:8px;border-bottom:1px solid rgba(255,255,255,.06);border-radius:12px 12px 0 0;background:linear-gradient(180deg,#1d2129,#161920)">' +
+        '<span class="tlg' + (state.macPrev ? ' zoomed' : '') + '"><i data-tl="close" title="Close"></i><i data-tl="min" title="Minimize"></i><i data-tl="zoom" title="Zoom"></i></span>' +
         '<span style="position:absolute;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.55);font:600 13px/1 -apple-system,\'SF Pro Text\',system-ui,sans-serif">Poscura</span></div>';
       // resize grips: right edge, bottom edge and corner, like a real Mac window
       extra += '<div data-rz="e" title="Drag to resize" style="position:absolute;top:38px;right:-6px;bottom:10px;width:12px;cursor:ew-resize;z-index:5"></div>' +
@@ -401,9 +422,51 @@
       document.body.style.cursor = "";
       if (frame) frame.style.pointerEvents = "";
       if (lab) lab.style.display = "none";
+      delete state.macPrev; document.body.classList.remove("macmax"); var tl = scaler.querySelector(".tlg"); if (tl) tl.classList.remove("zoomed");
       save(); buildPhoneKeep();
     }
     document.addEventListener("pointermove", move); document.addEventListener("pointerup", up);
+  });
+  // ---------- desktop app window buttons: close, minimise, zoom ----------
+  function setMacSize(w, h) {
+    state.macSize = { w: w, h: h };
+    var dev_ = scaler.querySelector(".device"), scr = dev_ && dev_.querySelector(".screen");
+    if (dev_) { dev_.style.width = w + "px"; dev_.style.height = (h + 38) + "px"; }
+    if (scr) { scr.style.width = w + "px"; scr.style.height = h + "px"; }
+    save(); buildPhoneKeep();
+  }
+  function zoomMac() {
+    var tl = scaler.querySelector(".tlg");
+    if (state.macPrev) { var p = state.macPrev; delete state.macPrev; document.body.classList.remove("macmax"); if (tl) tl.classList.remove("zoomed"); setMacSize(p.w, p.h); return; }
+    var c = document.getElementById("center"), d = dev();
+    state.macPrev = { w: d.w, h: d.h };
+    if (tl) tl.classList.add("zoomed");
+    // the window grows to fill the whole browser window (never below the app's minimum size)
+    document.body.classList.add("macmax");
+    setMacSize(Math.max(800, Math.min(2560, Math.floor(c.clientWidth - 24))), Math.max(520, Math.min(1600, Math.floor(c.clientHeight - 24 - 38))));
+  }
+  var closed = false;
+  function hideMac(close) {
+    closed = close;
+    holder.classList.add("gone");
+    document.getElementById("dockhint").textContent = close ? "Click to open" : "Click to restore";
+    document.getElementById("dock").classList.add("show");
+  }
+  function showMac() {
+    document.getElementById("dock").classList.remove("show");
+    holder.classList.remove("gone");
+    if (closed) { closed = false; go(state.path, true); } // closed apps start again
+  }
+  document.getElementById("dock").addEventListener("click", showMac);
+  scaler.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-tl]"); if (!b || dev().kind !== "macapp") return;
+    var t = b.getAttribute("data-tl");
+    if (t === "zoom") zoomMac(); else hideMac(t === "close");
+  });
+  // double-click the title bar zooms, as on macOS
+  scaler.addEventListener("dblclick", function (e) {
+    if (dev().kind !== "macapp" || !e.target.closest("[data-titlebar]") || e.target.closest("[data-tl]")) return;
+    zoomMac();
   });
   // rebuild the frame chrome at the new size without reloading the app inside it
   function buildPhoneKeep() {
@@ -492,6 +555,8 @@
     var b = e.target.closest("button"); if (!b || b.dataset.id === state.dev) return;
     if (b.dataset.id !== "desk") state.lastPhone = b.dataset.id;
     state.dev = b.dataset.id; save(); renderDevices(); buildPhone(); go(state.path, true);
+    document.getElementById("dock").classList.remove("show"); holder.classList.remove("gone"); closed = false;
+    document.body.classList.toggle("macmax", state.dev === "mac" && !!state.macPrev);
   });
   document.getElementById("exitdesk").addEventListener("click", function () {
     state.dev = state.lastPhone && state.lastPhone !== "desk" ? state.lastPhone : "ip16pm";
@@ -510,6 +575,7 @@
   window.addEventListener("resize", layout);
 
   renderDevices();
+  if (state.dev === "mac" && state.macPrev) document.body.classList.add("macmax");
   buildPhone();
   go(state.path || "/", true);
 })();
