@@ -241,7 +241,11 @@
   function dev() {
     var d = DEVICES.filter(function (d) { return d.id === state.dev; })[0];
     // the desktop app window can be resized by dragging its corner; remember the size
-    if (d && d.kind === "macapp" && state.macSize) d = Object.assign({}, d, { w: Math.max(800, state.macSize.w), h: state.macSize.h });
+    if (d && d.kind === "macapp" && state.macSize) {
+      // never bigger than the screen it is on (a size saved on a larger browser window is clamped)
+      var a = avail(), k = macScale();
+      d = Object.assign({}, d, { w: Math.min(Math.max(800, Math.floor(a.w / k)), Math.max(800, state.macSize.w)), h: Math.min(Math.max(520, Math.floor(a.h / k) - 38), state.macSize.h) });
+    }
     return d;
   }
 
@@ -407,10 +411,14 @@
     var lab = document.getElementById("rzlabel");
     if (frame) frame.style.pointerEvents = "none"; // keep receiving moves over the app
     document.body.style.cursor = getComputedStyle(g).cursor;
+    // the window is centred, so it grows on both sides: double the pointer delta to keep the edge under the cursor;
+    // and it can't grow past the screen it sits on
+    var a = avail(), maxW = Math.max(800, Math.floor(a.w / sc)), maxH = Math.max(520, Math.floor(a.h / sc) - 38);
     function move(ev) {
       var w = w0, h = h0;
-      if (mode !== "s") w = Math.round(Math.min(2560, Math.max(800, w0 + (ev.clientX - x0) / sc)));
-      if (mode !== "e") h = Math.round(Math.min(1600, Math.max(520, h0 + (ev.clientY - y0) / sc)));
+      if (mode !== "s") w = Math.round(Math.min(maxW, Math.max(800, w0 + 2 * (ev.clientX - x0) / sc)));
+      if (mode !== "e") h = Math.round(Math.min(maxH, Math.max(520, h0 + 2 * (ev.clientY - y0) / sc)));
+      holder.style.width = w * sc + "px"; holder.style.height = (h + 38) * sc + "px";
       var dev_ = g.closest(".device"), scr = dev_ && dev_.querySelector(".screen");
       if (dev_) { dev_.style.width = w + "px"; dev_.style.height = (h + 38) + "px"; }
       if (scr) { scr.style.width = w + "px"; scr.style.height = h + "px"; }
@@ -443,7 +451,8 @@
     if (tl) tl.classList.add("zoomed");
     // the window grows to fill the whole browser window (never below the app's minimum size)
     document.body.classList.add("macmax");
-    setMacSize(Math.max(800, Math.min(2560, Math.floor(c.clientWidth - 24))), Math.max(520, Math.min(1600, Math.floor(c.clientHeight - 24 - 38))));
+    var a = avail(), s = macScale();
+    setMacSize(Math.max(800, Math.floor(a.w / s)), Math.max(520, Math.floor(a.h / s) - 38));
   }
   var closed = false;
   function hideMac(close) {
@@ -474,12 +483,17 @@
     document.getElementById("meta").textContent = "Poscura app prototype · " + d.w + " × " + d.h + " " + d.unit + " · drag the window edge to resize";
   }
 
+  function avail() {
+    var c = document.getElementById("center"), narrow = window.innerWidth <= 980;
+    return { w: c.clientWidth - 24, h: narrow ? window.innerHeight * 0.85 : c.clientHeight - 32 };
+  }
+  // the desktop app window keeps one zoom level (set by its default 1280×800 size), like a real screen:
+  // resizing makes the window bigger or smaller on screen instead of shrinking everything inside it
+  function macScale() { var a = avail(); return Math.max(0.3, Math.min(1, a.w / 1280, a.h / 838)); }
   function layout() {
     if (!size) { scaler.style.transform = ""; holder.style.width = ""; holder.style.height = ""; return; }
-    var c = document.getElementById("center");
-    var narrow = window.innerWidth <= 980;
-    var availW = c.clientWidth - 24, availH = narrow ? window.innerHeight * 0.85 : c.clientHeight - 32;
-    var s = Math.min(1, availW / size.w, availH / size.h);
+    var a = avail(), availW = a.w, availH = a.h;
+    var s = dev().kind === "macapp" ? Math.min(macScale(), availW / size.w, availH / size.h) : Math.min(1, availW / size.w, availH / size.h);
     s = Math.max(0.3, s);
     scaler.style.transform = "scale(" + s + ")";
     holder.style.width = size.w * s + "px";
