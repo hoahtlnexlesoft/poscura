@@ -141,7 +141,7 @@
   <h2>Device</h2>
   <div class="devices" id="devices"></div>
   <div class="meta" id="meta"></div>
-  <div class="orient" id="frameopt" title="Option for the client: camera frame on open foldables"><span class="fo-l">Camera</span><button type="button" data-f="wide">4:3</button><button type="button" data-f="cinema">16:9</button><button type="button" data-f="tall">9:16</button></div>
+  <div class="orient" id="frameopt" title="Option for the client: camera frame on open foldables"><span class="fo-l">Camera</span><button type="button" data-f="wide">4:3</button><button type="button" data-f="tall">9:16</button></div>
   <div class="orient" id="orient"><button type="button" data-o="portrait">Portrait</button><button type="button" data-o="landscape">Landscape</button></div>
   <div class="tools">
     <button id="reload" type="button">Reload screen</button>
@@ -205,6 +205,7 @@
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
   var state = store.get("pv.v2", { dev:"ip16pm", path:"/" });
+  if (state.frame && state.frame !== "tall") state.frame = ""; // only 4:3 (default) and 9:16 remain
   // a shared link opens that screen on that device: /?device=zfold#/account?tab=plan
   (function () {
     var q = new URLSearchParams(location.search).get("device");
