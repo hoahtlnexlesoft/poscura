@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-/** true on the desktop app (any window width, like Slack) or a desktop browser ≥1200px wide */
+/** true on the desktop app and on a computer's browser (any window width, like Slack — see lib/desktopDevice.ts), or any screen ≥1200px wide */
 const Q = "(min-width: 1200px)";
 const app = () => typeof document !== "undefined" && document.documentElement.dataset.desktop === "1";
 const sub = (f: () => void) => {

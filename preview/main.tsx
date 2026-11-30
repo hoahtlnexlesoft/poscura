@@ -37,14 +37,15 @@ import "../src/styles.css";
   }
 })();
 
-type Boot = { layout?: string; side?: boolean; auth?: boolean; desktop?: boolean };
+type Boot = { layout?: string; side?: boolean; auth?: boolean; desktop?: boolean; web?: boolean };
 let boot: Boot = {};
 try { boot = JSON.parse(window.name || "{}"); } catch {}
 if (boot.layout) document.documentElement.dataset.layout = boot.layout;
 // iPhone Duo: toolbar and tab bar live on the trailing edge (Apple HIG, "Designing for iPhone Duo")
 if (boot.side) document.documentElement.dataset.side = "1";
 // Desktop app window: desktop UI at every width, like Slack (the browser build still switches at 1200px)
-if (boot.desktop) document.documentElement.dataset.desktop = "1";
+// Desktop browser on a computer: same — the sidebar stays when the window is narrowed (see src/lib/desktopDevice.ts)
+if (boot.desktop || boot.web) document.documentElement.dataset.desktop = "1";
 
 const AUTH_KEY = "poscura.auth";
 const DEMO_USER = { email: "sam@poscura.app", firstName: "Sam", lastName: "Miller", initials: "SM", plan: "Freemium" };

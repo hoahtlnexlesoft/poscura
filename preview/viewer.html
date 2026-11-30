@@ -505,7 +505,7 @@
     // a new frame, named before it loads, so the app reads its options on start-up
     var nf = document.createElement("iframe");
     nf.title = "Poscura"; nf.id = "app";
-    nf.name = JSON.stringify({ layout: view().layout || "", side: !!view().side, auth: auth, desktop: view().kind === "macapp" });
+    nf.name = JSON.stringify({ layout: view().layout || "", side: !!view().side, auth: auth, desktop: view().kind === "macapp", web: view().kind === "desktop" });
     nf.src = "app.html#" + path;
     frame.replaceWith(nf);
     frame = nf;
