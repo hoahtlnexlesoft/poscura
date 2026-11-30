@@ -333,3 +333,12 @@ html[data-desktop] .page-head { margin: -1.75rem -2rem 0; padding: 1.75rem 2rem 
 /* where pinned side panes stop: under the app bar, or at the top when a sub page hides it */
 :root { --pin-top: 72px; }
 /* pages with a pinned page header keep 72px; notifications has none on wide screens (its own class) */
+
+/* Wide tool pages (Posture Monitor on desktop): no centred column, one 28px gutter on all four sides */
+@media (min-width: 700px) {
+  html[data-desktop] main:has([data-page-wide]) { padding: 28px !important; }
+}
+@media (min-width: 1200px) {
+  main:has([data-page-wide]) { padding: 28px !important; }
+}
+main > div:has(> [data-page-wide]) { max-width: none !important; }

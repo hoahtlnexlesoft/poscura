@@ -51,6 +51,7 @@ export const btn = {
 };
 
 /** wide desktop content column */
-export const Page = ({ children, className }: { children: ReactNode; className?: string }) => (
-  <div className={cn("mx-auto w-full max-w-[1180px]", className)}>{children}</div>
+/** `wide`: fills the window with the same 28px gutter on every side (tool screens like Posture Monitor) */
+export const Page = ({ children, className, wide }: { children: ReactNode; className?: string; wide?: boolean }) => (
+  <div data-page-wide={wide ? "" : undefined} className={cn("mx-auto w-full", wide ? "max-w-none" : "max-w-[1180px]", className)}>{children}</div>
 );
