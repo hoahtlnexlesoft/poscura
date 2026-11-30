@@ -111,7 +111,7 @@ export function DeskPostureMonitor({ initialReport }: { initialReport?: boolean 
 
       <DiscomfortDialog open={discomfort} onClose={() => setDiscomfort(false)} onSubmit={() => { setDiscomfort(false); setReport(true); }} onSkip={() => { setDiscomfort(false); setReport(true); }} />
       <CameraSettingDialog open={camOpen} onClose={() => setCamOpen(false)} onConnect={(s) => setCam(s)} />
-      <SetupGuideDialog open={guideOpen} onOpenChange={setGuideOpen} variant="wide" />
+      <SetupGuideDialog open={guideOpen} onOpenChange={setGuideOpen} variant="wide" onStart={() => { setLeft(SESSION); setRunning(true); }} />
     </Page>
   );
 }

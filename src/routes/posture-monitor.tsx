@@ -170,7 +170,7 @@ function MobilePostureMonitor() {
 
       <DiscomfortDialog open={showDiscomfort} onClose={() => setShowDiscomfort(false)} onSubmit={handleDone} onSkip={handleDone} />
       <CameraSettingDialog open={showCameraSetting} onClose={() => setShowCameraSetting(false)} onConnect={(s) => setCameraSource(s)} />
-      <SetupGuideDialog open={guideOpen} onOpenChange={setGuideOpen} variant={setupGuideVariant()} />
+      <SetupGuideDialog open={guideOpen} onOpenChange={setGuideOpen} variant={setupGuideVariant()} onStart={handleStart} />
     </div>
   );
 }
