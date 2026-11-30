@@ -94,11 +94,11 @@ export function DeskPostureMonitor({ initialReport }: { initialReport?: boolean 
 
         <Panel className="flex min-h-0 flex-col" title="History" action={
           <button onClick={() => { setSpin(true); setTimeout(() => setSpin(false), 900); }} aria-label="Refresh" className={cn(btn.icon, "h-8 w-8")}><RotateCw className={cn("h-3.5 w-3.5", spin && "animate-spin")} /></button>
-        } bodyClass="mac-scroll min-h-0 flex-1 overflow-y-auto px-3 pb-3 max-[1099px]:max-h-[420px]">
-          <ul className="space-y-1">
+        } bodyClass="mac-scroll min-h-0 flex-1 overflow-y-auto px-4 pb-4 max-[1099px]:max-h-[420px]">
+          <ul className="space-y-2">
             {HISTORY.map((h, i) => (
               <li key={i}>
-                <button onClick={() => setReport(true)} className="group flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+                <button onClick={() => setReport(true)} className="group flex w-full items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.015] px-3 py-2.5 text-left transition hover:border-white/[0.14] hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
                   <SegGauge value={h.score} size={72} segments={5} />
                   <div className="min-w-0 flex-1">
                     <div className="text-[14px] font-semibold">{h.date}</div>
