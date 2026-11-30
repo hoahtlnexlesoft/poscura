@@ -12,7 +12,7 @@ export function setupGuideVariant(forceWide = false): "wide" | "phone" {
   return d.side === "1" || d.desktop === "1" ? "wide" : "phone";
 }
 
-const SRC = { wide: "media/setup-guide-desktop.mp4", phone: "media/setup-guide-mobile.mp4" };
+const SRC = { wide: "media/setup-guide-desktop.mp4", phone: "media/setup-guide-mobile.mp4?v=3" };
 
 /** Setup Guide: plays the camera set-up clip in a popup (a bottom sheet on phones). */
 export function SetupGuideDialog({ open, onOpenChange, variant, onStart }: {
