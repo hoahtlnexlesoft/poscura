@@ -78,8 +78,8 @@ export function DeskPostureMonitor({ initialReport }: { initialReport?: boolean 
         </div>
       </section>
 
-      {/* ---------- right: same height as the stage — time left on top, history fills the rest and scrolls ---------- */}
-      <div className="sticky top-7 flex h-[calc(100dvh-68px)] min-h-[460px] flex-col gap-5 max-[1099px]:static max-[1099px]:h-auto">
+      {/* ---------- right: time left, then history at its own height (scrolls only if it would run past the stage) ---------- */}
+      <div className="sticky top-7 flex max-h-[calc(100dvh-68px)] flex-col gap-5 max-[1099px]:static max-[1099px]:max-h-none">
         <Panel bodyClass="p-5">
           <div className="flex items-center gap-3">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary"><Clock className="h-4 w-4" /></span>
@@ -92,7 +92,7 @@ export function DeskPostureMonitor({ initialReport }: { initialReport?: boolean 
           <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/[0.06]"><div className="h-full w-[3%] rounded-full bg-gradient-to-r from-primary to-secondary" /></div>
         </Panel>
 
-        <Panel className="flex min-h-0 flex-1 flex-col" title="History" action={
+        <Panel className="flex min-h-0 flex-col" title="History" action={
           <button onClick={() => { setSpin(true); setTimeout(() => setSpin(false), 900); }} aria-label="Refresh" className={cn(btn.icon, "h-8 w-8")}><RotateCw className={cn("h-3.5 w-3.5", spin && "animate-spin")} /></button>
         } bodyClass="mac-scroll min-h-0 flex-1 overflow-y-auto px-3 pb-3 max-[1099px]:max-h-[420px]">
           <ul className="space-y-1">
