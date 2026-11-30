@@ -553,14 +553,16 @@
   }
   document.getElementById("devices").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b || b.dataset.id === state.dev) return;
-    if (b.dataset.id !== "desk") state.lastPhone = b.dataset.id;
+    // remember the last phone/foldable only: "Mobile devices" must never land on the desktop app
+    if (b.dataset.id !== "desk" && b.dataset.id !== "mac") state.lastPhone = b.dataset.id;
     state.dev = b.dataset.id; save(); renderDevices(); buildPhone(); go(state.path, true);
     document.getElementById("dock").classList.remove("show"); holder.classList.remove("gone"); closed = false;
     document.body.classList.toggle("macmax", state.dev === "mac" && !!state.macPrev);
   });
   document.getElementById("exitdesk").addEventListener("click", function () {
-    state.dev = state.lastPhone && state.lastPhone !== "desk" ? state.lastPhone : "ip16pm";
+    state.dev = state.lastPhone && state.lastPhone !== "desk" && state.lastPhone !== "mac" ? state.lastPhone : "ip16pm";
     save(); renderDevices(); buildPhone(); go(state.path, true);
+    document.body.classList.remove("macmax"); document.getElementById("dock").classList.remove("show"); holder.classList.remove("gone");
   });
   document.getElementById("orient").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b || b.dataset.o === (state.orient || "portrait")) return;
