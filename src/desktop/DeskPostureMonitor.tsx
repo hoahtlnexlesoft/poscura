@@ -7,6 +7,7 @@ import { CameraSettingDialog } from "@/components/CameraSettingDialog";
 import { cn } from "@/lib/utils";
 import { Panel, Eyebrow, btn, Page } from "./ui";
 import { SegGauge } from "./SegGauge";
+import { SetupGuideDialog } from "@/components/SetupGuideDialog";
 
 const SESSION = 30 * 60;
 const HISTORY = [
@@ -19,6 +20,7 @@ const HISTORY = [
 
 export function DeskPostureMonitor({ initialReport }: { initialReport?: boolean }) {
   const [running, setRunning] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [left, setLeft] = useState(SESSION);
   const [discomfort, setDiscomfort] = useState(false);
   const [report, setReport] = useState(!!initialReport);
@@ -49,7 +51,7 @@ export function DeskPostureMonitor({ initialReport }: { initialReport?: boolean 
             <button onClick={() => setCamOpen(true)} className="inline-flex h-9 items-center gap-2 rounded-full border border-white/10 bg-black/50 px-3.5 text-[12.5px] font-medium text-foreground/85 backdrop-blur transition hover:border-white/25 hover:bg-black/70">
               <Settings className="h-3.5 w-3.5" /> {cam}
             </button>
-            <button className="inline-flex h-9 items-center gap-2 rounded-full border border-white/10 bg-black/50 px-3.5 text-[12.5px] font-medium text-foreground/85 backdrop-blur transition hover:border-white/25 hover:bg-black/70">
+            <button onClick={() => setGuideOpen(true)} className="inline-flex h-9 items-center gap-2 rounded-full border border-white/10 bg-black/50 px-3.5 text-[12.5px] font-medium text-foreground/85 backdrop-blur transition hover:border-white/25 hover:bg-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
               <BookOpen className="h-3.5 w-3.5" /> Setup Guide
             </button>
           </div>
@@ -109,6 +111,7 @@ export function DeskPostureMonitor({ initialReport }: { initialReport?: boolean 
 
       <DiscomfortDialog open={discomfort} onClose={() => setDiscomfort(false)} onSubmit={() => { setDiscomfort(false); setReport(true); }} onSkip={() => { setDiscomfort(false); setReport(true); }} />
       <CameraSettingDialog open={camOpen} onClose={() => setCamOpen(false)} onConnect={(s) => setCam(s)} />
+      <SetupGuideDialog open={guideOpen} onOpenChange={setGuideOpen} variant="wide" />
     </Page>
   );
 }

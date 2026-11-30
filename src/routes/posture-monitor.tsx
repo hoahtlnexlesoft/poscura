@@ -9,6 +9,7 @@ import { CameraSettingDialog } from "@/components/CameraSettingDialog";
 import { LivePostureView } from "@/components/LivePostureView";
 import { useDesk } from "@/desktop/useDesk";
 import { DeskPostureMonitor } from "@/desktop/DeskPostureMonitor";
+import { SetupGuideDialog, setupGuideVariant } from "@/components/SetupGuideDialog";
 import { useFitFrame } from "@/hooks/useFitFrame";
 
 export const Route = createFileRoute("/posture-monitor")({
@@ -30,6 +31,7 @@ function PostureMonitor() {
 function MobilePostureMonitor() {
   const search = Route.useSearch() as { report?: string };
   const [running, setRunning] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const startFooter = useRef<HTMLDivElement>(null);
   const [reloading, setReloading] = useState(false);
   const reloadHistory = () => {
@@ -97,7 +99,7 @@ function MobilePostureMonitor() {
               >
                 <Settings className="h-3 w-3 shrink-0" /> <span className="truncate @max-[300px]:hidden!">{cameraSource}</span>
               </button>
-              <button className="inline-flex shrink-0 items-center gap-1 px-2 py-1 rounded-md bg-background/80 backdrop-blur-sm border border-border text-[10px] text-muted-foreground transition hover:bg-background">
+              <button onClick={() => setGuideOpen(true)} className="inline-flex shrink-0 items-center gap-1 px-2 py-1 rounded-md bg-background/80 backdrop-blur-sm border border-border text-[10px] text-muted-foreground transition hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
                 Setup Guide
               </button>
             </div>
@@ -168,6 +170,7 @@ function MobilePostureMonitor() {
 
       <DiscomfortDialog open={showDiscomfort} onClose={() => setShowDiscomfort(false)} onSubmit={handleDone} onSkip={handleDone} />
       <CameraSettingDialog open={showCameraSetting} onClose={() => setShowCameraSetting(false)} onConnect={(s) => setCameraSource(s)} />
+      <SetupGuideDialog open={guideOpen} onOpenChange={setGuideOpen} variant={setupGuideVariant()} />
     </div>
   );
 }
