@@ -26,7 +26,6 @@ export function DeskPostureMonitor({ initialReport }: { initialReport?: boolean 
   const [report, setReport] = useState(!!initialReport);
   const [camOpen, setCamOpen] = useState(false);
   const [cam, setCam] = useState("Camera Setting");
-  const [more, setMore] = useState(false);
   const [spin, setSpin] = useState(false);
   const t = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
 
@@ -43,7 +42,7 @@ export function DeskPostureMonitor({ initialReport }: { initialReport?: boolean 
   const mm = String(Math.floor(left / 60)).padStart(2, "0"), ss = String(left % 60).padStart(2, "0");
 
   return (
-    <Page className="grid max-w-[1320px] grid-cols-[minmax(0,1fr)_320px] items-start gap-6 max-[1099px]:grid-cols-1">
+    <Page className="grid max-w-[1320px] grid-cols-[minmax(0,1fr)_320px] items-start gap-5 max-[1099px]:grid-cols-1">
       {/* ---------- camera stage: fills the window height, so the feed is the main thing on screen ---------- */}
       <section className="sticky top-7 flex h-[calc(100dvh-68px)] min-h-[460px] flex-col overflow-hidden rounded-[24px] border border-white/[0.06] bg-black max-[1099px]:static max-[1099px]:h-[min(72dvh,640px)]">
         <div className="relative min-h-0 flex-1 bg-[radial-gradient(80%_70%_at_50%_45%,#0f1828,#05070b_75%)]">
@@ -79,22 +78,25 @@ export function DeskPostureMonitor({ initialReport }: { initialReport?: boolean 
         </div>
       </section>
 
-      {/* ---------- right: time left + history ---------- */}
-      <div className="space-y-6">
-        <Panel>
-          <div className="flex items-center justify-between">
-            <span className="flex items-center gap-2"><span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/12 text-primary"><Clock className="h-4 w-4" /></span><Eyebrow>Time left</Eyebrow></span>
-            <span className="text-[22px] font-semibold tabular-nums">30<span className="text-[13px] text-muted-foreground">h</span> 13<span className="text-[13px] text-muted-foreground">m</span></span>
+      {/* ---------- right: same height as the stage — time left on top, history fills the rest and scrolls ---------- */}
+      <div className="sticky top-7 flex h-[calc(100dvh-68px)] min-h-[460px] flex-col gap-5 max-[1099px]:static max-[1099px]:h-auto">
+        <Panel bodyClass="p-5">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary"><Clock className="h-4 w-4" /></span>
+            <div className="min-w-0 flex-1">
+              <Eyebrow>Time left</Eyebrow>
+              <div className="mt-0.5 text-[20px] font-semibold leading-tight tabular-nums">30<span className="text-[12.5px] text-muted-foreground">h</span> 13<span className="text-[12.5px] text-muted-foreground">m</span></div>
+            </div>
+            <Link to="/checkout" className={cn(btn.outline, "h-9 shrink-0 px-3.5 text-[13px]")}><Crown className="h-4 w-4 text-warning" /> Upgrade</Link>
           </div>
           <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/[0.06]"><div className="h-full w-[3%] rounded-full bg-gradient-to-r from-primary to-secondary" /></div>
-          <Link to="/checkout" className={cn(btn.outline, "mt-4 w-full")}><Crown className="h-4 w-4 text-warning" /> Upgrade</Link>
         </Panel>
 
-        <Panel title="History" action={
+        <Panel className="flex min-h-0 flex-1 flex-col" title="History" action={
           <button onClick={() => { setSpin(true); setTimeout(() => setSpin(false), 900); }} aria-label="Refresh" className={cn(btn.icon, "h-8 w-8")}><RotateCw className={cn("h-3.5 w-3.5", spin && "animate-spin")} /></button>
-        } bodyClass="px-3 pb-3">
+        } bodyClass="mac-scroll min-h-0 flex-1 overflow-y-auto px-3 pb-3 max-[1099px]:max-h-[420px]">
           <ul className="space-y-1">
-            {(more ? HISTORY : HISTORY.slice(0, 3)).map((h, i) => (
+            {HISTORY.map((h, i) => (
               <li key={i}>
                 <button onClick={() => setReport(true)} className="group flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
                   <SegGauge value={h.score} size={72} segments={5} />
@@ -107,7 +109,6 @@ export function DeskPostureMonitor({ initialReport }: { initialReport?: boolean 
               </li>
             ))}
           </ul>
-          <button onClick={() => setMore((m) => !m)} className={cn(btn.ghost, "mx-auto mt-1 flex")}>{more ? "View less" : "View more"} <ChevronDown className={cn("h-4 w-4 transition", more && "rotate-180")} /></button>
         </Panel>
       </div>
 
