@@ -485,7 +485,7 @@ export function LivePostureView({ timeLeft, onEnd, onReading }: { timeLeft: stri
         />
 
         {/* 4:3 landscape frame (open foldable on a desk): wider shot — desk on the left, the person on the right, so the coaching card (top-left) never covers the head */}
-        {wide ? cloneElement(scene, { viewBox: "-210 110 560 420", preserveAspectRatio: "xMidYMid slice" }) : scene}
+        {wide ? cloneElement(scene, box.w / box.h > 1.45 ? { viewBox: "-330 120 690 400", preserveAspectRatio: "xMidYMid slice" } : { viewBox: "-210 110 560 420", preserveAspectRatio: "xMidYMid slice" }) : scene}
 
         {/* coaching card over the empty room above the head */}
         {phase.banner && (

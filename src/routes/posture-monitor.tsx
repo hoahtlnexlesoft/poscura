@@ -10,7 +10,9 @@ import { LivePostureView } from "@/components/LivePostureView";
 import { useDesk } from "@/desktop/useDesk";
 import { DeskPostureMonitor } from "@/desktop/DeskPostureMonitor";
 import { SetupGuideDialog, setupGuideVariant } from "@/components/SetupGuideDialog";
-import { useFitFrame } from "@/hooks/useFitFrame";
+import { useFitFrame, useFullStage } from "@/hooks/useFitFrame";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { X } from "lucide-react";
 
 export const Route = createFileRoute("/posture-monitor")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -32,6 +34,8 @@ function MobilePostureMonitor() {
   const search = Route.useSearch() as { report?: string };
   const [running, setRunning] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const full = useFullStage();
+  const [histOpen, setHistOpen] = useState(false);
   const startFooter = useRef<HTMLDivElement>(null);
   const [reloading, setReloading] = useState(false);
   const reloadHistory = () => {
@@ -78,12 +82,43 @@ function MobilePostureMonitor() {
     { date: "Aug 11, 2025", duration: 42, score: 88 },
   ];
 
+  const historyList = (
+        <div className="space-y-2">
+          {history.map((m) => (
+            <button key={m.date} onClick={() => setShowReport(true)}
+              className="w-full text-left p-2.5 rounded-xl bg-card border border-border flex items-center gap-3 transition hover:border-primary/40">
+              <ScoreGauge value={m.score} size={60} />
+              <div className="flex-1">
+                <div className="font-semibold text-sm">{m.date}</div>
+                <div className="text-[11px] text-primary mt-0.5">View detail ›</div>
+              </div>
+              <div className="text-right">
+                <div className="text-base font-bold">{m.duration}</div>
+                <div className="text-[10px] text-muted-foreground">min</div>
+              </div>
+            </button>
+          ))}
+        </div>
+  );
+
   return (
-    <div data-fit-bound className="space-y-4 fold:grid fold:grid-cols-[auto_minmax(0,1fr)] fold:grid-rows-[auto_1fr] fold:gap-5 fold:space-y-0 fold:items-stretch">
-      <div className="fold:col-start-2 fold:row-start-1 fold:self-start"><MonitoringTimeLeft /></div>
+    <div data-fit-bound className={full ? "space-y-3" : "space-y-4 fold:grid fold:grid-cols-[auto_minmax(0,1fr)] fold:grid-rows-[auto_1fr] fold:gap-5 fold:space-y-0 fold:items-stretch"}>
+      {full ? (
+        /* full-screen option: one slim row above the stage — time left, and History opening a side sheet */
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 max-w-[420px] flex-1"><MonitoringTimeLeft /></div>
+          <button onClick={() => setHistOpen(true)}
+            className="ml-auto inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border border-border bg-card/60 px-4 text-sm font-semibold transition hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+            <Activity className="h-4 w-4 text-primary" /> History
+            <span className="rounded-full bg-white/[0.08] px-1.5 text-[11px] tabular-nums text-muted-foreground">{history.length}</span>
+          </button>
+        </div>
+      ) : (
+        <div className="fold:col-start-2 fold:row-start-1 fold:self-start"><MonitoringTimeLeft /></div>
+      )}
 
 
-      <section className="rounded-2xl border border-border bg-gradient-to-br from-card via-background to-background overflow-hidden fold:col-start-1 fold:row-start-1 fold:row-span-2 fold:w-fit fold:self-start rail:mx-auto rail:w-fit fold:mx-0!">
+      <section className={full ? "overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-card via-background to-background" : "rounded-2xl border border-border bg-gradient-to-br from-card via-background to-background overflow-hidden fold:col-start-1 fold:row-start-1 fold:row-span-2 fold:w-fit fold:self-start rail:mx-auto rail:w-fit fold:mx-0!"}>
         {!running ? (
           <>
           <div ref={startFit.wrapRef} className="flex justify-center bg-[radial-gradient(120%_70%_at_50%_45%,color-mix(in_oklab,var(--color-primary)_7%,transparent),transparent_70%)]">
@@ -133,7 +168,7 @@ function MobilePostureMonitor() {
         )}
       </section>
 
-      <div className="space-y-4 fold:col-start-2 fold:row-start-2 fold:self-start">
+      <div className={full ? "hidden" : "space-y-4 fold:col-start-2 fold:row-start-2 fold:self-start"}>
       <section className="glass-card p-4">
         <div className="flex items-center gap-2 mb-3">
           <Activity className="h-4 w-4 text-primary" />
@@ -149,25 +184,24 @@ function MobilePostureMonitor() {
             <RotateCw className={`h-3.5 w-3.5 ${reloading ? "animate-spin" : ""}`} />
           </button>
         </div>
-        <div className="space-y-2">
-          {history.map((m) => (
-            <button key={m.date} onClick={() => setShowReport(true)}
-              className="w-full text-left p-2.5 rounded-xl bg-card border border-border flex items-center gap-3 transition hover:border-primary/40">
-              <ScoreGauge value={m.score} size={60} />
-              <div className="flex-1">
-                <div className="font-semibold text-sm">{m.date}</div>
-                <div className="text-[11px] text-primary mt-0.5">View detail ›</div>
-              </div>
-              <div className="text-right">
-                <div className="text-base font-bold">{m.duration}</div>
-                <div className="text-[10px] text-muted-foreground">min</div>
-              </div>
-            </button>
-          ))}
-        </div>
+        {historyList}
       </section>
       </div>
 
+      {full && (
+        <Dialog open={histOpen} onOpenChange={setHistOpen}>
+          <DialogContent onOpenAutoFocus={(e) => e.preventDefault()}
+            className="left-auto right-0 top-0 h-full max-h-none w-[min(360px,calc(100%-48px))] max-w-none translate-x-0 translate-y-0 content-start gap-0 rounded-none rounded-l-[24px] border-y-0 border-r-0 border-white/[0.08] bg-[#0e1524] p-0 data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right data-[state=closed]:zoom-out-100 data-[state=open]:zoom-in-100 [&>button:last-child]:hidden">
+            <div className="flex items-center gap-2 px-5 pb-3 pt-5">
+              <Activity className="h-4 w-4 text-primary" />
+              <DialogTitle className="text-[16px] font-semibold">History</DialogTitle>
+              <DialogDescription className="sr-only">Your recent monitoring sessions</DialogDescription>
+              <button onClick={() => setHistOpen(false)} aria-label="Close" className="ml-auto flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.08] text-muted-foreground transition hover:border-white/20 hover:text-foreground"><X className="h-4 w-4" /></button>
+            </div>
+            <div className="mac-scroll overflow-y-auto px-5 pb-5">{historyList}</div>
+          </DialogContent>
+        </Dialog>
+      )}
       <DiscomfortDialog open={showDiscomfort} onClose={() => setShowDiscomfort(false)} onSubmit={handleDone} onSkip={handleDone} />
       <CameraSettingDialog open={showCameraSetting} onClose={() => setShowCameraSetting(false)} onConnect={(s) => setCameraSource(s)} />
       <SetupGuideDialog open={guideOpen} onOpenChange={setGuideOpen} variant={setupGuideVariant()} onStart={handleStart} />

@@ -1,4 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+const LAND_Q = "(min-width: 800px) and (min-height: 600px) and (orientation: landscape)";
+/** Prototype option on open foldables (data-frame="full"): the camera takes the whole screen, history opens in a side sheet. */
+export function useFullStage() {
+  return useSyncExternalStore(
+    (f) => { const m = window.matchMedia(LAND_Q); m.addEventListener("change", f); return () => m.removeEventListener("change", f); },
+    () => window.matchMedia(LAND_Q).matches && document.documentElement.dataset.frame === "full"
+      && document.documentElement.dataset.desktop !== "1" && window.innerWidth < 1200,
+    () => false,
+  );
+}
 
 /**
  * Sizes a 9:16 frame to use all the height left on screen.
@@ -29,6 +40,12 @@ export function useFitFrame(belowRef?: React.RefObject<HTMLElement | null>, rati
     const land = window.matchMedia("(min-width: 800px) and (min-height: 600px) and (orientation: landscape)").matches
       && document.documentElement.dataset.desktop !== "1" && window.innerWidth < 1200
       && document.documentElement.dataset.frame !== "tall";
+    if (land && document.documentElement.dataset.frame === "full") {
+      // full-screen stage: as wide as the content area, all the height that is left
+      const next = { w: Math.round((bound?.clientWidth ?? el.clientWidth) - 2), h: Math.round(availH) };
+      setBox((b) => (b && Math.abs(b.w - next.w) <= 2 && Math.abs(b.h - next.h) <= 3 ? b : next));
+      return;
+    }
     if (land) {
       const left = el.getBoundingClientRect().left;
       const paneW = window.innerWidth / 2 - 10 - left - 2;
