@@ -483,7 +483,8 @@ export function LivePostureView({ timeLeft, onEnd, onReading }: { timeLeft: stri
           }}
         />
 
-        {scene}
+        {/* wide frame (open foldable in landscape): fit the whole person — head to chair — instead of cropping the 9:16 scene */}
+        {box && box.w / box.h > 0.7 ? cloneElement(scene, { viewBox: "20 76 352 412", preserveAspectRatio: "xMidYMid meet" }) : scene}
 
         {/* coaching card over the empty room above the head */}
         {phase.banner && (

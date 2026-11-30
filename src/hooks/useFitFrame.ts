@@ -23,6 +23,16 @@ export function useFitFrame(belowRef?: React.RefObject<HTMLElement | null>, rati
     const twoCol = window.matchMedia("(min-width: 600px)").matches;
     const rail = document.documentElement.dataset.layout === "rail";
     const maxW = bound && (twoCol || rail) ? bound.clientWidth * (twoCol ? 0.6 : 1) - 2 : el.clientWidth;
+    // Open foldable in landscape (iPhone Duo / Galaxy Fold on a desk): the camera sees a landscape scene, so the
+    // frame drops the 9:16 shape and fills the left pane up to the hinge, full height.
+    const land = window.matchMedia("(min-width: 800px) and (min-height: 600px) and (orientation: landscape)").matches
+      && document.documentElement.dataset.desktop !== "1" && window.innerWidth < 1200;
+    if (land) {
+      const left = el.getBoundingClientRect().left;
+      const next = { w: Math.round(window.innerWidth / 2 - 10 - left - 2), h: Math.round(availH) };
+      setBox((b) => (b && Math.abs(b.w - next.w) <= 2 && Math.abs(b.h - next.h) <= 3 ? b : next));
+      return;
+    }
     const w = Math.min(maxW, availH * ratio);
     const next = { w: Math.round(w), h: Math.round(w / ratio) };
     // ignore 1–2px wobble (e.g. a scrollbar appearing) so a resize can't feed back into itself and make the frame jitter
