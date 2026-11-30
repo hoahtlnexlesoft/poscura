@@ -37,7 +37,7 @@ import "../src/styles.css";
   }
 })();
 
-type Boot = { layout?: string; side?: boolean; auth?: boolean; desktop?: boolean; web?: boolean };
+type Boot = { layout?: string; side?: boolean; auth?: boolean; desktop?: boolean; web?: boolean; frame?: string };
 let boot: Boot = {};
 try { boot = JSON.parse(window.name || "{}"); } catch {}
 if (boot.layout) document.documentElement.dataset.layout = boot.layout;
@@ -46,6 +46,8 @@ if (boot.side) document.documentElement.dataset.side = "1";
 // Desktop app window: desktop UI at every width, like Slack (the browser build still switches at 1200px)
 // Desktop browser on a computer: same — the sidebar stays when the window is narrowed (see src/lib/desktopDevice.ts)
 if (boot.desktop || boot.web) document.documentElement.dataset.desktop = "1";
+// prototype option for open foldables: camera frame 4:3 landscape (default) or the phone's 9:16
+if (boot.frame) document.documentElement.dataset.frame = boot.frame;
 
 const AUTH_KEY = "poscura.auth";
 const DEMO_USER = { email: "sam@poscura.app", firstName: "Sam", lastName: "Miller", initials: "SM", plan: "Freemium" };

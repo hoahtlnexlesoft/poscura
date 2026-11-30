@@ -169,6 +169,7 @@ export type LiveReading = { neck: number; shoulders: number; torso: number; leve
 export function LivePostureView({ timeLeft, onEnd, onReading }: { timeLeft: string; onEnd: () => void; onReading?: (r: LiveReading) => void }) {
   const statusRef = useRef<HTMLDivElement>(null);
   const { wrapRef, box } = useFitFrame(statusRef);
+  const wide = !!box && box.w > box.h;
   const [phaseIdx, setPhaseIdx] = useState(0);
   const phase = PHASES[phaseIdx];
   const showLines = true; // angle lines are always shown
@@ -483,14 +484,14 @@ export function LivePostureView({ timeLeft, onEnd, onReading }: { timeLeft: stri
           }}
         />
 
-        {/* wide frame (open foldable in landscape): fit the whole person — head to chair — instead of cropping the 9:16 scene */}
-        {box && box.w / box.h > 0.7 ? cloneElement(scene, { viewBox: "20 76 352 412", preserveAspectRatio: "xMidYMid meet" }) : scene}
+        {/* 4:3 landscape frame (open foldable on a desk): wider shot — desk on the left, the person on the right, so the coaching card (top-left) never covers the head */}
+        {wide ? cloneElement(scene, { viewBox: "-210 110 560 420", preserveAspectRatio: "xMidYMid slice" }) : scene}
 
         {/* coaching card over the empty room above the head */}
         {phase.banner && (
           <>
             <div className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#070b14]/80 to-transparent" />
-            <div className="absolute inset-x-3 top-3">
+            <div className={wide ? "absolute left-3 top-3 w-[54%]" : "absolute inset-x-3 top-3"}>
               <CoachBanner key={phase.key} {...phase.banner} />
             </div>
           </>

@@ -24,12 +24,16 @@ export function useFitFrame(belowRef?: React.RefObject<HTMLElement | null>, rati
     const rail = document.documentElement.dataset.layout === "rail";
     const maxW = bound && (twoCol || rail) ? bound.clientWidth * (twoCol ? 0.6 : 1) - 2 : el.clientWidth;
     // Open foldable in landscape (iPhone Duo / Galaxy Fold on a desk): the camera sees a landscape scene, so the
-    // frame drops the 9:16 shape and fills the left pane up to the hinge, full height.
+    // frame becomes a 4:3 landscape view as wide as the left pane (up to the hinge).
+    // Prototype option: <html data-frame="tall"> keeps the phone's 9:16 frame instead.
     const land = window.matchMedia("(min-width: 800px) and (min-height: 600px) and (orientation: landscape)").matches
-      && document.documentElement.dataset.desktop !== "1" && window.innerWidth < 1200;
+      && document.documentElement.dataset.desktop !== "1" && window.innerWidth < 1200
+      && document.documentElement.dataset.frame !== "tall";
     if (land) {
       const left = el.getBoundingClientRect().left;
-      const next = { w: Math.round(window.innerWidth / 2 - 10 - left - 2), h: Math.round(availH) };
+      const paneW = window.innerWidth / 2 - 10 - left - 2;
+      const h = Math.min(availH, paneW * 3 / 4);
+      const next = { w: Math.round(h * 4 / 3), h: Math.round(h) };
       setBox((b) => (b && Math.abs(b.w - next.w) <= 2 && Math.abs(b.h - next.h) <= 3 ? b : next));
       return;
     }

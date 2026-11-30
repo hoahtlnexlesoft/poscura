@@ -140,6 +140,7 @@
   <h2>Device</h2>
   <div class="devices" id="devices"></div>
   <div class="meta" id="meta"></div>
+  <div class="orient" id="frameopt" title="Option for the client: camera frame on open foldables"><button type="button" data-f="wide">Camera 4:3</button><button type="button" data-f="tall">Camera 9:16</button></div>
   <div class="orient" id="orient"><button type="button" data-o="portrait">Portrait</button><button type="button" data-o="landscape">Landscape</button></div>
   <div class="tools">
     <button id="reload" type="button">Reload screen</button>
@@ -519,7 +520,7 @@
     // a new frame, named before it loads, so the app reads its options on start-up
     var nf = document.createElement("iframe");
     nf.title = "Poscura"; nf.id = "app";
-    nf.name = JSON.stringify({ layout: view().layout || "", side: !!view().side, auth: auth, desktop: view().kind === "macapp", web: view().kind === "desktop" });
+    nf.name = JSON.stringify({ layout: view().layout || "", side: !!view().side, auth: auth, desktop: view().kind === "macapp", web: view().kind === "desktop", frame: state.frame || "" });
     nf.src = "app.html#" + path;
     frame.replaceWith(nf);
     frame = nf;
@@ -559,6 +560,9 @@
       return '<button type="button" data-id="' + d.id + '" class="' + (d.id === state.dev ? "on" : "") + '">' + d.name + "</button>";
     }).join("");
     var d = view();
+    var fo = document.getElementById("frameopt");
+    fo.classList.toggle("show", d.kind === "fold");
+    fo.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.f === (state.frame || "wide")); });
     var o = document.getElementById("orient");
     o.classList.toggle("show", false);
     o.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.o === (state.orient || "portrait")); });
@@ -577,6 +581,12 @@
     state.dev = state.lastPhone && state.lastPhone !== "desk" && state.lastPhone !== "mac" ? state.lastPhone : "ip16pm";
     save(); renderDevices(); buildPhone(); go(state.path, true);
     document.body.classList.remove("macmax"); document.getElementById("dock").classList.remove("show"); holder.classList.remove("gone");
+  });
+  document.getElementById("frameopt").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var f = b.dataset.f === "tall" ? "tall" : "";
+    if (f === (state.frame || "")) return;
+    state.frame = f; save(); renderDevices(); go(state.path, true);
   });
   document.getElementById("orient").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b || b.dataset.o === (state.orient || "portrait")) return;
