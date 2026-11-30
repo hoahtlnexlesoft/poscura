@@ -43,10 +43,10 @@ export function DeskPostureMonitor({ initialReport }: { initialReport?: boolean 
   const mm = String(Math.floor(left / 60)).padStart(2, "0"), ss = String(left % 60).padStart(2, "0");
 
   return (
-    <Page className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-6 max-[1099px]:grid-cols-1">
-      {/* ---------- camera stage ---------- */}
-      <section className="overflow-hidden rounded-[24px] border border-white/[0.06] bg-black">
-        <div className="relative aspect-[16/10] bg-[radial-gradient(80%_70%_at_50%_45%,#0f1828,#05070b_75%)]">
+    <Page className="grid max-w-[1320px] grid-cols-[minmax(0,1fr)_320px] items-start gap-6 max-[1099px]:grid-cols-1">
+      {/* ---------- camera stage: fills the window height, so the feed is the main thing on screen ---------- */}
+      <section className="sticky top-7 flex h-[calc(100dvh-68px)] min-h-[460px] flex-col overflow-hidden rounded-[24px] border border-white/[0.06] bg-black max-[1099px]:static max-[1099px]:h-[min(72dvh,640px)]">
+        <div className="relative min-h-0 flex-1 bg-[radial-gradient(80%_70%_at_50%_45%,#0f1828,#05070b_75%)]">
           <div className="absolute inset-x-4 top-4 z-10 flex justify-between">
             <button onClick={() => setCamOpen(true)} className="inline-flex h-9 items-center gap-2 rounded-full border border-white/10 bg-black/50 px-3.5 text-[12.5px] font-medium text-foreground/85 backdrop-blur transition hover:border-white/25 hover:bg-black/70">
               <Settings className="h-3.5 w-3.5" /> {cam}
@@ -70,10 +70,12 @@ export function DeskPostureMonitor({ initialReport }: { initialReport?: boolean 
             <Eyebrow>Session</Eyebrow>
             <div className="mt-1 text-[20px] font-semibold tabular-nums">{running ? `${mm}:${ss}` : "30:00"}</div>
           </div>
-          <div className="text-[12.5px] text-muted-foreground">{running ? "Monitoring" : "Not started"}</div>
-          {running
-            ? <button onClick={stop} className="inline-flex h-10 items-center gap-2 rounded-full bg-destructive px-5 text-[13.5px] font-semibold text-white transition hover:brightness-110 active:scale-[0.98]"><Square className="h-3.5 w-3.5 fill-current" /> Stop</button>
-            : <span className="w-[86px]" />}
+          <div className="flex items-center gap-3">
+            <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium", running ? "bg-success/12 text-success" : "bg-white/[0.05] text-muted-foreground")}>
+              <span className={cn("h-1.5 w-1.5 rounded-full", running ? "animate-pulse bg-success" : "bg-muted-foreground/60")} />{running ? "Monitoring" : "Not started"}
+            </span>
+            {running && <button onClick={stop} className="inline-flex h-10 items-center gap-2 rounded-full bg-destructive px-5 text-[13.5px] font-semibold text-white transition hover:brightness-110 active:scale-[0.98]"><Square className="h-3.5 w-3.5 fill-current" /> Stop</button>}
+          </div>
         </div>
       </section>
 
