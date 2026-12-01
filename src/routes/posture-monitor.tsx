@@ -10,7 +10,7 @@ import { LivePostureView } from "@/components/LivePostureView";
 import { useDesk } from "@/desktop/useDesk";
 import { DeskPostureMonitor } from "@/desktop/DeskPostureMonitor";
 import { SetupGuideDialog, setupGuideVariant } from "@/components/SetupGuideDialog";
-import { useFitFrame, useFullStage } from "@/hooks/useFitFrame";
+import { useFitFrame, useFullStage, useTallSample } from "@/hooks/useFitFrame";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { X } from "lucide-react";
 
@@ -35,6 +35,7 @@ function MobilePostureMonitor() {
   const [running, setRunning] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const full = useFullStage();
+  const sample = useTallSample();
   const [histOpen, setHistOpen] = useState(false);
   const startFooter = useRef<HTMLDivElement>(null);
   const [reloading, setReloading] = useState(false);
@@ -123,10 +124,19 @@ function MobilePostureMonitor() {
           <>
           <div ref={startFit.wrapRef} className="flex justify-center bg-[radial-gradient(120%_70%_at_50%_45%,color-mix(in_oklab,var(--color-primary)_7%,transparent),transparent_70%)]">
           <div
-            className="@container relative aspect-[9/16] max-w-full flex flex-col items-center justify-center gap-3 px-4 text-center bg-gradient-to-b from-card/80 via-background/60 to-background/60 shadow-[0_0_0_1px_rgba(255,255,255,0.05)]"
+            className="@container relative overflow-hidden aspect-[9/16] max-w-full flex flex-col items-center justify-center gap-3 px-4 text-center bg-gradient-to-b from-card/80 via-background/60 to-background/60 shadow-[0_0_0_1px_rgba(255,255,255,0.05)]"
             style={startFit.box ? { width: startFit.box.w, height: startFit.box.h } : { width: "min(100%, calc(max(320px, 100dvh - 250px) * 9 / 16))" }}
           >
-            <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+            {sample && (
+              /* prototype: a 16:9 camera image inside the 9:16 frame, to judge the fit */
+              <>
+                <img aria-hidden src="media/sample-feed-16x9.jpg" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-70 blur-2xl" />
+                <div aria-hidden className="absolute inset-0 bg-[#04070d]/45" />
+                <img src="media/sample-feed-16x9.jpg" alt="Sample 16:9 camera image" className="absolute inset-x-0 top-1/2 w-full -translate-y-1/2 shadow-[0_0_0_1px_rgba(255,255,255,0.08)]" />
+                <span className="absolute left-3 top-12 z-10 rounded-md bg-black/60 px-2 py-0.5 text-[10px] font-medium text-white/80 backdrop-blur-sm">16:9 sample</span>
+              </>
+            )}
+            <div className="absolute inset-x-3 top-3 z-10 flex items-center justify-between gap-2">
               <button
                 onClick={() => setShowCameraSetting(true)}
                 aria-label="Camera setting"
@@ -138,10 +148,10 @@ function MobilePostureMonitor() {
                 Setup Guide
               </button>
             </div>
-            <Camera className="h-12 w-12 text-muted-foreground/40" strokeWidth={1.5} />
-            <div className="max-w-[220px] text-sm text-muted-foreground @max-[240px]:text-[12.5px]!">Camera feed will appear here</div>
+            {!sample && <Camera className="h-12 w-12 text-muted-foreground/40" strokeWidth={1.5} />}
+            {!sample && <div className="max-w-[220px] text-sm text-muted-foreground @max-[240px]:text-[12.5px]!">Camera feed will appear here</div>}
             <button onClick={handleStart}
-              className="mt-2 h-11 shrink-0 whitespace-nowrap px-5 @max-[240px]:h-10! @max-[240px]:px-4! @max-[240px]:text-[13px]! @max-[240px]:gap-1.5! rounded-full bg-gradient-to-r from-primary to-secondary text-primary-foreground font-semibold text-sm flex items-center gap-2 shadow-lg glow-primary transition enabled:hover:brightness-110 active:scale-[0.98]">
+              className={(sample ? "absolute bottom-5 left-1/2 z-10 -translate-x-1/2 " : "") + "mt-2 h-11 shrink-0 whitespace-nowrap px-5 @max-[240px]:h-10! @max-[240px]:px-4! @max-[240px]:text-[13px]! @max-[240px]:gap-1.5! rounded-full bg-gradient-to-r from-primary to-secondary text-primary-foreground font-semibold text-sm flex items-center gap-2 shadow-lg glow-primary transition enabled:hover:brightness-110 active:scale-[0.98]"}>
               <Play className="h-4 w-4 fill-current" /> Start monitoring
             </button>
           </div>

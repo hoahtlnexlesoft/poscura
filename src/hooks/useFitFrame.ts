@@ -1,6 +1,15 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 const LAND_Q = "(min-width: 800px) and (min-height: 600px) and (orientation: landscape)";
+/** Prototype: open foldable on the 9:16 option — shows a sample 16:9 camera image in the idle frame for comparison */
+export function useTallSample() {
+  return useSyncExternalStore(
+    (f) => { const m = window.matchMedia(LAND_Q); m.addEventListener("change", f); return () => m.removeEventListener("change", f); },
+    () => window.matchMedia(LAND_Q).matches && document.documentElement.dataset.frame === "tall"
+      && document.documentElement.dataset.desktop !== "1" && window.innerWidth < 1200,
+    () => false,
+  );
+}
 /** Prototype option on open foldables (data-frame="full"): the camera takes the whole screen, history opens in a side sheet. */
 export function useFullStage() {
   return useSyncExternalStore(
