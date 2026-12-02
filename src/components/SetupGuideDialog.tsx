@@ -4,12 +4,14 @@ import { primaryBtn } from "@/components/CheckoutBits";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
-/** Which clip fits the screen: the wide one for the open Duo, the desktop app and the desktop web; the portrait one for phones. */
+/** Which clip fits the screen: wide for the open Duo, the desktop app and the desktop web; portrait for phones and the folded Duo. */
 export function setupGuideVariant(forceWide = false): "wide" | "phone" {
   if (forceWide) return "wide";
   if (typeof document === "undefined") return "phone";
   const d = document.documentElement.dataset;
-  return d.side === "1" || d.desktop === "1" ? "wide" : "phone";
+  // the open Duo (landscape) gets the wide clip; the folded Duo is a portrait phone, so it gets the portrait clip
+  if (d.desktop === "1") return "wide";
+  return d.side === "1" && window.innerWidth > window.innerHeight ? "wide" : "phone";
 }
 
 const SRC = { wide: "media/setup-guide-desktop.mp4", phone: "media/setup-guide-mobile.mp4?v=3" };
