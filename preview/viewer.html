@@ -182,9 +182,10 @@
     { n:"10c", label:"Plan — Individual", path:"/account?tab=plan&plan=individual" },
     { n:"10d", label:"Plan — Business member", path:"/account?tab=plan&plan=business" },
     { n:"10e", label:"Plan — no add-ons", path:"/account?tab=plan&plan=free&addons=none" },
-    { n:"10f", label:"Subscribe — Family", path:"/checkout?subscribe=family" },
-    { n:"10g", label:"Subscribe — no vouchers", path:"/checkout?subscribe=family&novouchers=1" },
-    { n:"10g2", label:"Subscribe — many vouchers", path:"/checkout?subscribe=individual&manyvouchers=1" },
+    { n:"10f", label:"Subscribe — Family", path:"/subscribe?plan=family" },
+    { n:"10f2", label:"Vouchers", path:"/subscribe?plan=individual&step=vouchers" },
+    { n:"10g", label:"Vouchers — none", path:"/subscribe?plan=family&step=vouchers&novouchers=1" },
+    { n:"10g2", label:"Vouchers — many", path:"/subscribe?plan=individual&step=vouchers&manyvouchers=1" },
     { n:"10h", label:"Get Add-on", path:"/account?tab=plan&plan=individual&buy=addon" },
     { n:"11", label:"Checkout — upgrade", path:"/checkout" },
     { n:"12", label:"Settings", path:"/settings" },
@@ -217,7 +218,7 @@
   if (!DEVICES.some(function (d) { return d.id === state.dev; })) state.dev = "ip16pm";
   function save() { store.set("pv.v2", state); syncUrl(); }
   // address bar + tab title follow the screen being viewed (replaceState: no history spam, no hashchange)
-  var NAMES = { "/login":"Sign in", "/onboarding":"Onboarding", "/":"Dashboard", "/posture-monitor":"Posture Monitor", "/workout":"Workout", "/community":"Community", "/notifications":"Notifications", "/discomfort":"Log Discomfort", "/account":"My Account", "/checkout":"Checkout", "/settings":"Settings", "/support":"FAQs", "/support/report":"Report a problem", "/support/tickets":"My tickets", "/how-it-works":"How Poscura Works" };
+  var NAMES = { "/login":"Sign in", "/onboarding":"Onboarding", "/":"Dashboard", "/posture-monitor":"Posture Monitor", "/workout":"Workout", "/community":"Community", "/notifications":"Notifications", "/discomfort":"Log Discomfort", "/account":"My Account", "/checkout":"Checkout", "/subscribe":"Subscribe", "/settings":"Settings", "/support":"FAQs", "/support/report":"Report a problem", "/support/tickets":"My tickets", "/how-it-works":"How Poscura Works" };
   function syncUrl() {
     var p = state.path || "/";
     var sc = SCREENS.filter(function (x) { return x.path === p; })[0];

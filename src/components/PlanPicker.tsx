@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { SubscribeSheet } from "@/components/SubscribeSheet";
+import { useNavigate } from "@tanstack/react-router";
 import { Check, User, Users, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PLANS, formatVND, priceFor, ANNUAL_DISCOUNT, type BillingCycle, type Plan } from "@/lib/plans";
@@ -120,8 +120,10 @@ export function PlanPicker({ className, currentId, heading, subscribe, emptyVouc
   subscribe?: string; emptyVouchers?: boolean; manyVouchers?: boolean;
 }) {
   const [cycle, setCycle] = useState<BillingCycle>("monthly");
-  const [sheet, setSheet] = useState<string | null>(subscribe ?? null);
-  useEffect(() => { setSheet(subscribe ?? null); }, [subscribe]);
+  const navigate = useNavigate();
+  // Subscribe opens the Subscribe page (then Vouchers page), as in the live app
+  const open = (id: string) => navigate({ to: "/subscribe", search: { plan: id as "individual" | "family", cycle, novouchers: emptyVouchers ? "1" : undefined, manyvouchers: manyVouchers ? "1" : undefined } });
+  useEffect(() => { if (subscribe) navigate({ to: "/subscribe", search: { plan: subscribe as "individual" | "family", cycle: "monthly", novouchers: emptyVouchers ? "1" : undefined, manyvouchers: manyVouchers ? "1" : undefined }, replace: true }); }, [subscribe]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className={cn("space-y-5", className)}>
       {heading ? (
@@ -131,8 +133,7 @@ export function PlanPicker({ className, currentId, heading, subscribe, emptyVouc
           <div className="pt-1.5 [&>div]:mx-0"><BillingToggle cycle={cycle} onChange={setCycle} /></div>
         </div>
       ) : <BillingToggle cycle={cycle} onChange={setCycle} />}
-      <PlanCards cycle={cycle} currentId={currentId} onSubscribe={setSheet} />
-      <SubscribeSheet planId={sheet} cycle={cycle} open={!!sheet} onOpenChange={(o) => !o && setSheet(null)} emptyVouchers={emptyVouchers} manyVouchers={manyVouchers} />
+      <PlanCards cycle={cycle} currentId={currentId} onSubscribe={open} />
     </div>
   );
 }
