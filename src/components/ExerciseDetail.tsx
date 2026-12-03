@@ -152,18 +152,9 @@ export function ExerciseDetail({ exerciseName, badge, onClose, onPrev, onNext, p
             {/* status / phase tag sits with the title, so the action buttons on the right stay one even row */}
             <span className={cn("rounded-full px-2 py-px text-[10.5px] font-semibold ring-1 ring-inset", badge === "Completed" ? "bg-success/12 text-success ring-success/25" : "bg-primary/12 text-primary ring-primary/25")}>{badge}</span>
           </div>
-          <h1 className="mt-0.5 truncate text-[19px] font-semibold leading-tight tracking-tight">{exerciseName}</h1>
+          {/* full name, wrapping to a second line if needed — never cut off on its own detail page */}
+          <h1 className="mt-0.5 line-clamp-2 text-[19px] font-semibold leading-tight tracking-tight [overflow-wrap:anywhere]">{exerciseName}</h1>
         </div>
-        {/* previous / next exercise: in the header, so it never sits over the content */}
-        {(onPrev || onNext) && (
-          <div className="flex shrink-0 items-center rounded-full border border-white/[0.08] p-0.5">
-            <button onClick={onPrev} disabled={!onPrev} aria-label={prevName ? `Previous exercise: ${prevName}` : "Previous exercise"} title={prevName ? `Previous: ${prevName}` : undefined}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-foreground/80 transition enabled:hover:bg-white/[0.07] enabled:hover:text-foreground disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"><ChevronLeft className="h-4 w-4" /></button>
-            <span aria-hidden className="h-4 w-px bg-white/[0.1]" />
-            <button onClick={onNext} disabled={!onNext} aria-label={nextName ? `Next exercise: ${nextName}` : "Next exercise"} title={nextName ? `Next: ${nextName}` : undefined}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-primary transition enabled:hover:bg-primary/10 disabled:text-foreground/80 disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"><ChevronRight className="h-4 w-4" /></button>
-          </div>
-        )}
         <button onClick={() => setShareOpen(true)} aria-label="Share" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/[0.08] text-foreground/80 transition hover:border-primary/40 hover:text-primary">
           <Share2 className="h-4 w-4" />
         </button>
