@@ -326,6 +326,22 @@ export function ExerciseDetail({ exerciseName, badge, onClose, onPrev, onNext, p
       </section>
       </>)}
 
+      {/* ---------- foldables with the side toolbar (iPhone Duo): Prev / Next live in that toolbar's empty lower half —
+           always in reach, outside the content column, so they never cover anything ---------- */}
+      {(onPrev || onNext) && (
+        <nav aria-label="Previous and next exercise" className="fixed bottom-6 right-[14px] z-40 hidden w-[64px] flex-col items-stretch gap-1 rounded-[28px] border border-white/[0.08] bg-[#0f1625]/90 p-1.5 backdrop-blur-xl rail:flex desk:hidden">
+          <button onClick={onNext} disabled={!onNext} aria-label={nextName ? `Next exercise: ${nextName}` : "Next exercise"} title={nextName ? `Next: ${nextName}` : "Last exercise"}
+            className="flex flex-col items-center gap-0.5 rounded-[22px] py-2.5 text-primary transition enabled:hover:bg-primary/10 disabled:text-muted-foreground disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+            <ChevronRight className="h-5 w-5" /><span className="text-[11px] font-semibold">Next</span>
+          </button>
+          <span aria-hidden className="mx-3 h-px bg-white/[0.08]" />
+          <button onClick={onPrev} disabled={!onPrev} aria-label={prevName ? `Previous exercise: ${prevName}` : "Previous exercise"} title={prevName ? `Previous: ${prevName}` : undefined}
+            className="flex flex-col items-center gap-0.5 rounded-[22px] py-2.5 text-foreground/75 transition enabled:hover:bg-white/[0.06] enabled:hover:text-foreground disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+            <ChevronLeft className="h-5 w-5" /><span className="text-[11px] font-medium">Prev</span>
+          </button>
+        </nav>
+      )}
+
       {/* ---------- end of the page: where to go next, with names (in the flow, never floating over content) ---------- */}
       {(onPrev || onNext) && (
         <nav aria-label="Exercises" className="grid grid-cols-2 gap-3 land:col-span-2">
