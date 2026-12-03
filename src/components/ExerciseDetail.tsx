@@ -155,6 +155,19 @@ export function ExerciseDetail({ exerciseName, badge, onClose, onPrev, onNext, p
           {/* full name, wrapping to a second line if needed — never cut off on its own detail page */}
           <h1 className="mt-0.5 line-clamp-2 text-[19px] font-semibold leading-tight tracking-tight [overflow-wrap:anywhere]">{exerciseName}</h1>
         </div>
+        {/* open Galaxy Fold (landscape, no side toolbar): labelled Previous / Next in the roomy header */}
+        {(onPrev || onNext) && (
+          <div className="hidden shrink-0 items-center gap-2 land:flex rail:hidden!">
+            <button onClick={onPrev} disabled={!onPrev} title={prevName ? `Previous: ${prevName}` : undefined}
+              className="inline-flex h-9 items-center gap-1 rounded-full border border-white/[0.1] pl-2.5 pr-3.5 text-[13px] font-semibold text-foreground/85 transition enabled:hover:border-white/25 enabled:hover:text-foreground disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+              <ChevronLeft className="h-4 w-4" /> Previous
+            </button>
+            <button onClick={onNext} disabled={!onNext} title={nextName ? `Next: ${nextName}` : "Last exercise"}
+              className="inline-flex h-9 items-center gap-1 rounded-full border border-primary/35 bg-primary/[0.08] pl-3.5 pr-2.5 text-[13px] font-semibold text-primary transition enabled:hover:border-primary/60 enabled:hover:bg-primary/15 disabled:border-white/[0.1] disabled:bg-transparent disabled:text-muted-foreground disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+              Next <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        )}
         <button onClick={() => setShareOpen(true)} aria-label="Share" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/[0.08] text-foreground/80 transition hover:border-primary/40 hover:text-primary">
           <Share2 className="h-4 w-4" />
         </button>
@@ -344,7 +357,7 @@ export function ExerciseDetail({ exerciseName, badge, onClose, onPrev, onNext, p
 
       {/* ---------- end of the page: where to go next, with names (in the flow, never floating over content) ---------- */}
       {(onPrev || onNext) && (
-        <nav aria-label="Exercises" className="grid grid-cols-2 gap-3 land:col-span-2">
+        <nav aria-label="Exercises" className="grid grid-cols-2 gap-3 land:hidden">
           <button onClick={onPrev ?? onClose} title={onPrev ? `Previous: ${prevName ?? ""}` : "Back to the list"}
             className="group flex min-w-0 items-center gap-2 rounded-[18px] border border-white/[0.07] bg-card px-3 py-3 text-left transition hover:border-white/[0.16] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
             <ChevronLeft className="h-[18px] w-[18px] shrink-0 text-foreground/60 transition group-hover:-translate-x-0.5" />
