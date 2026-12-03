@@ -154,6 +154,16 @@ export function ExerciseDetail({ exerciseName, badge, onClose, onPrev, onNext, p
           </div>
           <h1 className="mt-0.5 truncate text-[19px] font-semibold leading-tight tracking-tight">{exerciseName}</h1>
         </div>
+        {/* previous / next exercise: in the header, so it never sits over the content */}
+        {(onPrev || onNext) && (
+          <div className="flex shrink-0 items-center rounded-full border border-white/[0.08] p-0.5">
+            <button onClick={onPrev} disabled={!onPrev} aria-label={prevName ? `Previous exercise: ${prevName}` : "Previous exercise"} title={prevName ? `Previous: ${prevName}` : undefined}
+              className="flex h-8 w-8 items-center justify-center rounded-full text-foreground/80 transition enabled:hover:bg-white/[0.07] enabled:hover:text-foreground disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"><ChevronLeft className="h-4 w-4" /></button>
+            <span aria-hidden className="h-4 w-px bg-white/[0.1]" />
+            <button onClick={onNext} disabled={!onNext} aria-label={nextName ? `Next exercise: ${nextName}` : "Next exercise"} title={nextName ? `Next: ${nextName}` : undefined}
+              className="flex h-8 w-8 items-center justify-center rounded-full text-primary transition enabled:hover:bg-primary/10 disabled:text-foreground/80 disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"><ChevronRight className="h-4 w-4" /></button>
+          </div>
+        )}
         <button onClick={() => setShareOpen(true)} aria-label="Share" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/[0.08] text-foreground/80 transition hover:border-primary/40 hover:text-primary">
           <Share2 className="h-4 w-4" />
         </button>
@@ -325,26 +335,24 @@ export function ExerciseDetail({ exerciseName, badge, onClose, onPrev, onNext, p
       </section>
       </>)}
 
-      {/* ---------- move through the exercises in order: Back / Next, as on the session screen ---------- */}
+      {/* ---------- end of the page: where to go next, with names (in the flow, never floating over content) ---------- */}
       {(onPrev || onNext) && (
-        /* floating capsule at the bottom centre: always in reach, covers almost nothing */
-        <nav aria-label="Exercises" className="sticky bottom-4 z-30 mx-auto grid w-[min(380px,100%)] grid-cols-[1fr_auto_1fr] items-center rounded-full border border-white/[0.1] bg-[#121a2a]/90 p-1 shadow-[0_18px_40px_-12px_rgba(0,0,0,.75)] backdrop-blur-xl land:col-start-2">
+        <nav aria-label="Exercises" className="grid grid-cols-2 gap-3 land:col-span-2">
           <button onClick={onPrev ?? onClose} title={onPrev ? `Previous: ${prevName ?? ""}` : "Back to the list"}
-            className="inline-flex h-12 min-w-0 items-center gap-1.5 rounded-full pl-2.5 pr-4 text-left transition hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
-            <ChevronLeft className="h-[18px] w-[18px] shrink-0 text-foreground/70" />
+            className="group flex min-w-0 items-center gap-2 rounded-[18px] border border-white/[0.07] bg-card px-3 py-3 text-left transition hover:border-white/[0.16] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+            <ChevronLeft className="h-[18px] w-[18px] shrink-0 text-foreground/60 transition group-hover:-translate-x-0.5" />
             <span className="min-w-0">
               <span className="block text-[10.5px] font-medium uppercase tracking-[0.12em] text-muted-foreground">{onPrev ? "Previous" : "Back"}</span>
-              <span className="block truncate text-[13px] font-semibold text-foreground/90">{onPrev ? prevName : "All exercises"}</span>
+              <span className="block truncate text-[13.5px] font-semibold text-foreground/90">{onPrev ? prevName : "All exercises"}</span>
             </span>
           </button>
-          <span aria-hidden className="mx-0.5 h-7 w-px bg-white/[0.12]" />
           <button onClick={onNext} disabled={!onNext} title={nextName ? `Next: ${nextName}` : undefined}
-            className="inline-flex h-12 min-w-0 items-center justify-end gap-1.5 rounded-full pl-4 pr-2.5 text-right transition enabled:hover:bg-primary/10 disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+            className="group flex min-w-0 items-center justify-end gap-2 rounded-[18px] border border-primary/25 bg-primary/[0.06] px-3 py-3 text-right transition enabled:hover:border-primary/50 disabled:border-white/[0.07] disabled:bg-card disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
             <span className="min-w-0">
               <span className="block text-[10.5px] font-medium uppercase tracking-[0.12em] text-muted-foreground">Next</span>
-              <span className="block truncate text-[13px] font-semibold text-primary">{nextName ?? "Last exercise"}</span>
+              <span className={cn("block truncate text-[13.5px] font-semibold", nextName ? "text-primary" : "text-muted-foreground")}>{nextName ?? "Last exercise"}</span>
             </span>
-            <ChevronRight className="h-[18px] w-[18px] shrink-0 text-primary" />
+            <ChevronRight className={cn("h-[18px] w-[18px] shrink-0 transition group-enabled:group-hover:translate-x-0.5", nextName ? "text-primary" : "text-muted-foreground")} />
           </button>
         </nav>
       )}
