@@ -221,11 +221,11 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
   return (
     <div className="mx-auto w-full max-w-md space-y-4 fold:max-w-none land:grid land:grid-cols-2 hinge-split land:items-start land:gap-x-6 land:gap-y-4 land:space-y-0">
       {/* header */}
-      <div className="space-y-4 land:col-span-2">
-        <div className="page-head grid grid-cols-[44px_1fr_44px] items-center gap-2">
-          <button aria-label="Back" onClick={onClose} className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card transition hover:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"><ChevronLeft className="h-4 w-4" /></button>
+      <div className="space-y-3 land:col-span-2">
+        <div className="page-head grid grid-cols-[40px_1fr_40px] items-center gap-2 pb-2.5 pt-2 desk:pt-5">
+          <button aria-label="Back" onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card transition hover:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"><ChevronLeft className="h-4 w-4" /></button>
           <h1 className="truncate text-center text-lg font-semibold">Posture Summary</h1>
-          <button aria-label="Share" onClick={() => setShareOpen(true)} className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card transition hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"><Share2 className="h-4 w-4" /></button>
+          <button aria-label="Share" onClick={() => setShareOpen(true)} className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card transition hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"><Share2 className="h-4 w-4" /></button>
         </div>
         <p className="-mt-1 flex items-center gap-1.5 text-sm text-muted-foreground"><Info className="h-4 w-4 shrink-0" /><span>Shared with <b className="font-semibold text-foreground">Acme Corp</b></span></p>
       </div>
