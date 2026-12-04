@@ -473,3 +473,8 @@ main > div:has(> [data-page-wide]) { max-width: none !important; }
 .lg-orbit-rev { animation: lg-spin 40s linear infinite reverse; }
 .lg-breathe { animation: lg-breathe 6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .lg-orbit, .lg-orbit-rev, .lg-breathe { animation: none; } }
+@keyframes lg-scan { 0% { transform: translateY(0); opacity: 0; } 8% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(400px); opacity: 0; } }
+.lg-scan { animation: lg-scan 4.2s cubic-bezier(.45,0,.55,1) infinite; }
+@keyframes lg-sheen { 0%, 70% { transform: translateX(0); } 100% { transform: translateX(460%); } }
+.lg-sheen { animation: lg-sheen 4.5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .lg-scan, .lg-sheen { animation: none; opacity: 0; } }
