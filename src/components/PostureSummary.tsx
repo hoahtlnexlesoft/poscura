@@ -88,7 +88,7 @@ export const SCENARIOS: Record<string, Scenario> = {
       { name: "Shoulder alignment", time: "30 s", label: "Poor", part: "shoulders" },
     ],
     progress: {
-      headline: "3 of 3 body parts harder than usual",
+      headline: "All body parts harder than usual",
       rows: [
         { part: "head", name: "Head & neck", trend: "Worse", care: true, text: "Now Significant, with more time in bad posture (37 min). Keep an eye on it.", level: ["Moderate", "Significant"],
           joints: [{ name: "Head forward", from: "0 min", to: "2 min 40 s", trend: "Worse" }, { name: "Neck bend", from: "10 min 7 s", to: "34 min 20 s", trend: "Worse" }] },
