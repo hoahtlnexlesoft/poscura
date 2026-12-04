@@ -212,7 +212,7 @@ function TrendTag({ t }: { t: Trend }) {
 
 const Card = ({ title, children, className }: { title?: string; children: React.ReactNode; className?: string }) => (
   <section className={cn("ps-rise glass-card px-4 pb-4 pt-3", className)}>
-    {title && <h2 className="-mx-4 mb-3.5 border-b border-border px-4 pb-2.5 text-[17px] font-bold tracking-tight">{title}</h2>}
+    {title && <h2 className="-mx-4 mb-3.5 border-b border-border px-4 pb-2.5 text-[15px] font-semibold text-foreground/90">{title}</h2>}
     {children}
   </section>
 );
@@ -262,7 +262,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
           <button aria-label="Back" onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card transition hover:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"><ChevronLeft className="h-4 w-4" /></button>
           {/* who it's shared with sits under the title, as part of the header */}
           <div className="min-w-0 text-center">
-            <h1 className="truncate text-lg font-semibold leading-tight">Posture Summary</h1>
+            <h1 className="truncate text-[19px] font-bold leading-tight tracking-tight">Posture Summary</h1>
             <p className="mt-0.5 inline-flex max-w-full items-center gap-1 truncate text-[11.5px] text-muted-foreground"><Info className="h-3 w-3 shrink-0" /><span className="truncate">Shared with <b className="font-semibold text-foreground/90">Acme Corp</b></span></p>
           </div>
           <button aria-label="Share" onClick={() => setShareOpen(true)} className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card transition hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"><Share2 className="h-4 w-4" /></button>
@@ -432,7 +432,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-secondary text-white shadow-[0_8px_20px_-10px] shadow-primary"><Dumbbell className="h-[18px] w-[18px]" /></span>
                   <div className="min-w-0 flex-1">
                     <b className="block truncate text-[15px] font-semibold">{plan.name}</b>
-                    <span className="block truncate text-[12px] text-muted-foreground">{plan.meta}</span>
+                    <span className="block text-[12px] leading-snug text-muted-foreground">{plan.meta}</span>
                   </div>
                 </div>
                 {(() => {
