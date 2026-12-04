@@ -465,3 +465,11 @@ main > div:has(> [data-page-wide]) { max-width: none !important; }
 .range-calm::-moz-range-thumb { height: 18px; width: 18px; border: 0; border-radius: 999px; background: #fff; box-shadow: 0 0 0 4px color-mix(in oklab, var(--range) 30%, transparent); }
 .range-calm:hover::-webkit-slider-thumb, .range-calm:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 6px color-mix(in oklab, var(--range) 35%, transparent), 0 2px 6px rgba(0,0,0,.4); }
 .range-calm:focus-visible { outline: none; }
+
+/* ---------- login: slow orbit around the logo, soft breathing halo ---------- */
+@keyframes lg-spin { to { rotate: 360deg; } }
+@keyframes lg-breathe { 0%, 100% { opacity: .55; scale: 1; } 50% { opacity: .9; scale: 1.06; } }
+.lg-orbit { animation: lg-spin 26s linear infinite; }
+.lg-orbit-rev { animation: lg-spin 40s linear infinite reverse; }
+.lg-breathe { animation: lg-breathe 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .lg-orbit, .lg-orbit-rev, .lg-breathe { animation: none; } }
