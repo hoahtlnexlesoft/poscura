@@ -65,7 +65,7 @@ export function DesktopSidebar() {
         {NAV.map((n) => {
           const on = n.to === "/" ? path === "/" : path.startsWith(n.to);
           return (
-            <Link key={n.label} to={n.to} title={collapsed ? n.label : undefined}
+            <Link key={n.label} to={n.to} title={collapsed ? n.label : undefined} data-active={on || undefined}
               className={cn(
                 "group relative flex h-11 items-center rounded-xl text-[14px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
                 collapsed ? "justify-center" : "gap-3 px-3.5",

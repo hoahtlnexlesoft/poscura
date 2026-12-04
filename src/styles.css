@@ -361,3 +361,65 @@ main > div:has(> [data-page-wide]) { max-width: none !important; }
   .ps-bar, .ps-rise, .ps-line, .ps-pop, .ps-fill { animation: none; opacity: 1; transform: none; stroke-dashoffset: 0; }
   .ps-pulse { animation: none; opacity: 0; }
 }
+
+/* ───────── App-wide motion: gentle and lively ─────────
+   One soft curve everywhere. Movement uses the separate `translate` / `scale` properties so it never
+   fights Tailwind transforms, and every entrance releases its styles once done (fill: backwards). */
+:root {
+  --ease-soft: cubic-bezier(.22, .8, .28, 1);
+  --ease-spring: cubic-bezier(.34, 1.45, .55, 1);
+}
+@keyframes m-fade { from { opacity: 0; } }
+@keyframes m-rise { from { opacity: 0; translate: 0 12px; } }
+@keyframes m-pop  { from { opacity: 0; scale: .94; } }
+@keyframes m-sheet { from { opacity: 0; translate: 0 24px; } }
+@keyframes m-nudge { 0% { scale: 1; } 40% { scale: 1.18; translate: 0 -2px; } 100% { scale: 1; translate: 0 0; } }
+
+/* 1 · page change: the page fades in (opacity only, so pinned headers and in-page popups keep their place) */
+[data-route-enter] { animation: m-fade .32s var(--ease-soft) backwards; }
+
+/* 2 · cards rise in one after another */
+[data-route-enter] :is(.glass-card, [data-anim-card]):not(.ps-rise, [class*="animate-"]) {
+  animation: m-rise .5s var(--ease-soft) backwards;
+  animation-delay: 60ms;
+}
+[data-route-enter] :is(.glass-card, [data-anim-card]) :is(.glass-card, [data-anim-card]) { animation: none; } /* nested cards move with their parent */
+:is(.glass-card, [data-anim-card]):nth-child(2) { animation-delay: 110ms !important; }
+:is(.glass-card, [data-anim-card]):nth-child(3) { animation-delay: 160ms !important; }
+:is(.glass-card, [data-anim-card]):nth-child(4) { animation-delay: 210ms !important; }
+:is(.glass-card, [data-anim-card]):nth-child(5) { animation-delay: 250ms !important; }
+:is(.glass-card, [data-anim-card]):nth-child(6) { animation-delay: 290ms !important; }
+:is(.glass-card, [data-anim-card]):nth-child(n+7) { animation-delay: 320ms !important; }
+
+/* 3 · tab content slides in when switching tabs */
+[role="tabpanel"][data-state="active"] { animation: m-rise .38s var(--ease-soft) backwards; }
+
+/* 4 · touch feedback: a soft press on anything tappable, a small lift on clickable cards */
+:where(button, a, [role="button"], [role="tab"], label[for]) {
+  transition: scale .18s var(--ease-spring), translate .25s var(--ease-soft), background-color .2s, border-color .2s, color .2s, box-shadow .25s, opacity .2s;
+}
+:where(button, a, [role="button"], [role="tab"]):not(:disabled, [aria-disabled="true"]):active { scale: .97; }
+@media (hover: hover) {
+  :is(a, button).glass-card:not(:disabled):hover { translate: 0 -2px; box-shadow: 0 14px 34px -18px color-mix(in oklab, var(--color-primary) 55%, transparent); }
+  :is(a, button).glass-card:not(:disabled):active { translate: 0 0; }
+}
+
+/* 5 · navigation: the selected icon gives a little bounce */
+[data-app-nav] [data-active] svg,
+[data-desk-sidebar] [data-active] svg { animation: m-nudge .45s var(--ease-spring); }
+
+/* 6 · in-page popups: backdrop fades, the box pops (bottom sheets slide up on phones) */
+.fixed.inset-0:is(.items-center, .items-end):not([class*="animate-"]) { animation: m-fade .22s ease-out backwards; }
+.fixed.inset-0.items-center:not([class*="animate-"]) > :first-child { animation: m-pop .32s var(--ease-spring) backwards; }
+.fixed.inset-0.items-end:not([class*="animate-"]) > :first-child { animation: m-sheet .36s var(--ease-soft) backwards; }
+@media (min-width: 640px) { .fixed.inset-0.items-end.sm\:items-center:not([class*="animate-"]) > :first-child { animation-name: m-pop; } }
+
+/* 7 · shadcn dialogs / sheets / menus: same softer curve */
+[data-state="open"]:is([role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]) { animation-timing-function: var(--ease-spring); }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-route-enter], [data-route-enter] *, [role="tabpanel"], .fixed.inset-0, .fixed.inset-0 > *,
+  [data-app-nav] svg, [data-desk-sidebar] svg { animation: none !important; }
+  :where(button, a, [role="button"], [role="tab"]):active { scale: none !important; }
+  :is(a, button).glass-card:hover { translate: none !important; }
+}
