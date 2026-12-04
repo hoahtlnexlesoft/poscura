@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import {
   AlarmClock, ArrowRight, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Dumbbell, Facebook, Twitter, Linkedin, MessageCircle, Send, Users, Eye, Info, Minus, Share2, Sparkles, TrendingDown, TrendingUp, TriangleAlert, X,
-  CalendarDays, Clock, ShieldCheck, Briefcase, CalendarCheck, Target, Coffee, Armchair, Timer, Check, ScanLine, ChartColumnIncreasing, Lightbulb, Crosshair,
+  Coffee, Armchair, Timer, Check, ScanLine, ChartColumnIncreasing, Lightbulb, Crosshair,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -346,8 +346,8 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
         {/* score */}
         <section className="glass-card relative grid gap-3 overflow-hidden px-4 pb-4 pt-3" aria-label="Posture score">
           <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-2.5"><Tile icon={CalendarDays} className="h-9 w-9 rounded-xl [&_svg]:h-4 [&_svg]:w-4" /><div className="grid gap-0.5"><b className="text-base font-semibold leading-tight">Dec 04, 2026</b><span className="text-xs text-muted-foreground">16:30</span></div></div>
-            <div className="flex shrink-0 items-center gap-2.5"><div className="grid justify-items-end gap-0.5 text-right"><b className="text-base font-semibold leading-tight tabular-nums">{s.duration}</b><span className="text-xs text-muted-foreground">Duration</span></div><Tile icon={Clock} tone="secondary" className="h-9 w-9 rounded-xl [&_svg]:h-4 [&_svg]:w-4" /></div>
+            <div className="flex items-center gap-2.5"><div className="grid gap-0.5"><b className="text-base font-semibold leading-tight">Dec 04, 2026</b><span className="text-xs text-muted-foreground">16:30</span></div></div>
+            <div className="flex shrink-0 items-center gap-2.5"><div className="grid justify-items-end gap-0.5 text-right"><b className="text-base font-semibold leading-tight tabular-nums">{s.duration}</b><span className="text-xs text-muted-foreground">Duration</span></div></div>
           </div>
           <div className="relative grid justify-items-center gap-2 border-t border-border pt-3">
             <div aria-hidden className="pointer-events-none absolute left-1/2 top-6 h-28 w-48 -translate-x-1/2 rounded-full opacity-[0.22] blur-3xl" style={{ background: `var(--color-${b.tone})` }} />
@@ -362,7 +362,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
             </div>
           </div>
           <p className="rounded-xl border border-dashed border-white/25 px-4 py-2.5 text-center text-xs leading-relaxed text-muted-foreground">
-            <ShieldCheck className="mr-1 inline h-3.5 w-3.5 -translate-y-px text-success/80" aria-hidden />For wellness and habit awareness only. Based on{" "}
+            For wellness and habit awareness only. Based on{" "}
             <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline-offset-2 hover:underline">MediaPipe Pose</a> and{" "}
             <a href="https://en.wikipedia.org/wiki/Photogrammetry" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline-offset-2 hover:underline">Digital Photogrammetry</a> research.
           </p>
@@ -426,7 +426,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
 
           {s.joints.length ? (
             <div className="mt-4 grid gap-1 border-t border-border pt-3">
-              <b className="flex items-center gap-1.5 text-sm font-semibold"><Crosshair className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />Joints at serious angles</b>
+              <b className="flex items-center gap-1.5 text-sm font-semibold">Joints at serious angles</b>
               <ul className="divide-y divide-border">
                 {s.joints.map((j) => (
                   <li key={j.name} className="flex min-h-12 items-center gap-2.5 py-1.5 text-sm">
@@ -490,12 +490,12 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
           <div className="grid gap-4">
             {s.aiTips.length > 0 && (
               <div className="grid gap-2">
-                <span className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground"><Briefcase className="h-3.5 w-3.5" aria-hidden />Workplace<span className="inline-flex items-center gap-0.5 font-normal text-primary">· <Sparkles className="h-3 w-3" /> AI tips</span></span>
+                <span className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">Workplace<span className="inline-flex items-center gap-0.5 font-normal text-primary">· <Sparkles className="h-3 w-3" /> AI tips</span></span>
                 <ul className="grid gap-2 rounded-xl border border-primary/15 bg-gradient-to-br from-primary/[0.08] to-transparent p-3 text-[13.5px]">{s.aiTips.map((t) => <li key={t} className="flex items-start gap-2.5"><span className="mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-primary/20 text-primary" aria-hidden><Check className="h-3 w-3" strokeWidth={3} /></span><span className="flex-1 leading-relaxed text-foreground/85">{t}</span></li>)}</ul>
               </div>
             )}
             <div className="grid gap-2">
-              <span className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground"><CalendarCheck className="h-3.5 w-3.5" aria-hidden />Daily habits</span>
+              <span className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">Daily habits</span>
               <ul className="grid gap-2.5 text-[13.5px]">{s.habits.map((h) => <li key={h.k} className="flex items-start gap-2.5"><Tile icon={HABIT_ICON[h.k] ?? Check} tone="secondary" /><span className="flex-1 pt-[3px] leading-relaxed"><span className="font-semibold">{h.k}:</span> <span className="text-foreground/75">{h.v}</span></span></li>)}</ul>
             </div>
             <details className="group rounded-xl border border-destructive/25 bg-destructive/[0.08]">
@@ -505,7 +505,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
               <ul className="-mt-1 grid gap-0 px-3 pb-2 text-[12.5px] leading-[1.45] text-foreground/85">{s.advice.map((a) => <li key={a}>• {a}</li>)}</ul>
             </details>
             <div className="grid gap-2">
-              <span className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground"><Target className="h-3.5 w-3.5" aria-hidden />With your plan:</span>
+              <span className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">With your plan:</span>
               {/* plan card: what the plan is, how far today, the one action */}
               <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/[0.12] via-white/[0.02] to-secondary/[0.08] p-3.5">
                 <div aria-hidden className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-primary/20 blur-3xl" />
