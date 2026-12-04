@@ -331,7 +331,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
     <div className="mx-auto w-full max-w-md space-y-4 fold:max-w-none land:grid land:grid-cols-2 hinge-split land:items-start land:gap-x-6 land:gap-y-4 land:space-y-0">
       {/* header */}
       <div className="space-y-3 land:col-span-2">
-        <div className="page-head !border-b-0 grid grid-cols-[40px_1fr_40px] items-center gap-2 pb-2.5 pt-2 desk:flex desk:gap-4 desk:py-4">
+        <div className="page-head !border-b-0 grid grid-cols-[40px_1fr_40px] items-center gap-2 pb-0 pt-2 desk:flex desk:gap-4 desk:py-4">
           <button aria-label="Back" onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card transition hover:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"><ChevronLeft className="h-4 w-4" /></button>
           {/* who it's shared with sits under the title, as part of the header */}
           <div className="min-w-0 text-center desk:flex desk:flex-1 desk:items-center desk:gap-3 desk:text-left">
