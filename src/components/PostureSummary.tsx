@@ -274,7 +274,6 @@ const SHARE = [
   { label: "Community", Icon: Users, tone: "text-primary" },
 ];
 
-const TIMES = ["07:00", "08:00", "12:30", "18:00", "20:00"];
 const DAYS = [["M", "Monday", "Mon"], ["T", "Tuesday", "Tue"], ["W", "Wednesday", "Wed"], ["T", "Thursday", "Thu"], ["F", "Friday", "Fri"], ["S", "Saturday", "Sat"], ["S", "Sunday", "Sun"]] as const;
 type Repeat = "daily" | "weekdays" | "custom";
 const REPEATS: [Repeat, string][] = [["daily", "Every day"], ["weekdays", "Weekdays"], ["custom", "Custom"]];
@@ -581,16 +580,8 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
             </div>
           )}
 
-          <span className="mt-5 text-[13px] font-semibold">Time</span>
-          <div role="radiogroup" aria-label="Routine time" className="mt-2 grid grid-cols-5 gap-1.5 rounded-2xl bg-white/[0.03] p-1.5 ring-1 ring-inset ring-white/[0.06]">
-            {TIMES.map((t) => (
-              <button key={t} role="radio" aria-checked={time === t} onClick={() => setTime(t)}
-                className={cn("h-10 rounded-xl text-[13.5px] tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
-                  time === t ? "bg-primary/15 font-semibold text-primary shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-primary)_45%,transparent)]" : "text-foreground/75 hover:bg-white/[0.05] hover:text-foreground")}>{t}</button>
-            ))}
-          </div>
-          <span id="rt-label" className="mt-5 text-[13px] font-semibold">Or pick a time</span>
-          <TimeSpinner value={time} onChange={setTime} custom={!TIMES.includes(time)} labelledBy="rt-label" />
+          <span id="rt-label" className="mt-5 text-[13px] font-semibold">Time</span>
+          <TimeSpinner value={time} onChange={setTime} custom={false} labelledBy="rt-label" />
           <div className="sticky -bottom-6 -mx-6 -mb-6 mt-2 flex gap-3 bg-gradient-to-t from-[#0e1524] from-70% to-transparent px-6 pb-6 pt-6">
             <button onClick={() => setAskTime(false)} className={cn(outlineBtn, "h-11 rounded-full text-sm")}>Cancel</button>
             <button onClick={startPlan} disabled={!canStart} className={cn(primaryBtn, "h-11 rounded-full text-sm disabled:pointer-events-none disabled:opacity-40")}>Start plan</button>
