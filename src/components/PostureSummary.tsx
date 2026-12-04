@@ -501,7 +501,6 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
 }
 
 /* "10 min 7 s" / "30 s" / "0 min" → seconds */
-const secs = (t: string) => { const m = /(\d+)\s*min/.exec(t), x = /(\d+)\s*s\b/.exec(t); return (m ? +m[1] * 60 : 0) + (x ? +x[1] : 0); };
 
 /* level + joint time, before → now */
 function Compare({ r }: { r: NonNullable<Scenario["progress"]>["rows"][number] }) {
@@ -518,41 +517,30 @@ function Compare({ r }: { r: NonNullable<Scenario["progress"]>["rows"][number] }
           <span className={cn("rounded-full border px-2.5 py-0.5", toneCls[levelTone[to]])}>{to}</span>
         </span>
       </div>
-      {/* joints: one shared caption, then name + before → now, with a slim bar (before = tick, now = fill) */}
-      {r.joints && r.joints.length > 0 && (() => {
-        const max = Math.max(1, ...r.joints.flatMap((j) => [secs(j.from), secs(j.to)]));
-        return (
-          <div className="grid gap-2.5 pt-0.5">
-            <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground/70">Time in bad posture</span>
-            <ul className="grid gap-3">
-              {r.joints.map((jt) => {
-                const Icon = jt.trend === "Better" ? TrendingUp : jt.trend === "Worse" ? TrendingDown : Minus;
-                const tone = jt.trend === "Better" ? "text-success" : jt.trend === "Worse" ? "text-warning" : "text-muted-foreground";
-                const fill = jt.trend === "Better" ? "from-success/60 to-success" : jt.trend === "Worse" ? "from-warning/60 to-warning" : "from-white/30 to-white/50";
-                const a = (secs(jt.from) / max) * 100, b = (secs(jt.to) / max) * 100;
-                return (
-                  <li key={jt.name} className="grid gap-1.5">
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[13px]">
-                      <span className="whitespace-nowrap font-medium text-foreground/85">{jt.name}</span>
-                      <span className="ml-auto flex items-center gap-1.5 whitespace-nowrap tabular-nums">
-                        <span className="text-muted-foreground/70">{jt.from}</span>
-                        <ArrowRight className="h-3 w-3 text-muted-foreground/50" aria-label="to" />
-                        <b className="font-semibold text-foreground">{jt.to}</b>
-                        <Icon className={cn("ml-0.5 h-3.5 w-3.5 self-center", tone)} aria-hidden />
-                        <span className="sr-only">{jt.trend}</span>
-                      </span>
-                    </div>
-                    <div className="relative h-1.5 rounded-full bg-white/[0.06]" aria-hidden>
-                      <div className={cn("absolute inset-y-0 left-0 rounded-full bg-gradient-to-r", fill)} style={{ width: `${Math.max(b, b > 0 ? 3 : 0)}%` }} />
-                      {a > 0 && <div className="absolute -inset-y-0.5 w-0.5 rounded-full bg-white/60" style={{ left: `calc(${a}% - 1px)` }} />}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        );
-      })()}
+      {/* joints: one shared caption, then name + before → now */}
+      {r.joints && r.joints.length > 0 && (
+        <div className="grid gap-2.5 pt-0.5">
+          <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground/70">Time in bad posture</span>
+          <ul className="grid gap-2">
+            {r.joints.map((jt) => {
+              const Icon = jt.trend === "Better" ? TrendingUp : jt.trend === "Worse" ? TrendingDown : Minus;
+              const tone = jt.trend === "Better" ? "text-success" : jt.trend === "Worse" ? "text-warning" : "text-muted-foreground";
+              return (
+                <li key={jt.name} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[13px]">
+                  <span className="whitespace-nowrap font-medium text-foreground/85">{jt.name}</span>
+                  <span className="ml-auto flex items-center gap-1.5 whitespace-nowrap tabular-nums">
+                    <span className="text-muted-foreground/70">{jt.from}</span>
+                    <ArrowRight className="h-3 w-3 text-muted-foreground/50" aria-label="to" />
+                    <b className="font-semibold text-foreground">{jt.to}</b>
+                    <Icon className={cn("ml-0.5 h-3.5 w-3.5 self-center", tone)} aria-hidden />
+                    <span className="sr-only">{jt.trend}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }
