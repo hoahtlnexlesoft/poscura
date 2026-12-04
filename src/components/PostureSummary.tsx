@@ -207,7 +207,7 @@ function TrendTag({ t }: { t: Trend }) {
 
 const Card = ({ title, children, className }: { title?: string; children: React.ReactNode; className?: string }) => (
   <section className={cn("ps-rise glass-card px-4 pb-4 pt-3", className)}>
-    {title && <h2 className="-mx-4 mb-3.5 border-b border-border px-4 pb-2.5 text-[16px] font-semibold">{title}</h2>}
+    {title && <h2 className="-mx-4 mb-3.5 border-b border-border px-4 pb-2.5 text-[17px] font-bold tracking-tight">{title}</h2>}
     {children}
   </section>
 );
@@ -281,11 +281,11 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
           {/* summary */}
           <div className="grid gap-1">
             {s.focus ? (<>
-              <b className="text-[15px] font-semibold leading-snug">{s.focus.title}</b>
+              <b className="text-[14px] font-medium leading-snug text-foreground/90">{s.focus.title}</b>
               {s.focus.pattern && <p className="text-[13px] leading-relaxed text-muted-foreground">{s.focus.pattern}</p>}
               {s.focus.note && <p className="text-[13px] leading-relaxed text-foreground/85">{s.focus.note}</p>}
             </>) : (
-              <span className="flex items-center gap-2 text-[15px] font-semibold"><CircleCheck className="h-[18px] w-[18px] shrink-0 text-success" />No body part needs care this time. Nice work!</span>
+              <span className="flex items-center gap-2 text-[14px] font-medium text-foreground/90"><CircleCheck className="h-4 w-4 shrink-0 text-success" />No body part needs care this time. Nice work!</span>
             )}
           </div>
 
@@ -314,12 +314,15 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
               })}
             </svg>
             {POINTERS.map((pt, k) => (
-              <button key={pt.p} type="button" onClick={() => openPart(pt.p)} aria-label={`${PART_LABEL[pt.p]}: ${s.parts[pt.p]}. Show details`}
-                className={cn("ps-rise group absolute flex w-[104px] flex-col gap-0.5 rounded-lg bg-transparent px-1.5 py-1 transition-colors hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60", pt.side === "left" ? "-left-1.5 items-end text-right" : "-right-1.5 items-start text-left")}
+              /* fixed slot beside the figure; the button inside hugs its text so the hover box is even on every side */
+              <div key={pt.p} className={cn("ps-rise absolute flex w-[108px]", pt.side === "left" ? "-left-1.5 justify-end" : "-right-1.5 justify-start")}
                 style={{ top: pt.top - 4, animationDelay: `${650 + k * 160}ms` }}>
-                <span className="text-[12.5px] font-semibold leading-tight text-foreground/90 transition-colors group-hover:text-foreground">{PART_LABEL[pt.p]}</span>
-                <span className="[&>span]:text-[11px] [&_svg]:h-3 [&_svg]:w-3"><LevelTag level={s.parts[pt.p]} flip={pt.side === "left"} /></span>
-              </button>
+                <button type="button" onClick={() => openPart(pt.p)} aria-label={`${PART_LABEL[pt.p]}: ${s.parts[pt.p]}. Show details`}
+                  className={cn("group flex w-fit max-w-full flex-col gap-0.5 rounded-lg bg-transparent px-1.5 py-1 transition-colors hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60", pt.side === "left" ? "items-end text-right" : "items-start text-left")}>
+                  <span className="whitespace-pre text-[12.5px] font-semibold leading-tight text-foreground/90 transition-colors group-hover:text-foreground">{PART_LABEL[pt.p].replace("Shoulders & ", "Shoulders &\n")}</span>
+                  <span className="[&>span]:text-[11px] [&_svg]:h-3 [&_svg]:w-3"><LevelTag level={s.parts[pt.p]} flip={pt.side === "left"} /></span>
+                </button>
+              </div>
             ))}
           </div>
 
