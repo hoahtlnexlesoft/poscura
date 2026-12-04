@@ -485,7 +485,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
           <div className="grid gap-4">
             {s.aiTips.length > 0 && (
               <div className="grid gap-2">
-                <span className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">Workplace<span className="inline-flex items-center gap-0.5 font-normal text-primary">· <Sparkles className="h-3 w-3" /> AI tips</span></span>
+                <span className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">Workplace</span>
                 <ul className="grid gap-2 rounded-xl border border-primary/15 bg-gradient-to-br from-primary/[0.08] to-transparent p-3 text-[13.5px]">{s.aiTips.map((t) => <li key={t} className="flex items-start gap-2.5"><span className="mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-primary/20 text-primary" aria-hidden><Check className="h-3 w-3" strokeWidth={3} /></span><span className="flex-1 leading-relaxed text-foreground/85">{t}</span></li>)}</ul>
               </div>
             )}
