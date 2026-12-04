@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import {
   AlarmClock, ArrowRight, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Dumbbell, Facebook, Twitter, Linkedin, MessageCircle, Send, Users, Eye, Info, Minus, Share2, Sparkles, TrendingDown, TrendingUp, TriangleAlert, X,
-  Coffee, Armchair, Timer, Check, ScanLine, ChartColumnIncreasing, Lightbulb, Crosshair,
+  Coffee, Armchair, Timer, Check, ScanLine, ChartColumnIncreasing, Lightbulb,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -429,8 +429,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
               <b className="flex items-center gap-1.5 text-sm font-semibold">Joints at serious angles</b>
               <ul className="divide-y divide-border">
                 {s.joints.map((j) => (
-                  <li key={j.name} className="flex min-h-12 items-center gap-2.5 py-1.5 text-sm">
-                      <PartGlyph part={j.part} level={s.parts[j.part]} />
+                  <li key={j.name} className="flex min-h-11 items-center gap-2.5 py-1.5 text-sm">
                       <span className="min-w-0 flex-1">{j.name}</span>
                       <span className="shrink-0 text-[13px] tabular-nums text-muted-foreground">{j.time}</span>
                       {/* small status chip: tinted, no outline — same family as the score badges */}
