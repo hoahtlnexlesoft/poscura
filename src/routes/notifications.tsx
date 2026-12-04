@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ChevronLeft, CheckCheck } from "lucide-react";
 import { useNotifications } from "@/lib/notifications";
 import { NotiFilter, NotiList, type NotiTab } from "@/components/NotificationList";
+import { useDesk } from "@/desktop/useDesk";
 
 export const Route = createFileRoute("/notifications")({ component: NotificationsPage });
 
@@ -18,6 +19,24 @@ function NotificationsPage() {
       className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/10 px-3.5 text-[12.5px] font-medium text-primary transition enabled:hover:border-primary/40 enabled:hover:bg-primary/10 enabled:active:scale-[0.97] disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
       <CheckCheck className="h-4 w-4" /> Mark all read
     </button>
+  );
+
+  const desk = useDesk();
+  if (desk) return (
+    /* desktop: one centred column — title row with Mark all read, the filter, then the full list in a card */
+    <div data-screen="Notifications" className="mx-auto w-full max-w-[760px]">
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <h1 className="text-[24px] font-semibold tracking-tight">Notifications</h1>
+          <p className="mt-1 text-[13px] text-muted-foreground">Updates on workouts, your plan and subscription.</p>
+        </div>
+        {markAllBtn}
+      </div>
+      <NotiFilter tab={tab} onTab={setTab} className="mt-5" />
+      <div className="mt-4 rounded-[22px] border border-white/[0.06] bg-card/60 px-2 py-3">
+        <NotiList tab={tab} />
+      </div>
+    </div>
   );
 
   return (

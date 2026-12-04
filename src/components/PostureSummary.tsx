@@ -343,10 +343,10 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
               <ul className="grid gap-1.5 text-sm">{s.habits.map((h) => <li key={h.k} className="flex items-start gap-2"><span className="text-primary" aria-hidden>•</span><span className="flex-1"><span className="font-semibold">{h.k}:</span> <span className="text-foreground/80">{h.v}</span></span></li>)}</ul>
             </div>
             <details className="group rounded-xl border border-destructive/25 bg-destructive/[0.08]">
-              <summary className="flex h-10 cursor-pointer list-none items-center gap-1.5 rounded-xl px-3 text-[12.5px] font-semibold text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive/50 [&::-webkit-details-marker]:hidden">
+              <summary className="flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-xl px-3 text-[12.5px] font-semibold text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive/50 [&::-webkit-details-marker]:hidden">
                 <TriangleAlert className="h-3.5 w-3.5 shrink-0" /><span className="min-w-0 flex-1 truncate">When to seek professional advice</span><ChevronDown className="h-3.5 w-3.5 shrink-0 transition-transform group-open:rotate-180" />
               </summary>
-              <ul className="grid gap-0.5 px-3 pb-2.5 text-[12.5px] text-foreground/85">{s.advice.map((a) => <li key={a}>• {a}</li>)}</ul>
+              <ul className="-mt-1 grid gap-0 px-3 pb-2 text-[12.5px] leading-[1.45] text-foreground/85">{s.advice.map((a) => <li key={a}>• {a}</li>)}</ul>
             </details>
             <div className="grid gap-2">
               <span className="text-xs font-bold text-muted-foreground">With your plan:</span>
