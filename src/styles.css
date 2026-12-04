@@ -437,7 +437,7 @@ main > div:has(> [data-page-wide]) { max-width: none !important; }
 }
 
 /* ───────── Calm premium: one accent. The blue→green gradient stays only on Upgrade ───────── */
-:is(button, a):is(.bg-gradient-to-r, .bg-gradient-to-br, .bg-gradient-to-l):is(.from-primary):not([data-gradient]) {
+:is(button, a, [role="tab"]):is(.bg-gradient-to-r, .bg-gradient-to-br, .bg-gradient-to-l):is(.from-primary):not([data-gradient], [class*="bg-none"]) {
   background-image: none;
   background-color: var(--color-primary);
   box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.18), 0 10px 24px -14px var(--color-primary);

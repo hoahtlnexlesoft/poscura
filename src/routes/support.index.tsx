@@ -127,11 +127,11 @@ function SupportPage() {
                 className={cn(
                   "shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors fold:relative fold:flex fold:items-center fold:justify-between fold:rounded-lg fold:border-0 fold:px-3 fold:py-2.5 fold:text-left fold:text-[13px] desk:h-10 desk:rounded-xl desk:py-0",
                   topic === t.id
-                    ? "border-transparent bg-gradient-to-r from-primary to-secondary text-white fold:bg-none fold:bg-primary/12 fold:font-semibold fold:text-foreground desk:bg-white/[0.06]"
-                    : "border-border bg-card/60 text-muted-foreground hover:text-foreground fold:bg-transparent fold:hover:bg-white/[0.07] hover:text-foreground",
+                    ? "border-transparent bg-gradient-to-r from-primary to-secondary text-white fold:bg-none fold:bg-white/[0.07] fold:font-semibold fold:text-foreground fold:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
+                    : "border-border bg-card/60 text-muted-foreground hover:text-foreground fold:bg-transparent fold:hover:bg-white/[0.04] hover:text-foreground",
                 )}
               >
-                {topic === t.id && <span className="absolute inset-y-2 left-0 hidden w-[3px] rounded-r-full bg-primary fold:block" />}
+                {topic === t.id && <span className="absolute left-0 top-1/2 hidden h-4 w-[3px] -translate-y-1/2 rounded-r-full bg-primary shadow-[0_0_10px_var(--color-primary)] fold:block" />}
                 {t.label}
                 <span className={cn("ml-2 hidden text-[11px] tabular-nums fold:inline desk:inline-flex desk:h-5 desk:min-w-5 desk:items-center desk:justify-center desk:rounded-full desk:px-1.5 desk:text-[10.5px] desk:font-semibold", topic === t.id ? "text-primary desk:bg-primary/15" : "text-muted-foreground/70 desk:bg-white/[0.04]")}>
                   {t.id === "all" ? faqs.length : faqs.filter((f) => f.topic === t.id).length}

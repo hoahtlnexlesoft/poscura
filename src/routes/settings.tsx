@@ -198,9 +198,9 @@ function DeskSettings(p: DeskProps) {
               <button key={id} type="button" onClick={() => go(id)} aria-current={on ? "true" : undefined}
                 className={cn(
                   "group relative flex h-10 items-center gap-3 rounded-xl px-3 text-left text-[13.5px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
-                  on ? "bg-white/[0.06] text-foreground" : "text-muted-foreground hover:bg-white/[0.03] hover:text-foreground",
+                  on ? "bg-white/[0.07] text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]" : "text-muted-foreground hover:bg-white/[0.04] hover:text-foreground",
                 )}>
-                <span className={cn("absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-gradient-to-b from-primary to-secondary transition-opacity", on ? "opacity-100" : "opacity-0")} />
+                <span className={cn("absolute left-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-r-full bg-primary shadow-[0_0_10px_var(--color-primary)] transition-opacity", on ? "opacity-100" : "opacity-0")} />
                 <Icon className={cn("h-4 w-4 shrink-0 transition-colors", on ? "text-primary" : "text-muted-foreground/70 group-hover:text-foreground")} />
                 {title}
               </button>

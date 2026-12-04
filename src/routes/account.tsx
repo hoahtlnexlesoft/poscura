@@ -18,8 +18,8 @@ import { PageHead } from "@/desktop/ui";
 
 function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-3 py-2">
-      <span className="text-sm text-muted-foreground">{label}</span>
+    <div className="flex items-start justify-between gap-3 py-2 desk:py-3.5">
+      <span className="text-sm text-muted-foreground desk:text-[13.5px]">{label}</span>
       <span className="text-sm font-medium text-right">{value}</span>
     </div>
   );
@@ -63,14 +63,14 @@ function UnifiedAccountSection() {
       <Section
         title="Account Information"
         action={
-          <Button size="icon" variant="ghost" className="text-primary h-7 w-7 desk:h-9 desk:w-9 desk:rounded-full desk:border desk:border-white/10 desk:text-foreground/85 desk:hover:border-primary/40 desk:hover:bg-primary/10 desk:hover:text-primary" aria-label="Edit account information" onClick={() => { setDraftEmail(email); setEditOpen(true); }}>
-            <Pencil className="h-4 w-4" />
+          <Button size="icon" variant="ghost" className="text-primary h-7 w-7 desk:h-9 desk:w-auto desk:gap-1.5 desk:rounded-full desk:px-3 desk:text-[13px] desk:font-semibold desk:hover:bg-primary/10 desk:[&_svg]:h-3.5 desk:[&_svg]:w-3.5" aria-label="Edit account information" onClick={() => { setDraftEmail(email); setEditOpen(true); }}>
+            <Pencil className="h-4 w-4" /><span className="hidden desk:inline">Edit</span>
           </Button>
         }
       >
         <div className="space-y-6">
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 desk:text-[11px] desk:tracking-[0.14em]">Sign-in</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 desk:text-[12.5px] desk:font-semibold desk:normal-case desk:tracking-normal">Sign-in</h3>
             <div className="divide-y divide-border">
               <InfoRow
                 label="Sign up"
@@ -93,10 +93,10 @@ function UnifiedAccountSection() {
           </div>
 
           <div className="border-t border-border pt-5">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3 desk:text-[11px] desk:tracking-[0.14em]">Connected Accounts</h3>
-            <ul className="space-y-3 desk:space-y-2">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3 desk:mb-1 desk:text-[12.5px] desk:font-semibold desk:normal-case desk:tracking-normal">Connected Accounts</h3>
+            <ul className="space-y-3 desk:space-y-0">
               {connections.map((c) => (
-                <li key={c.id} className="flex items-center justify-between gap-3 desk:rounded-2xl desk:bg-white/[0.02] desk:px-3 desk:py-2.5 desk:ring-1 desk:ring-inset desk:ring-white/[0.04]">
+                <li key={c.id} className="flex items-center justify-between gap-3 desk:border-b desk:border-white/[0.05] desk:py-3 desk:last:border-0">
                   <div className="flex items-center gap-3">
                     {c.icon}
                     <span className="text-sm font-medium">{c.name}</span>
@@ -770,83 +770,69 @@ function DeskAccountInfo() {
     ["Full Name", personal.fullName], ["Gender", personal.gender], ["Age", personal.age], ["Height", personal.height],
     ["Weight", personal.weight], ["Occupation", personal.occupation], ["Years In Role", personal.yearsInRole], ["Weekly Hours", personal.weeklyHours],
   ];
-  const edit = (
-    <button type="button" aria-label="Edit personal information" onClick={() => { setDraft(personal); setEditOpen(true); }}
-      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/10 px-3.5 text-[13px] font-semibold text-foreground/85 transition hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
-      <Pencil className="h-3.5 w-3.5" />Edit
-    </button>
-  );
+  const card = "surface-card rounded-[24px] p-6";
 
   return (
-    <div className="flex flex-col gap-5">
-      {/* profile strip */}
-      <section data-anim-card className="relative overflow-hidden rounded-[24px] surface-card p-6">
-        <div aria-hidden className="pointer-events-none absolute -left-16 -top-24 h-64 w-64 rounded-full bg-primary/15 blur-3xl" />
-        <div aria-hidden className="pointer-events-none absolute -right-10 -bottom-28 h-56 w-56 rounded-full bg-secondary/10 blur-3xl" />
-        <div className="relative flex items-center gap-5">
-          <div className="relative shrink-0">
-            <div className="rounded-full bg-gradient-to-br from-primary to-secondary p-[2px] shadow-[0_10px_30px_-12px_var(--color-primary)]">
-              <div className="flex h-[76px] w-[76px] items-center justify-center overflow-hidden rounded-full bg-[var(--surface-1)]">
-                {avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : <User className="h-9 w-9 text-muted-foreground" />}
-              </div>
+    <div className="grid grid-cols-[300px_minmax(0,1fr)] items-start gap-6 max-[1023px]:grid-cols-1">
+      {/* left: who you are — stays in view while the details scroll */}
+      <aside data-anim-card className={cn(card, "sticky top-[132px] flex flex-col items-center px-6 pb-6 pt-8 text-center max-[1023px]:static")}>
+        <div className="relative">
+          <div className="rounded-full bg-gradient-to-br from-primary to-secondary p-[2px]">
+            <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-[var(--surface-1)]">
+              {avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : <User className="h-10 w-10 text-muted-foreground" />}
             </div>
-            <button type="button" aria-label="Change photo" onClick={() => inputRef.current?.click()}
-              className="absolute -bottom-0.5 -right-0.5 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-primary-foreground ring-4 ring-[var(--surface-1)] transition hover:brightness-110">
-              <Pencil className="h-3.5 w-3.5" />
-            </button>
-            <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={onPick} />
           </div>
-          <div className="min-w-0">
-            <div className="text-[22px] font-semibold leading-tight tracking-tight">{personal.fullName}</div>
-            <div className="mt-1 text-[13.5px] text-muted-foreground">{personal.occupation}</div>
-          </div>
+          <button type="button" aria-label="Change photo" onClick={() => inputRef.current?.click()}
+            className="absolute bottom-0.5 right-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground ring-4 ring-[var(--surface-1)] transition hover:brightness-110">
+            <Pencil className="h-3.5 w-3.5" />
+          </button>
+          <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={onPick} />
         </div>
-      </section>
+        <div className="mt-4 text-[19px] font-semibold tracking-tight">{personal.fullName}</div>
 
-      <div className="grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start gap-5 max-[1023px]:grid-cols-1">
-        {/* personal details as a tidy grid of fields */}
-        <section data-anim-card className="rounded-[24px] surface-card p-6">
-          <div className="mb-5 flex items-center justify-between">
+        <div className="mt-6 w-full border-t border-white/[0.06] pt-5 text-left">
+          <div className="text-[12.5px] text-muted-foreground">Current Postural Status</div>
+          <p className="mt-1.5 text-[14px] leading-relaxed text-foreground/90">{personal.posturalStatus}</p>
+        </div>
+      </aside>
+
+      {/* right: one calm column, plain rows, no boxes inside boxes */}
+      <div className="flex min-w-0 flex-col gap-5">
+        <section data-anim-card className={card}>
+          <div className="mb-2 flex items-center justify-between">
             <h2 className="text-[15px] font-semibold tracking-tight">Personal Information</h2>
-            {edit}
+            <button type="button" aria-label="Edit personal information" onClick={() => { setDraft(personal); setEditOpen(true); }}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-primary transition hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+              <Pencil className="h-3.5 w-3.5" />Edit
+            </button>
           </div>
-          <dl className="grid grid-cols-2 gap-2.5">
+          <dl className="grid grid-cols-2 gap-x-10">
             {fields.map(([k, v]) => (
-              <div key={k} className="rounded-2xl bg-white/[0.025] px-4 py-3 ring-1 ring-inset ring-white/[0.04]">
-                <dt className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{k}</dt>
-                <dd className="mt-1 truncate text-[14.5px] font-medium">{v}</dd>
+              <div key={k} className="flex items-baseline justify-between gap-4 border-b border-white/[0.05] py-3.5">
+                <dt className="text-[13.5px] text-muted-foreground">{k}</dt>
+                <dd className="truncate text-right text-[14px] font-medium">{v}</dd>
               </div>
             ))}
           </dl>
-          <div className="mt-2.5 rounded-2xl bg-primary/[0.06] px-4 py-3.5 ring-1 ring-inset ring-primary/15">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-primary/90">Current Postural Status</div>
-            <p className="mt-1.5 text-[14.5px] leading-relaxed text-foreground/90">{personal.posturalStatus}</p>
-          </div>
         </section>
 
-        <div className="flex flex-col gap-5">
-          <UnifiedAccountSection />
-          <FamilyMembersSection />
-        </div>
-      </div>
+        <UnifiedAccountSection />
+        <FamilyMembersSection />
 
-      {/* danger zone: one quiet row */}
-      <section data-anim-card className="flex items-center justify-between gap-6 rounded-[24px] border border-destructive/20 bg-destructive/[0.04] px-6 py-5">
-        <div className="flex items-start gap-4">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-destructive/12 text-destructive ring-1 ring-inset ring-destructive/25"><AlertTriangle className="h-[18px] w-[18px]" /></span>
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-[15px] font-semibold">Delete Account</h2>
-              <span className="rounded-full bg-destructive/12 px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-destructive">Danger Zone</span>
+        {/* danger zone: quiet, at the end */}
+        <section data-anim-card className="rounded-[24px] border border-destructive/15 px-6 py-5">
+          <div className="text-[12.5px] font-semibold text-destructive">Danger Zone</div>
+          <div className="mt-2 flex items-center justify-between gap-6">
+            <div>
+              <div className="text-[14.5px] font-medium">Delete Account</div>
+              <p className="mt-0.5 text-[13px] text-muted-foreground">Permanently remove your account and all associated data. This cannot be undone. Irreversible actions. Please be certain before proceeding.</p>
             </div>
-            <p className="mt-1 text-[13px] text-muted-foreground">Permanently remove your account and all associated data. This cannot be undone.</p>
-            <p className="mt-0.5 text-[12px] text-muted-foreground/70">Irreversible actions. Please be certain before proceeding.</p>
+            <button type="button" className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-4 text-[13px] font-semibold text-destructive ring-1 ring-inset ring-destructive/30 transition hover:bg-destructive hover:text-white hover:ring-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive/60">
+              <Trash2 className="h-3.5 w-3.5" />Delete Account
+            </button>
           </div>
-        </div>
-        <button type="button" className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-destructive/40 px-5 text-[13.5px] font-semibold text-destructive transition hover:bg-destructive hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive/60">
-          <Trash2 className="h-4 w-4" />Delete Account
-        </button>
-      </section>
+        </section>
+      </div>
 
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto gap-3">
