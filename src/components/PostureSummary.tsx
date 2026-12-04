@@ -258,12 +258,12 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
     <div className="mx-auto w-full max-w-md space-y-4 fold:max-w-none land:grid land:grid-cols-2 hinge-split land:items-start land:gap-x-6 land:gap-y-4 land:space-y-0">
       {/* header */}
       <div className="space-y-3 land:col-span-2">
-        <div className="page-head grid grid-cols-[40px_1fr_40px] items-center gap-2 pb-2.5 pt-2 desk:pt-0">
+        <div className="page-head grid grid-cols-[40px_1fr_40px] items-center gap-2 pb-2.5 pt-2 desk:flex desk:gap-4 desk:py-4">
           <button aria-label="Back" onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card transition hover:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"><ChevronLeft className="h-4 w-4" /></button>
           {/* who it's shared with sits under the title, as part of the header */}
-          <div className="min-w-0 text-center">
-            <h1 className="truncate text-[19px] font-bold leading-tight tracking-tight">Posture Summary</h1>
-            <p className="mt-0.5 inline-flex max-w-full items-center gap-1 truncate text-[11.5px] text-muted-foreground"><Info className="h-3 w-3 shrink-0" /><span className="truncate">Shared with <b className="font-semibold text-foreground/90">Acme Corp</b></span></p>
+          <div className="min-w-0 text-center desk:flex desk:flex-1 desk:items-center desk:gap-3 desk:text-left">
+            <h1 className="truncate text-[19px] font-bold leading-tight tracking-tight desk:text-[22px] desk:font-semibold desk:tracking-[-0.01em]">Posture Summary</h1>
+            <p className="mt-0.5 inline-flex max-w-full items-center gap-1 truncate text-[11.5px] text-muted-foreground desk:mt-0 desk:shrink-0 desk:gap-1.5 desk:rounded-full desk:border desk:border-white/[0.08] desk:bg-white/[0.03] desk:px-2.5 desk:py-1 desk:text-[12px]"><Info className="h-3 w-3 shrink-0" /><span className="truncate">Shared with <b className="font-semibold text-foreground/90">Acme Corp</b></span></p>
           </div>
           <button aria-label="Share" onClick={() => setShareOpen(true)} className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card transition hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"><Share2 className="h-4 w-4" /></button>
         </div>
