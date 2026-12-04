@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import {
@@ -131,15 +131,29 @@ function Gauge({ score, tone }: { score: number; tone: string }) {
           const a = -90 + (i * 180) / (n - 1), r = (a * Math.PI) / 180;
           const cx = 120 + 98 * Math.sin(r), cy = 122 - 98 * Math.cos(r);
           return <rect key={i} x={cx - 4} y={cy - 13} width={8} height={26} rx={4} transform={`rotate(${a} ${cx} ${cy})`}
+            className={i < lit ? "ps-bar" : undefined} style={i < lit ? { animationDelay: `${120 + i * 35}ms` } : undefined}
             fill={i < lit ? `var(--color-${tone})` : "rgb(255 255 255 / 0.13)"} />;
         })}
       </svg>
-      <div className="absolute inset-x-0 bottom-0 text-center leading-none" aria-hidden>
-        <div className="font-light tracking-tight tabular-nums" style={{ fontSize: 44 }}>{score}<span className="text-white/55" style={{ fontSize: 18 }}>/100</span></div>
+      <div className="ps-rise absolute inset-x-0 bottom-0 text-center leading-none" style={{ animationDelay: "150ms" }} aria-hidden>
+        <div className="font-light tracking-tight tabular-nums" style={{ fontSize: 44 }}><CountUp to={score} /><span className="text-white/55" style={{ fontSize: 18 }}>/100</span></div>
         <div className="mt-1 font-semibold text-white/75" style={{ fontSize: 11 }}>Average Score</div>
       </div>
     </div>
   );
+}
+
+/* number that counts up from 0 (shown at once when motion is reduced) */
+function CountUp({ to, ms = 900 }: { to: number; ms?: number }) {
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setV(to); return; }
+    let raf = 0; const t0 = performance.now();
+    const step = (t: number) => { const k = Math.min(1, (t - t0) / ms); setV(Math.round(to * (1 - Math.pow(1 - k, 3)))); if (k < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [to, ms]);
+  return <>{v}</>;
 }
 
 /* ---------- body silhouette with the three monitored areas coloured by level ---------- */
@@ -172,7 +186,7 @@ function BodyFigure({ parts, onPart }: { parts: Record<PartId, Level>; onPart: (
       {order.map((p) => {
         const lv = parts[p], k = GRAD[lv][0];
         return (
-          <g key={p} className="cursor-pointer" onClick={() => onPart(p)}>
+          <g key={p} className="ps-fill cursor-pointer" style={{ animationDelay: `${250 + order.indexOf(p) * 120}ms` }} onClick={() => onPart(p)}>
             <path d={PART_PATH[p]} fill={`url(#${id}-g-${k})`} />
             {(lv === "Moderate" || lv === "Significant") && <path d={PART_PATH[p]} fill={`url(#${id}-p-${lv === "Moderate" ? "moderate" : "severe"})`} />}
           </g>
@@ -192,7 +206,7 @@ function TrendTag({ t }: { t: Trend }) {
 }
 
 const Card = ({ title, children, className }: { title?: string; children: React.ReactNode; className?: string }) => (
-  <section className={cn("glass-card px-4 pb-4 pt-3", className)}>
+  <section className={cn("ps-rise glass-card px-4 pb-4 pt-3", className)}>
     {title && <h2 className="-mx-4 mb-3.5 border-b border-border px-4 pb-2.5 text-[16px] font-semibold">{title}</h2>}
     {children}
   </section>
@@ -279,18 +293,30 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
           <div className="relative mx-auto mt-3 h-[190px] w-[320px] max-w-full">
             <div className="absolute left-1/2 top-0 -translate-x-1/2 [&_svg]:h-[183px] [&_svg]:w-[100px]"><BodyFigure parts={s.parts} onPart={openPart} /></div>
             <svg viewBox="0 0 320 190" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden>
-              {POINTERS.map((pt) => (
-                <g key={pt.p}>
-                  <polyline points={pt.line} fill="none" stroke="rgb(255 255 255 / 0.5)" strokeWidth={1.1} strokeDasharray="2 2" />
-                  <circle cx={pt.dot[0]} cy={pt.dot[1]} r={4} fill="#0b1220" stroke="white" strokeWidth={1.5} />
-                  <circle cx={pt.dot[0]} cy={pt.dot[1]} r={1.8} fill={`var(--color-${levelTone[s.parts[pt.p]]})`} />
-                </g>
-              ))}
+              <defs>
+                {POINTERS.map((pt, k) => (
+                  <mask key={pt.p} id={`ps-m-${k}`} maskUnits="userSpaceOnUse"><polyline points={pt.line} fill="none" stroke="white" strokeWidth={4} className="ps-line ps-line-mask" style={{ animationDelay: `${450 + k * 160}ms` }} /></mask>
+                ))}
+              </defs>
+              {POINTERS.map((pt, k) => {
+                const c = `var(--color-${levelTone[s.parts[pt.p]]})`, d = 450 + k * 160;
+                return (
+                  <g key={pt.p}>
+                    <polyline points={pt.line} fill="none" stroke="rgb(255 255 255 / 0.5)" strokeWidth={1.1} strokeDasharray="2 2" mask={`url(#ps-m-${k})`} />
+                    {/* a soft ring keeps breathing on areas that need care */}
+                    {s.parts[pt.p] !== "Balanced" && <circle cx={pt.dot[0]} cy={pt.dot[1]} r={4} fill={c} className="ps-pulse" style={{ animationDelay: `${d + 700}ms` }} />}
+                    <g className="ps-pop" style={{ animationDelay: `${d + 550}ms` }}>
+                      <circle cx={pt.dot[0]} cy={pt.dot[1]} r={4} fill="#0b1220" stroke="white" strokeWidth={1.5} />
+                      <circle cx={pt.dot[0]} cy={pt.dot[1]} r={1.8} fill={c} />
+                    </g>
+                  </g>
+                );
+              })}
             </svg>
-            {POINTERS.map((pt) => (
+            {POINTERS.map((pt, k) => (
               <button key={pt.p} type="button" onClick={() => openPart(pt.p)} aria-label={`${PART_LABEL[pt.p]}: ${s.parts[pt.p]}. Show details`}
-                className={cn("group absolute flex w-[96px] flex-col gap-0.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60", pt.side === "left" ? "left-0 items-end text-right" : "right-0 items-start text-left")}
-                style={{ top: pt.top }}>
+                className={cn("ps-rise group absolute flex w-[96px] flex-col gap-0.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60", pt.side === "left" ? "left-0 items-end text-right" : "right-0 items-start text-left")}
+                style={{ top: pt.top, animationDelay: `${650 + k * 160}ms` }}>
                 <span className="text-[12.5px] font-semibold leading-tight group-hover:underline">{PART_LABEL[pt.p]}</span>
                 <span className="[&>span]:text-[11px] [&_svg]:h-3 [&_svg]:w-3"><LevelTag level={s.parts[pt.p]} flip={pt.side === "left"} /></span>
               </button>

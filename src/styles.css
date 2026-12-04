@@ -342,3 +342,22 @@ html[data-desktop] .page-head { margin: -1.75rem -2rem 0; padding: 1.75rem 2rem 
   main:has([data-page-wide]) { padding: 28px !important; }
 }
 main > div:has(> [data-page-wide]) { max-width: none !important; }
+
+/* Posture Summary: gentle entrance motion (off when the user asks for reduced motion) */
+@keyframes ps-bar { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ps-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes ps-draw { from { stroke-dashoffset: 60; opacity: 0; } to { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes ps-pop { 0% { transform: scale(0); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@keyframes ps-pulse { 0%, 100% { opacity: .55; transform: scale(1); } 50% { opacity: 0; transform: scale(2.4); } }
+@keyframes ps-fill { from { opacity: .25; } to { opacity: 1; } }
+.ps-bar { opacity: 0; animation: ps-bar .35s ease-out forwards; }
+.ps-rise { opacity: 0; animation: ps-rise .5s cubic-bezier(.2,.7,.2,1) forwards; }
+.ps-line { stroke-dashoffset: 60; animation: ps-draw .7s ease-out forwards; }
+.ps-line-mask { stroke-dasharray: 60; }
+.ps-pop { transform-box: fill-box; transform-origin: center; transform: scale(0); animation: ps-pop .45s cubic-bezier(.3,1.4,.5,1) forwards; }
+.ps-pulse { transform-box: fill-box; transform-origin: center; animation: ps-pulse 2.4s ease-in-out infinite; }
+.ps-fill { animation: ps-fill .8s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .ps-bar, .ps-rise, .ps-line, .ps-pop, .ps-fill { animation: none; opacity: 1; transform: none; stroke-dashoffset: 0; }
+  .ps-pulse { animation: none; opacity: 0; }
+}
