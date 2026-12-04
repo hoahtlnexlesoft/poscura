@@ -13,6 +13,8 @@ import { GoogleMark } from "@/components/GoogleMark";
 import { z } from "zod";
 import { cn } from "@/lib/utils";
 import { BackButton } from "@/components/BackButton";
+import { useDesk } from "@/desktop/useDesk";
+import { PageHead } from "@/desktop/ui";
 
 function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -61,14 +63,14 @@ function UnifiedAccountSection() {
       <Section
         title="Account Information"
         action={
-          <Button size="icon" variant="ghost" className="text-primary h-7 w-7" aria-label="Edit account information" onClick={() => { setDraftEmail(email); setEditOpen(true); }}>
+          <Button size="icon" variant="ghost" className="text-primary h-7 w-7 desk:h-9 desk:w-9 desk:rounded-full desk:border desk:border-white/10 desk:text-foreground/85 desk:hover:border-primary/40 desk:hover:bg-primary/10 desk:hover:text-primary" aria-label="Edit account information" onClick={() => { setDraftEmail(email); setEditOpen(true); }}>
             <Pencil className="h-4 w-4" />
           </Button>
         }
       >
         <div className="space-y-6">
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Sign-in</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 desk:text-[11px] desk:tracking-[0.14em]">Sign-in</h3>
             <div className="divide-y divide-border">
               <InfoRow
                 label="Sign up"
@@ -84,25 +86,25 @@ function UnifiedAccountSection() {
             <button
               type="button"
               onClick={() => { setCurrentPwd(""); setNewPwd(""); setConfirmPwd(""); setPwdOpen(true); }}
-              className="mt-3 flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+              className="mt-3 flex items-center gap-1 text-sm font-medium text-primary hover:underline desk:hover:no-underline desk:[&>svg]:transition-transform desk:hover:[&>svg]:translate-x-0.5"
             >
               Change password <ChevronRight className="h-4 w-4" />
             </button>
           </div>
 
           <div className="border-t border-border pt-5">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">Connected Accounts</h3>
-            <ul className="space-y-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3 desk:text-[11px] desk:tracking-[0.14em]">Connected Accounts</h3>
+            <ul className="space-y-3 desk:space-y-2">
               {connections.map((c) => (
-                <li key={c.id} className="flex items-center justify-between gap-3">
+                <li key={c.id} className="flex items-center justify-between gap-3 desk:rounded-2xl desk:bg-white/[0.02] desk:px-3 desk:py-2.5 desk:ring-1 desk:ring-inset desk:ring-white/[0.04]">
                   <div className="flex items-center gap-3">
                     {c.icon}
                     <span className="text-sm font-medium">{c.name}</span>
                   </div>
                   {c.status === "connected" ? (
-                    <Button size="sm" variant="outline" className="border-primary text-primary hover:bg-primary/10" onClick={() => toggle(c.id)}>Disconnect</Button>
+                    <Button size="sm" variant="outline" className="border-primary text-primary hover:bg-primary/10 desk:h-9 desk:min-w-[112px] desk:rounded-full desk:border-white/10 desk:bg-transparent desk:text-foreground/75 desk:hover:border-destructive/40 desk:hover:bg-destructive/10 desk:hover:text-destructive" onClick={() => toggle(c.id)}>Disconnect</Button>
                   ) : (
-                    <Button size="sm" onClick={() => toggle(c.id)}>Connect</Button>
+                    <Button size="sm" className="desk:h-9 desk:min-w-[112px] desk:rounded-full desk:bg-primary/15 desk:text-primary desk:shadow-none desk:ring-1 desk:ring-inset desk:ring-primary/30 desk:hover:bg-primary/25" onClick={() => toggle(c.id)}>Connect</Button>
                   )}
                 </li>
               ))}
@@ -184,13 +186,13 @@ function FamilyMembersSection() {
   }
 
   return (
-    <section className="glass-card p-4">
-      <div className="flex items-start justify-between gap-3 mb-3">
+    <section className="glass-card p-4 desk:rounded-[24px] desk:p-6">
+      <div className="flex items-start justify-between gap-3 mb-3 desk:mb-4">
         <div>
-          <h2 className="text-sm font-semibold">Family Members</h2>
+          <h2 className="text-sm font-semibold desk:text-[15px]">Family Members</h2>
           <p className="text-[11px] text-muted-foreground mt-0.5">{members.length}/{MAX} members</p>
         </div>
-        <Button size="icon" variant="outline" className="rounded-full h-8 w-8" onClick={() => { setError(""); setEmail(""); setOpen(true); }} disabled={members.length >= MAX} aria-label="Add family member">
+        <Button size="icon" variant="outline" className="rounded-full h-8 w-8 desk:h-9 desk:w-9 desk:border-white/10 desk:bg-transparent desk:hover:border-primary/40 desk:hover:bg-primary/10 desk:hover:text-primary" onClick={() => { setError(""); setEmail(""); setOpen(true); }} disabled={members.length >= MAX} aria-label="Add family member">
           <Plus className="h-4 w-4" />
         </Button>
       </div>
@@ -204,11 +206,11 @@ function FamilyMembersSection() {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-sm font-semibold truncate">{m.name}</span>
-                  <Badge variant="secondary" className={cn("text-[9px] px-1.5 py-0", m.status === "Activated" ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-100" : "bg-amber-100 text-amber-700 hover:bg-amber-100")}>{m.status}</Badge>
+                  <Badge variant="secondary" className={cn("text-[9px] px-1.5 py-0", m.status === "Activated" ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-100 desk:bg-emerald-400/12 desk:text-emerald-300 desk:ring-1 desk:ring-inset desk:ring-emerald-400/25" : "bg-amber-100 text-amber-700 hover:bg-amber-100 desk:bg-amber-400/12 desk:text-amber-300 desk:ring-1 desk:ring-inset desk:ring-amber-400/25")}>{m.status}</Badge>
                 </div>
                 <div className="text-[10px] text-muted-foreground truncate">{m.email}</div>
               </div>
-              <Button size="icon" variant="ghost" className="text-destructive hover:text-destructive h-8 w-8" onClick={() => setMembers((x) => x.filter((y) => y.id !== m.id))} aria-label={`Remove ${m.name}`}>
+              <Button size="icon" variant="ghost" className="text-destructive hover:text-destructive h-8 w-8 desk:text-muted-foreground desk:hover:bg-destructive/10" onClick={() => setMembers((x) => x.filter((y) => y.id !== m.id))} aria-label={`Remove ${m.name}`}>
                 <Trash2 className="h-4 w-4" />
               </Button>
             </li>
@@ -246,16 +248,18 @@ function AccountPage() {
   const router = useRouter();
   const goBack = useGoBack("/");
   const { tab, plan, addons, buy } = Route.useSearch();
+  const desk = useDesk();
   return (
-    <div className="-mx-4 -mt-4">
-      <header className="h-14 sticky top-0 z-30 bg-background/80 backdrop-blur-xl border-b border-border flex items-center px-4 gap-2">
+    <div className="-mx-4 -mt-4 desk:mx-auto desk:mt-0 desk:max-w-[1120px]">
+      {desk && <PageHead title="My Account" back={goBack} />}
+      <header className="desk:hidden h-14 sticky top-0 z-30 bg-background/80 backdrop-blur-xl border-b border-border flex items-center px-4 gap-2">
         <BackButton onClick={goBack} />
         <h1 className="text-base font-semibold">My Account</h1>
       </header>
-      <div className="p-4 space-y-4">
+      <div className="p-4 space-y-4 desk:p-0">
         <Tabs key={tab ?? "info"} defaultValue={tab === "plan" ? "subscription" : tab ?? "info"}>
-          <div className="-mx-4 border-b border-border px-2">
-            <TabsList className="h-auto w-full justify-center gap-1 rounded-none bg-transparent p-0">
+          <div className="-mx-4 border-b border-border px-2 desk:mx-0 desk:border-0 desk:px-0">
+            <TabsList className="h-auto w-full justify-center gap-1 rounded-none bg-transparent p-0 desk:w-auto desk:justify-start desk:gap-1 desk:rounded-full desk:bg-white/[0.03] desk:p-1 desk:ring-1 desk:ring-inset desk:ring-white/[0.06]">
               {[
                 { v: "info", l: "Information" },
                 { v: "subscription", l: "Plan" },
@@ -264,16 +268,16 @@ function AccountPage() {
                 <TabsTrigger
                   key={t.v}
                   value={t.v}
-                  className="relative flex-1 max-w-[180px] rounded-none bg-transparent px-2 pb-3 pt-2 text-[15px] font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none after:absolute after:inset-x-3 after:-bottom-px after:h-[3px] after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity data-[state=active]:after:opacity-100"
+                  className="relative flex-1 max-w-[180px] rounded-none bg-transparent px-2 pb-3 pt-2 text-[15px] font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none after:absolute after:inset-x-3 after:-bottom-px after:h-[3px] after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity data-[state=active]:after:opacity-100 desk:h-9 desk:max-w-none desk:flex-none desk:rounded-full desk:px-5 desk:py-0 desk:text-[13.5px] desk:after:hidden desk:data-[state=active]:bg-white/[0.08] desk:data-[state=active]:text-foreground desk:data-[state=active]:shadow-[0_1px_0_rgba(255,255,255,0.06)_inset,0_6px_16px_-8px_rgba(0,0,0,0.6)]"
                 >
                   {t.l}
                 </TabsTrigger>
               ))}
             </TabsList>
           </div>
-          <TabsContent data-screen="Information tab" value="info" className="flex flex-col gap-4 mt-4 fold:block fold:columns-2 fold:gap-4 land:gap-6 fold:[&>*>*]:break-inside-avoid fold:[&>*>*]:mb-4 hinge-split land:items-start land:gap-y-4"><AccountInfo /></TabsContent>
-          <TabsContent data-screen="Plan tab" value="subscription" className="mt-4 space-y-4 fold:space-y-0"><PlanTab plan={plan ?? "free"} noAddons={addons === "none"} buyAddon={buy === "addon"} /></TabsContent>
-          <TabsContent data-screen="Invite & Rewards tab" value="invite" className="space-y-4 mt-4 fold:space-y-0 fold:columns-2 fold:gap-4 land:gap-6 fold:[&>*]:break-inside-avoid fold:[&>*]:mb-4 hinge-split land:items-start land:gap-y-4"><InviteTab /></TabsContent>
+          <TabsContent data-screen="Information tab" value="info" className={desk ? "mt-6" : "flex flex-col gap-4 mt-4 fold:block fold:columns-2 fold:gap-4 land:gap-6 fold:[&>*>*]:break-inside-avoid fold:[&>*>*]:mb-4 hinge-split land:items-start land:gap-y-4"}>{desk ? <DeskAccountInfo /> : <AccountInfo />}</TabsContent>
+          <TabsContent data-screen="Plan tab" value="subscription" className="mt-4 space-y-4 fold:space-y-0 desk:mt-6"><PlanTab plan={plan ?? "free"} noAddons={addons === "none"} buyAddon={buy === "addon"} /></TabsContent>
+          <TabsContent data-screen="Invite & Rewards tab" value="invite" className="space-y-4 mt-4 desk:mt-6 fold:space-y-0 fold:columns-2 fold:gap-4 land:gap-6 fold:[&>*]:break-inside-avoid fold:[&>*]:mb-4 hinge-split land:items-start land:gap-y-4"><InviteTab /></TabsContent>
         </Tabs>
       </div>
     </div>
@@ -282,9 +286,9 @@ function AccountPage() {
 
 function Section({ title, action, children, id, className }: { title: string; action?: React.ReactNode; children: React.ReactNode; id?: string; className?: string }) {
   return (
-    <section id={id} className={cn("glass-card p-4", className)}>
-      <div className="flex items-center justify-between mb-3">
-        <h2 className="text-sm font-semibold">{title}</h2>
+    <section id={id} className={cn("glass-card p-4 desk:rounded-[24px] desk:p-6", className)}>
+      <div className="flex items-center justify-between mb-3 desk:mb-4">
+        <h2 className="text-sm font-semibold desk:text-[15px]">{title}</h2>
         {action}
       </div>
       {children}
@@ -748,5 +752,130 @@ function InviteTab() {
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+/* ───────── Desktop "Information" tab: profile strip, then details | sign-in & family, danger zone last ───────── */
+function DeskAccountInfo() {
+  const [personal, setPersonal] = useState(INITIAL_PERSONAL);
+  const [editOpen, setEditOpen] = useState(false);
+  const [draft, setDraft] = useState(personal);
+  const [avatar, setAvatar] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const onPick = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0]; if (!f) return;
+    const r = new FileReader(); r.onload = () => setAvatar(r.result as string); r.readAsDataURL(f);
+  };
+  const fields: [string, string][] = [
+    ["Full Name", personal.fullName], ["Gender", personal.gender], ["Age", personal.age], ["Height", personal.height],
+    ["Weight", personal.weight], ["Occupation", personal.occupation], ["Years In Role", personal.yearsInRole], ["Weekly Hours", personal.weeklyHours],
+  ];
+  const edit = (
+    <button type="button" aria-label="Edit personal information" onClick={() => { setDraft(personal); setEditOpen(true); }}
+      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/10 px-3.5 text-[13px] font-semibold text-foreground/85 transition hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+      <Pencil className="h-3.5 w-3.5" />Edit
+    </button>
+  );
+
+  return (
+    <div className="flex flex-col gap-5">
+      {/* profile strip */}
+      <section data-anim-card className="relative overflow-hidden rounded-[24px] border border-white/[0.06] bg-[#0d1320]/80 p-6">
+        <div aria-hidden className="pointer-events-none absolute -left-16 -top-24 h-64 w-64 rounded-full bg-primary/15 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -right-10 -bottom-28 h-56 w-56 rounded-full bg-secondary/10 blur-3xl" />
+        <div className="relative flex items-center gap-5">
+          <div className="relative shrink-0">
+            <div className="rounded-full bg-gradient-to-br from-primary to-secondary p-[2px] shadow-[0_10px_30px_-12px_var(--color-primary)]">
+              <div className="flex h-[76px] w-[76px] items-center justify-center overflow-hidden rounded-full bg-[#0d1320]">
+                {avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : <User className="h-9 w-9 text-muted-foreground" />}
+              </div>
+            </div>
+            <button type="button" aria-label="Change photo" onClick={() => inputRef.current?.click()}
+              className="absolute -bottom-0.5 -right-0.5 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-primary-foreground ring-4 ring-[#0d1320] transition hover:brightness-110">
+              <Pencil className="h-3.5 w-3.5" />
+            </button>
+            <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={onPick} />
+          </div>
+          <div className="min-w-0">
+            <div className="text-[22px] font-semibold leading-tight tracking-tight">{personal.fullName}</div>
+            <div className="mt-1 text-[13.5px] text-muted-foreground">{personal.occupation}</div>
+          </div>
+        </div>
+      </section>
+
+      <div className="grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start gap-5 max-[1023px]:grid-cols-1">
+        {/* personal details as a tidy grid of fields */}
+        <section data-anim-card className="rounded-[24px] border border-white/[0.06] bg-[#0d1320]/80 p-6">
+          <div className="mb-5 flex items-center justify-between">
+            <h2 className="text-[15px] font-semibold tracking-tight">Personal Information</h2>
+            {edit}
+          </div>
+          <dl className="grid grid-cols-2 gap-2.5">
+            {fields.map(([k, v]) => (
+              <div key={k} className="rounded-2xl bg-white/[0.025] px-4 py-3 ring-1 ring-inset ring-white/[0.04]">
+                <dt className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{k}</dt>
+                <dd className="mt-1 truncate text-[14.5px] font-medium">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-2.5 rounded-2xl bg-primary/[0.06] px-4 py-3.5 ring-1 ring-inset ring-primary/15">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-primary/90">Current Postural Status</div>
+            <p className="mt-1.5 text-[14.5px] leading-relaxed text-foreground/90">{personal.posturalStatus}</p>
+          </div>
+        </section>
+
+        <div className="flex flex-col gap-5">
+          <UnifiedAccountSection />
+          <FamilyMembersSection />
+        </div>
+      </div>
+
+      {/* danger zone: one quiet row */}
+      <section data-anim-card className="flex items-center justify-between gap-6 rounded-[24px] border border-destructive/20 bg-destructive/[0.04] px-6 py-5">
+        <div className="flex items-start gap-4">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-destructive/12 text-destructive ring-1 ring-inset ring-destructive/25"><AlertTriangle className="h-[18px] w-[18px]" /></span>
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className="text-[15px] font-semibold">Delete Account</h2>
+              <span className="rounded-full bg-destructive/12 px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-destructive">Danger Zone</span>
+            </div>
+            <p className="mt-1 text-[13px] text-muted-foreground">Permanently remove your account and all associated data. This cannot be undone.</p>
+            <p className="mt-0.5 text-[12px] text-muted-foreground/70">Irreversible actions. Please be certain before proceeding.</p>
+          </div>
+        </div>
+        <button type="button" className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-destructive/40 px-5 text-[13.5px] font-semibold text-destructive transition hover:bg-destructive hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive/60">
+          <Trash2 className="h-4 w-4" />Delete Account
+        </button>
+      </section>
+
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto gap-3">
+          <DialogHeader className="space-y-1">
+            <DialogTitle>Edit Personal Information</DialogTitle>
+            <DialogDescription>Update your details and save changes.</DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-2 gap-4">
+            {([
+              ["fullName", "Full Name", true], ["gender", "Gender", false], ["age", "Age", false],
+              ["height", "Height", false], ["weight", "Weight", false], ["occupation", "Occupation", true],
+              ["yearsInRole", "Years In Role", false], ["weeklyHours", "Weekly Hours", false],
+            ] as const).map(([key, label, full]) => (
+              <div key={key} className={full ? "col-span-2" : ""}>
+                <label className="text-xs text-muted-foreground">{label}</label>
+                <Input value={draft[key]} onChange={(e) => setDraft({ ...draft, [key]: e.target.value })} className="mt-1 h-10 text-sm" />
+              </div>
+            ))}
+            <div className="col-span-2">
+              <label className="text-xs text-muted-foreground">Current Postural Status</label>
+              <Input value={draft.posturalStatus} onChange={(e) => setDraft({ ...draft, posturalStatus: e.target.value })} className="mt-1 h-10 text-sm" />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditOpen(false)}>Cancel</Button>
+            <Button onClick={() => { setPersonal(draft); setEditOpen(false); }}>Save</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
   );
 }
