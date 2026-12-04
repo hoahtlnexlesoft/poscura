@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import {
-  ArrowRight, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Dumbbell, Facebook, Twitter, Linkedin, MessageCircle, Send, Users, Eye, Info, Minus, Share2, Sparkles, TrendingDown, TrendingUp, TriangleAlert, X,
+  AlarmClock, ChevronUp, ArrowRight, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Dumbbell, Facebook, Twitter, Linkedin, MessageCircle, Send, Users, Eye, Info, Minus, Share2, Sparkles, TrendingDown, TrendingUp, TriangleAlert, X,
   CalendarDays, Clock, ShieldCheck, Briefcase, CalendarCheck, Target, Coffee, Armchair, Timer, Check, ScanLine, ChartColumnIncreasing, Lightbulb, Crosshair,
   type LucideIcon,
 } from "lucide-react";
@@ -529,19 +529,19 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
       <Dialog open={askTime} onOpenChange={setAskTime}>
         <DialogContent onOpenAutoFocus={(e) => e.preventDefault()} className="max-w-[420px] gap-0 rounded-[24px] border-white/[0.08] bg-[#0e1524] p-5 [&>button:last-child]:hidden">
           <button onClick={() => setAskTime(false)} aria-label="Close" className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground"><X className="h-4 w-4" /></button>
-          <DialogTitle className="px-6 text-center text-[18px] font-semibold">When will you do your routine?</DialogTitle>
-          <DialogDescription className="mt-1.5 text-center text-[13px] text-muted-foreground">Pick one time a day for {plan.name}. We'll remind you then. You can change it any time.</DialogDescription>
-          <div role="radiogroup" aria-label="Routine time" className="mt-4 flex flex-wrap gap-2">
+          <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/12 text-primary ring-1 ring-primary/20" aria-hidden><AlarmClock className="h-5 w-5" /></span>
+          <DialogTitle className="px-6 text-center text-[18px] font-semibold tracking-[-0.01em]">When will you do your routine?</DialogTitle>
+          <DialogDescription className="mx-auto mt-1.5 max-w-[320px] text-center text-[13px] leading-relaxed text-muted-foreground">Pick one time a day for {plan.name}. We'll remind you then. You can change it any time.</DialogDescription>
+          <div role="radiogroup" aria-label="Routine time" className="mt-5 grid grid-cols-5 gap-1.5 rounded-2xl bg-white/[0.03] p-1.5 ring-1 ring-inset ring-white/[0.06]">
             {TIMES.map((t) => (
               <button key={t} role="radio" aria-checked={time === t} onClick={() => setTime(t)}
-                className={cn("h-11 min-w-[64px] rounded-full border px-4 text-[13.5px] tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
-                  time === t ? "border-primary bg-primary/10 font-semibold text-primary" : "border-white/[0.12] text-foreground/85 hover:border-white/25")}>{t}</button>
+                className={cn("h-10 rounded-xl text-[13.5px] tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
+                  time === t ? "bg-primary/15 font-semibold text-primary shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-primary)_45%,transparent)]" : "text-foreground/75 hover:bg-white/[0.05] hover:text-foreground")}>{t}</button>
             ))}
           </div>
-          <label htmlFor="rt" className="mt-4 text-[13px] font-semibold">Or pick a time</label>
-          <input id="rt" type="time" value={time} onChange={(e) => setTime(e.target.value)}
-            className="mt-2 h-11 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 text-[14px] tabular-nums [color-scheme:dark] focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/25" />
-          <div className="mt-5 flex gap-3">
+          <span id="rt-label" className="mt-5 text-[13px] font-semibold">Or pick a time</span>
+          <TimeSpinner value={time} onChange={setTime} custom={!TIMES.includes(time)} labelledBy="rt-label" />
+          <div className="mt-6 flex gap-3">
             <button onClick={() => setAskTime(false)} className={cn(outlineBtn, "h-11 rounded-full text-sm")}>Cancel</button>
             <button onClick={startPlan} className={cn(primaryBtn, "h-11 rounded-full text-sm")}>Start plan</button>
           </div>
@@ -625,6 +625,33 @@ function Compare({ r }: { r: NonNullable<Scenario["progress"]>["rows"][number] }
           </ul>
         </div>
       )}
+    </div>
+  );
+}
+
+/* hour : minute steppers in the app's own style (the browser's time popup can't be themed) — hours ±1, minutes ±5 */
+function TimeSpinner({ value, onChange, custom, labelledBy }: { value: string; onChange: (v: string) => void; custom: boolean; labelledBy: string }) {
+  const [h, m] = value.split(":").map(Number);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const set = (nh: number, nm: number) => onChange(`${pad((nh + 24) % 24)}:${pad((nm + 60) % 60)}`);
+  return (
+    <div role="group" aria-labelledby={labelledBy} className="mt-2 flex items-center justify-center gap-3 rounded-2xl bg-white/[0.03] py-2 ring-1 ring-inset ring-white/[0.06]">
+      <TimeSeg custom={custom} label="Hour" v={h} step={(d) => set(h + d, m)} />
+      <span className="pb-0.5 text-[26px] font-semibold text-muted-foreground/60" aria-hidden>:</span>
+      <TimeSeg custom={custom} label="Minute" v={m} step={(d) => set(h, Math.round(m / 5) * 5 + d * 5)} />
+    </div>
+  );
+}
+
+function TimeSeg({ label, v, step, custom }: { label: string; v: number; step: (d: number) => void; custom: boolean }) {
+  return (
+    <div className="grid justify-items-center gap-1">
+      <button type="button" tabIndex={-1} aria-hidden onClick={() => step(1)} className="flex h-8 w-14 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground"><ChevronUp className="h-4 w-4" /></button>
+      <div role="spinbutton" tabIndex={0} aria-label={label} aria-valuenow={v} aria-valuetext={String(v).padStart(2, "0")}
+        onKeyDown={(e) => { if (e.key === "ArrowUp") { e.preventDefault(); step(1); } if (e.key === "ArrowDown") { e.preventDefault(); step(-1); } }}
+        className={cn("flex h-14 w-[72px] items-center justify-center rounded-xl text-[30px] font-semibold tabular-nums tracking-tight transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
+          custom ? "bg-primary/10 text-primary" : "bg-white/[0.04] text-foreground")}>{String(v).padStart(2, "0")}</div>
+      <button type="button" tabIndex={-1} aria-hidden onClick={() => step(-1)} className="flex h-8 w-14 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground"><ChevronDown className="h-4 w-4" /></button>
     </div>
   );
 }
