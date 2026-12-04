@@ -315,9 +315,9 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
             </svg>
             {POINTERS.map((pt, k) => (
               <button key={pt.p} type="button" onClick={() => openPart(pt.p)} aria-label={`${PART_LABEL[pt.p]}: ${s.parts[pt.p]}. Show details`}
-                className={cn("ps-rise group absolute flex w-[96px] flex-col gap-0.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60", pt.side === "left" ? "left-0 items-end text-right" : "right-0 items-start text-left")}
-                style={{ top: pt.top, animationDelay: `${650 + k * 160}ms` }}>
-                <span className="text-[12.5px] font-semibold leading-tight group-hover:underline">{PART_LABEL[pt.p]}</span>
+                className={cn("ps-rise group absolute flex w-[104px] flex-col gap-0.5 rounded-lg bg-transparent px-1.5 py-1 transition-colors hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60", pt.side === "left" ? "-left-1.5 items-end text-right" : "-right-1.5 items-start text-left")}
+                style={{ top: pt.top - 4, animationDelay: `${650 + k * 160}ms` }}>
+                <span className="text-[12.5px] font-semibold leading-tight text-foreground/90 transition-colors group-hover:text-foreground">{PART_LABEL[pt.p]}</span>
                 <span className="[&>span]:text-[11px] [&_svg]:h-3 [&_svg]:w-3"><LevelTag level={s.parts[pt.p]} flip={pt.side === "left"} /></span>
               </button>
             ))}
