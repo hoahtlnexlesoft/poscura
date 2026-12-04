@@ -260,10 +260,13 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
       <div className="space-y-3 land:col-span-2">
         <div className="page-head grid grid-cols-[40px_1fr_40px] items-center gap-2 pb-2.5 pt-2 desk:pt-0">
           <button aria-label="Back" onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card transition hover:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"><ChevronLeft className="h-4 w-4" /></button>
-          <h1 className="truncate text-center text-lg font-semibold">Posture Summary</h1>
+          {/* who it's shared with sits under the title, as part of the header */}
+          <div className="min-w-0 text-center">
+            <h1 className="truncate text-lg font-semibold leading-tight">Posture Summary</h1>
+            <p className="mt-0.5 inline-flex max-w-full items-center gap-1 truncate text-[11.5px] text-muted-foreground"><Info className="h-3 w-3 shrink-0" /><span className="truncate">Shared with <b className="font-semibold text-foreground/90">Acme Corp</b></span></p>
+          </div>
           <button aria-label="Share" onClick={() => setShareOpen(true)} className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card transition hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"><Share2 className="h-4 w-4" /></button>
         </div>
-        <p className="-mt-1 flex items-center gap-1.5 text-sm text-muted-foreground"><Info className="h-4 w-4 shrink-0" /><span>Shared with <b className="font-semibold text-foreground">Acme Corp</b></span></p>
       </div>
 
       <div className="space-y-4">
@@ -480,15 +483,15 @@ function Compare({ r }: { r: NonNullable<Scenario["progress"]>["rows"][number] }
   if (!r.level) return null;
   return (
     <ul className="grid border-t border-white/10 pt-1">
-      <li className="grid min-h-9 grid-cols-[1fr_auto_64px] items-center gap-x-2 text-sm">
+      <li className="grid min-h-9 grid-cols-[minmax(0,1fr)_auto_44px] items-center gap-x-2 text-sm">
         <span className="text-muted-foreground">Level</span>
         <span className="tabular-nums text-muted-foreground"><span>{r.level[0]}</span> <span aria-label="to">→</span> <b className="font-semibold text-foreground">{r.level[1]}</b></span>
         <span />
       </li>
       {r.joints?.map((jt) => (
-        <li key={jt.name} className="grid min-h-11 grid-cols-[1fr_auto_64px] items-center gap-x-2 text-sm">
-          <span className="grid leading-tight"><span className="text-muted-foreground">{jt.name}</span><span className="text-[11px] text-muted-foreground/70">time in bad posture</span></span>
-          <span className="tabular-nums text-muted-foreground">{jt.from} <span aria-label="to">→</span> <b className="font-semibold text-foreground">{jt.to}</b></span>
+        <li key={jt.name} className="grid min-h-11 grid-cols-[minmax(0,1fr)_auto_44px] items-center gap-x-2 text-sm">
+          <span className="grid min-w-0 leading-tight"><span className="text-muted-foreground">{jt.name}</span><span className="text-[11px] text-muted-foreground/70">time in bad posture</span></span>
+          <span className="whitespace-nowrap tabular-nums text-muted-foreground">{jt.from} <span aria-label="to">→</span> <b className="font-semibold text-foreground">{jt.to}</b></span>
           <b className={cn("text-right text-xs tabular-nums", jt.trend === "Better" ? "text-success" : jt.trend === "Worse" ? "text-warning" : "text-muted-foreground")}>{jt.trend}</b>
         </li>
       ))}
