@@ -780,18 +780,18 @@ function DeskAccountInfo() {
   return (
     <div className="flex flex-col gap-5">
       {/* profile strip */}
-      <section data-anim-card className="relative overflow-hidden rounded-[24px] border border-white/[0.06] bg-[#0d1320]/80 p-6">
+      <section data-anim-card className="relative overflow-hidden rounded-[24px] surface-card p-6">
         <div aria-hidden className="pointer-events-none absolute -left-16 -top-24 h-64 w-64 rounded-full bg-primary/15 blur-3xl" />
         <div aria-hidden className="pointer-events-none absolute -right-10 -bottom-28 h-56 w-56 rounded-full bg-secondary/10 blur-3xl" />
         <div className="relative flex items-center gap-5">
           <div className="relative shrink-0">
             <div className="rounded-full bg-gradient-to-br from-primary to-secondary p-[2px] shadow-[0_10px_30px_-12px_var(--color-primary)]">
-              <div className="flex h-[76px] w-[76px] items-center justify-center overflow-hidden rounded-full bg-[#0d1320]">
+              <div className="flex h-[76px] w-[76px] items-center justify-center overflow-hidden rounded-full bg-[var(--surface-1)]">
                 {avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : <User className="h-9 w-9 text-muted-foreground" />}
               </div>
             </div>
             <button type="button" aria-label="Change photo" onClick={() => inputRef.current?.click()}
-              className="absolute -bottom-0.5 -right-0.5 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-primary-foreground ring-4 ring-[#0d1320] transition hover:brightness-110">
+              className="absolute -bottom-0.5 -right-0.5 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-primary-foreground ring-4 ring-[var(--surface-1)] transition hover:brightness-110">
               <Pencil className="h-3.5 w-3.5" />
             </button>
             <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={onPick} />
@@ -805,7 +805,7 @@ function DeskAccountInfo() {
 
       <div className="grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start gap-5 max-[1023px]:grid-cols-1">
         {/* personal details as a tidy grid of fields */}
-        <section data-anim-card className="rounded-[24px] border border-white/[0.06] bg-[#0d1320]/80 p-6">
+        <section data-anim-card className="rounded-[24px] surface-card p-6">
           <div className="mb-5 flex items-center justify-between">
             <h2 className="text-[15px] font-semibold tracking-tight">Personal Information</h2>
             {edit}

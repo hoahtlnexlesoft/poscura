@@ -69,9 +69,10 @@ export function DesktopSidebar() {
               className={cn(
                 "group relative flex h-11 items-center rounded-xl text-[14px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
                 collapsed ? "justify-center" : "gap-3 px-3.5",
-                on ? "bg-gradient-to-r from-primary to-secondary text-white shadow-[0_10px_24px_-14px] shadow-primary" : "text-foreground/65 hover:bg-white/[0.05] hover:text-foreground",
+                on ? "bg-white/[0.07] text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]" : "text-foreground/60 hover:bg-white/[0.04] hover:text-foreground",
               )}>
-              <n.icon className={cn("h-[18px] w-[18px] shrink-0", !on && "text-muted-foreground group-hover:text-foreground")} />
+              {on && <span aria-hidden className="absolute left-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-r-full bg-primary shadow-[0_0_10px_var(--color-primary)]" />}
+              <n.icon className={cn("h-[18px] w-[18px] shrink-0", on ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
               {!collapsed && n.label}
             </Link>
           );
@@ -104,7 +105,7 @@ function SidebarFooter({ collapsed }: { collapsed: boolean }) {
         <ClipboardList className={cn("h-[18px] w-[18px] shrink-0", !collapsed && "text-muted-foreground group-hover:text-foreground")} />
         {!collapsed && "Log discomfort"}
       </button>
-      <Link to="/checkout" title={collapsed ? "Upgrade" : undefined} aria-label="Upgrade" className={cn(upgrade, "mt-2", collapsed ? "w-10" : "w-full px-4")}>
+      <Link to="/checkout" data-gradient title={collapsed ? "Upgrade" : undefined} aria-label="Upgrade" className={cn(upgrade, "mt-2", collapsed ? "w-10" : "w-full px-4")}>
         <Crown className="h-4 w-4" />{!collapsed && "Upgrade"}
       </Link>
       <DropdownMenu>

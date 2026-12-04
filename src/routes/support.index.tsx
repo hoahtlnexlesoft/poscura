@@ -151,11 +151,11 @@ function SupportPage() {
                   <AccordionItem
                     key={faq.n}
                     value={`item-${faq.n}`}
-                    className="group/faq rounded-xl border border-border bg-card/60 px-3.5 data-[state=open]:border-primary/40 transition-colors desk:rounded-2xl desk:border-white/[0.06] desk:bg-[#0d1320]/80 desk:px-5 desk:transition-[background-color,border-color,box-shadow] desk:duration-300 desk:hover:border-white/[0.12] desk:data-[state=open]:border-primary/30 desk:data-[state=open]:bg-[linear-gradient(180deg,color-mix(in_oklab,var(--color-primary)_7%,#0d1320)_0%,#0d1320_70%)] desk:data-[state=open]:shadow-[0_18px_40px_-24px_var(--color-primary)]"
+                    className="group/faq rounded-xl border border-border bg-card/60 px-3.5 data-[state=open]:border-primary/40 transition-colors desk:rounded-2xl desk:surface-card desk:px-5 desk:transition-[background-color,border-color,box-shadow] desk:duration-300 desk:hover:border-white/[0.12] desk:data-[state=open]:border-primary/30 desk:data-[state=open]:bg-[linear-gradient(180deg,color-mix(in_oklab,var(--color-primary)_7%,var(--surface-1))_0%,var(--surface-1)_70%)] desk:data-[state=open]:shadow-[0_18px_40px_-24px_var(--color-primary)]"
                   >
                     <AccordionTrigger className="gap-3 py-3.5 text-left text-sm font-semibold hover:no-underline hover:text-primary transition-colors desk:py-[18px] desk:text-[15px] desk:hover:text-foreground desk:[&>svg]:h-8 desk:[&>svg]:w-8 desk:[&>svg]:rounded-full desk:[&>svg]:bg-white/[0.04] desk:[&>svg]:p-2 desk:[&>svg]:transition-all desk:[&[data-state=open]>svg]:bg-primary/15 desk:[&[data-state=open]>svg]:text-primary">
                       <span className="flex items-center gap-3">
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary/10 text-[10px] font-bold text-primary tabular-nums transition-all desk:h-8 desk:w-8 desk:rounded-[10px] desk:text-[11px] desk:group-data-[state=open]/faq:bg-gradient-to-br desk:group-data-[state=open]/faq:from-primary desk:group-data-[state=open]/faq:to-secondary desk:group-data-[state=open]/faq:text-white">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary/10 text-[10px] font-bold text-primary tabular-nums transition-all desk:h-8 desk:w-8 desk:rounded-[10px] desk:text-[11px] desk:group-data-[state=open]/faq:bg-primary desk:group-data-[state=open]/faq:text-white">
                           {String(faq.n).padStart(2, "0")}
                         </span>
                         {faq.question}

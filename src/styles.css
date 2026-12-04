@@ -90,13 +90,13 @@ html[data-desktop] .hinge-split { display: grid !important; grid-template-column
 
 :root {
   --radius: 0.75rem;
-  --background: oklch(0.16 0.04 260);
+  --background: oklch(0.145 0.018 262);
   --foreground: oklch(0.97 0.01 250);
 
-  --card: oklch(0.20 0.045 260);
+  --card: oklch(0.19 0.02 262);
   --card-foreground: oklch(0.97 0.01 250);
 
-  --popover: oklch(0.20 0.045 260);
+  --popover: oklch(0.2 0.02 262);
   --popover-foreground: oklch(0.97 0.01 250);
 
   --primary: oklch(0.65 0.20 250);
@@ -105,10 +105,10 @@ html[data-desktop] .hinge-split { display: grid !important; grid-template-column
   --secondary: oklch(0.70 0.16 165);
   --secondary-foreground: oklch(1 0 0);
 
-  --muted: oklch(0.24 0.04 260);
-  --muted-foreground: oklch(0.68 0.02 255);
+  --muted: oklch(0.225 0.018 262);
+  --muted-foreground: oklch(0.7 0.015 258);
 
-  --accent: oklch(0.30 0.10 255);
+  --accent: oklch(0.27 0.05 255);
   --accent-foreground: oklch(0.85 0.12 250);
 
   --destructive: oklch(0.62 0.22 25);
@@ -120,17 +120,17 @@ html[data-desktop] .hinge-split { display: grid !important; grid-template-column
   --success: oklch(0.70 0.16 155);
   --success-foreground: oklch(0.15 0.02 250);
 
-  --border: oklch(0.28 0.04 260);
-  --input: oklch(0.28 0.04 260);
+  --border: oklch(1 0 0 / 0.075);
+  --input: oklch(0.3 0.02 262);
   --ring: oklch(0.65 0.20 250);
 
-  --sidebar: oklch(0.13 0.04 260);
+  --sidebar: oklch(0.13 0.017 262);
   --sidebar-foreground: oklch(0.95 0.01 250);
   --sidebar-primary: oklch(0.55 0.22 255);
   --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.22 0.05 260);
+  --sidebar-accent: oklch(0.2 0.02 262);
   --sidebar-accent-foreground: oklch(0.95 0.01 250);
-  --sidebar-border: oklch(0.26 0.04 260);
+  --sidebar-border: oklch(1 0 0 / 0.06);
   --sidebar-ring: oklch(0.65 0.20 250);
 
   --chart-1: oklch(0.65 0.20 250);
@@ -141,11 +141,15 @@ html[data-desktop] .hinge-split { display: grid !important; grid-template-column
 
   --gradient-primary: linear-gradient(135deg, oklch(0.65 0.20 250), oklch(0.70 0.16 165));
   --shadow-glow: 0 0 40px -10px oklch(0.65 0.20 250 / 0.45);
-  --shadow-card: 0 4px 24px -4px oklch(0.10 0.04 260 / 0.5);
+  --shadow-card: inset 0 1px 0 oklch(1 0 0 / 0.05), 0 1px 2px oklch(0 0 0 / 0.3), 0 12px 32px -20px oklch(0 0 0 / 0.7);
+  /* calm surfaces: tone does the layering, not borders */
+  --surface-1: oklch(0.178 0.019 262);
+  --surface-2: oklch(0.205 0.02 262);
+  --surface-sheen: linear-gradient(180deg, oklch(1 0 0 / 0.025), transparent 140px);
 }
 
 .dark {
-  --background: oklch(0.16 0.04 260);
+  --background: oklch(0.145 0.018 262);
   --foreground: oklch(0.97 0.01 250);
 }
 
@@ -174,10 +178,18 @@ html[data-desktop] .hinge-split { display: grid !important; grid-template-column
 }
 
 @utility glass-card {
-  background-color: color-mix(in oklab, var(--color-card) 70%, transparent);
-  backdrop-filter: blur(20px);
-  border: 1px solid color-mix(in oklab, var(--color-border) 70%, transparent);
+  background-color: var(--surface-1);
+  background-image: var(--surface-sheen);
+  border: 1px solid oklch(1 0 0 / 0.035);
   border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-card);
+}
+
+/* same calm surface for the desktop panels */
+@utility surface-card {
+  background-color: var(--surface-1);
+  background-image: var(--surface-sheen);
+  border: 1px solid oklch(1 0 0 / 0.035);
   box-shadow: var(--shadow-card);
 }
 
@@ -423,3 +435,11 @@ main > div:has(> [data-page-wide]) { max-width: none !important; }
   :where(button, a, [role="button"], [role="tab"]):active { scale: none !important; }
   :is(a, button).glass-card:hover { translate: none !important; }
 }
+
+/* ───────── Calm premium: one accent. The blue→green gradient stays only on Upgrade ───────── */
+:is(button, a):is(.bg-gradient-to-r, .bg-gradient-to-br, .bg-gradient-to-l):is(.from-primary):not([data-gradient]) {
+  background-image: none;
+  background-color: var(--color-primary);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.18), 0 10px 24px -14px var(--color-primary);
+}
+.bg-clip-text.from-primary { background-image: none; color: var(--color-primary); }

@@ -69,7 +69,7 @@ export function ExerciseIntro({
         </div>
 
         {/* right: how to, safety, start */}
-        <div className="mt-4 land:mt-0 land:flex land:flex-col land:self-stretch desk:rounded-[24px] desk:border desk:border-white/[0.06] desk:bg-[#0d1320]/80 desk:p-6">
+        <div className="mt-4 land:mt-0 land:flex land:flex-col land:self-stretch desk:rounded-[24px] desk:border desk:surface-card desk:p-6">
           {/* one segmented track instead of three loose pills */}
           <div className="grid grid-cols-3 rounded-full border border-white/[0.06] bg-white/[0.03] p-1">
             {TABS.map((t) => (

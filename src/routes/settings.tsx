@@ -278,7 +278,7 @@ function DeskSettings(p: DeskProps) {
 
 function DeskCard({ id, icon: Icon, title, children }: { id: DeskId; icon: LucideIcon; title: string; children: React.ReactNode }) {
   return (
-    <section id={`set-${id}`} data-anim-card className="scroll-mt-[132px] rounded-[24px] border border-white/[0.06] bg-[#0d1320]/80 px-6 pb-2 pt-5 shadow-[0_1px_0_rgba(255,255,255,0.03)_inset]">
+    <section id={`set-${id}`} data-anim-card className="scroll-mt-[132px] rounded-[24px] surface-card px-6 pb-2 pt-5 shadow-[0_1px_0_rgba(255,255,255,0.03)_inset]">
       <header className="mb-1 flex items-center gap-3">
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-secondary/10 text-primary ring-1 ring-inset ring-primary/20"><Icon className="h-[17px] w-[17px]" /></span>
         <h2 className="text-[15px] font-semibold tracking-tight">{title}</h2>
