@@ -262,21 +262,6 @@ const Tile = ({ icon: Icon, tone = "primary", className }: { icon: LucideIcon; t
   <span className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-lg", tone === "secondary" ? "bg-secondary/[0.13] text-secondary" : "bg-primary/[0.13] text-primary", className)}><Icon className="h-3.5 w-3.5" /></span>
 );
 
-/* tiny upper-body glyph with one area lit in its level colour — marks which part a row is about */
-function PartGlyph({ part, level }: { part: PartId; level?: Level }) {
-  const id = useId().replace(/:/g, "");
-  const [, a, b] = level ? GRAD[level] : ["", "#9FB3D1", "#6B7F9E"];
-  return (
-    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] ring-1 ring-inset ring-white/[0.06]" aria-hidden>
-      <svg viewBox="70 0 194 200" className="h-6 w-6">
-        <defs><linearGradient id={`${id}-pg`} x1="0" y1="0" x2="0" y2="1"><stop stopColor={a} /><stop offset="1" stopColor={b} /></linearGradient></defs>
-        <path d={BODY} fill="rgb(255 255 255 / 0.16)" />
-        {(["shoulders", "head", "spine"] as PartId[]).map((p) => <path key={p} d={PART_PATH[p]} fill={p === part ? `url(#${id}-pg)` : "rgb(255 255 255 / 0.22)"} />)}
-      </svg>
-    </span>
-  );
-}
-
 const HABIT_ICON: Record<string, LucideIcon> = { "Rest when in pain": Coffee, Posture: Armchair, "Sitting limit": Timer };
 const trendBar = (t: Trend) => (t === "Better" ? "bg-success" : t === "Worse" ? "bg-warning" : "bg-white/20");
 
@@ -472,7 +457,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
               <div className="grid gap-2">
                 {care.map((r) => (
                   <section key={r.part} aria-label={r.name} className="grid gap-2 rounded-xl bg-white/[0.06] p-3">
-                    <div className="flex items-center gap-2.5"><PartGlyph part={r.part} level={r.level?.[1]} /><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}<span className="font-normal text-muted-foreground"> · needs care</span></b><TrendTag t={r.trend} /></div>
+                    <div className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}<span className="font-normal text-muted-foreground"> · needs care</span></b><TrendTag t={r.trend} /></div>
                     <p className="text-sm leading-snug text-foreground/90">{r.text}</p>
                     <Compare r={r} />
                   </section>
@@ -480,14 +465,14 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
                 {others.map((r) => r.level ? (
                   <details key={r.part} className="group rounded-xl bg-white/[0.03]">
                     <summary className="grid min-h-11 cursor-pointer list-none gap-1 rounded-xl p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 [&::-webkit-details-marker]:hidden">
-                      <span className="flex items-center gap-2.5"><PartGlyph part={r.part} level={r.level?.[1]} /><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}</b><TrendTag t={r.trend} /><ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" /></span>
+                      <span className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}</b><TrendTag t={r.trend} /><ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" /></span>
                       <span className="text-sm leading-snug text-foreground/90">{r.text}</span>
                     </summary>
                     <div className="px-3 pb-2"><Compare r={r} /></div>
                   </details>
                 ) : (
                   <div key={r.part} className="grid gap-1 rounded-xl bg-white/[0.03] p-3">
-                    <span className="flex items-center gap-2.5"><PartGlyph part={r.part} level={r.level?.[1]} /><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}</b><TrendTag t={r.trend} /></span>
+                    <span className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}</b><TrendTag t={r.trend} /></span>
                     <span className="text-sm leading-snug text-foreground/90">{r.text}</span>
                   </div>
                 ))}
