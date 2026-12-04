@@ -289,6 +289,16 @@ const SHARE = [
 ];
 
 const TIMES = ["07:00", "08:00", "12:30", "18:00", "20:00"];
+const DAYS = [["M", "Monday", "Mon"], ["T", "Tuesday", "Tue"], ["W", "Wednesday", "Wed"], ["T", "Thursday", "Thu"], ["F", "Friday", "Fri"], ["S", "Saturday", "Sat"], ["S", "Sunday", "Sun"]] as const;
+/* "Every day" · "Weekdays" · "Weekends" · "Mon, Wed, Fri" · "4 days a week" */
+function daysLabel(on: boolean[]) {
+  const n = on.filter(Boolean).length, key = on.map(Number).join("");
+  if (n === 7) return "Every day";
+  if (key === "1111100") return "Weekdays";
+  if (key === "0000011") return "Weekends";
+  if (n === 0) return "No days";
+  return n <= 3 ? DAYS.filter((_, i) => on[i]).map((d) => d[2]).join(", ") : `${n} days a week`;
+}
 
 export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?: string; onClose: () => void }) {
   const s = SCENARIOS[scenario] ?? SCENARIOS.painsharp;
@@ -297,6 +307,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
   const [plan, setPlan] = useState(s.plan);
   const [askTime, setAskTime] = useState(false);
   const [time, setTime] = useState("08:00");
+  const [days, setDays] = useState<boolean[]>(() => Array(7).fill(true));
   const [shareOpen, setShareOpen] = useState(false);
   const [hot, setHot] = useState<PartId | null>(null); // area under the pointer: label, line, dot and body part light up together
   const openPart = (p: PartId) => navigate({ to: "/body-part/$part", params: { part: p } });
@@ -304,7 +315,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
   const startPlan = () => {
     setAskTime(false);
     setPlan({ state: "started", name: plan.name, message: s.started?.message ?? plan.message, meta: s.started?.meta ?? plan.meta });
-    toast.success(`${plan.name} started · every day at ${time}`);
+    toast.success(`${plan.name} started · ${daysLabel(days)} at ${time}`);
   };
   const cta = {
     none: { label: "Start this plan now", run: () => setAskTime(true) },
@@ -527,7 +538,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
 
       {/* Start this plan now → pick a daily time */}
       <Dialog open={askTime} onOpenChange={setAskTime}>
-        <DialogContent onOpenAutoFocus={(e) => e.preventDefault()} className="isolate max-w-[420px] gap-0 overflow-hidden rounded-[28px] border-white/[0.08] bg-[#0e1524] p-6 shadow-[0_30px_80px_-20px_rgba(0,0,0,.8)] [&>button:last-child]:hidden">
+        <DialogContent onOpenAutoFocus={(e) => e.preventDefault()} className="isolate max-h-[calc(100dvh-24px)] max-w-[420px] gap-0 overflow-y-auto overflow-x-hidden rounded-[28px] border-white/[0.08] bg-[#0e1524] p-6 shadow-[0_30px_80px_-20px_rgba(0,0,0,.8)] [&>button:last-child]:hidden">
           <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-40 bg-[radial-gradient(60%_100%_at_50%_0%,color-mix(in_oklab,var(--color-primary)_18%,transparent),transparent)]" />
           <button onClick={() => setAskTime(false)} aria-label="Close" className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground"><X className="h-4 w-4" /></button>
           <span className="relative mx-auto mb-5 mt-1 grid h-16 w-16 place-items-center" aria-hidden>
@@ -538,8 +549,20 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
             </span>
           </span>
           <DialogTitle className="px-6 text-center text-[18px] font-semibold tracking-[-0.01em]">When will you do your routine?</DialogTitle>
-          <DialogDescription className="mx-auto mt-1.5 max-w-[320px] text-center text-[13px] leading-relaxed text-muted-foreground">Pick one time a day for {plan.name}. We'll remind you then. You can change it any time.</DialogDescription>
-          <div role="radiogroup" aria-label="Routine time" className="mt-5 grid grid-cols-5 gap-1.5 rounded-2xl bg-white/[0.03] p-1.5 ring-1 ring-inset ring-white/[0.06]">
+          <DialogDescription className="mx-auto mt-1.5 max-w-[320px] text-center text-[13px] leading-relaxed text-muted-foreground">Pick your days and a time for {plan.name}. We'll remind you then. You can change it any time.</DialogDescription>
+          <div className="mt-5 flex items-baseline justify-between gap-3">
+            <span id="rd-label" className="text-[13px] font-semibold">Days</span>
+            <span className={cn("text-[12.5px] font-medium", days.some(Boolean) ? "text-primary" : "text-destructive")} aria-live="polite">{daysLabel(days)}</span>
+          </div>
+          <div role="group" aria-labelledby="rd-label" className="mt-2 grid grid-cols-7 gap-1.5">
+            {DAYS.map(([short, full], i) => (
+              <button key={full} type="button" aria-label={full} aria-pressed={days[i]} onClick={() => setDays((d) => d.map((v, j) => (j === i ? !v : v)))}
+                className={cn("mx-auto grid aspect-square w-full max-w-11 place-items-center rounded-full text-[13.5px] font-semibold transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
+                  days[i] ? "bg-gradient-to-b from-[color-mix(in_oklab,var(--color-primary)_75%,white)] to-primary text-white shadow-[0_6px_16px_-8px_var(--color-primary),inset_0_1px_0_rgba(255,255,255,.3)]" : "bg-white/[0.03] text-muted-foreground ring-1 ring-inset ring-white/[0.08] hover:bg-white/[0.06] hover:text-foreground")}>{short}</button>
+            ))}
+          </div>
+          <span className="mt-5 text-[13px] font-semibold">Time</span>
+          <div role="radiogroup" aria-label="Routine time" className="mt-2 grid grid-cols-5 gap-1.5 rounded-2xl bg-white/[0.03] p-1.5 ring-1 ring-inset ring-white/[0.06]">
             {TIMES.map((t) => (
               <button key={t} role="radio" aria-checked={time === t} onClick={() => setTime(t)}
                 className={cn("h-10 rounded-xl text-[13.5px] tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
@@ -550,7 +573,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
           <TimeSpinner value={time} onChange={setTime} custom={!TIMES.includes(time)} labelledBy="rt-label" />
           <div className="mt-6 flex gap-3">
             <button onClick={() => setAskTime(false)} className={cn(outlineBtn, "h-11 rounded-full text-sm")}>Cancel</button>
-            <button onClick={startPlan} className={cn(primaryBtn, "h-11 rounded-full text-sm")}>Start plan</button>
+            <button onClick={startPlan} disabled={!days.some(Boolean)} className={cn(primaryBtn, "h-11 rounded-full text-sm disabled:pointer-events-none disabled:opacity-40")}>Start plan</button>
           </div>
         </DialogContent>
       </Dialog>
