@@ -31,7 +31,7 @@
   .screens button.on .num { color:var(--accent); }
 
   /* ---------- center: phone ---------- */
-  .center { position:relative; overflow:visible; display:flex; align-items:center; justify-content:center; }
+  .center { position:relative; min-width:0; overflow:visible; display:flex; align-items:center; justify-content:center; }
   .holder { position:relative; }
   .scaler { position:absolute; left:0; top:0; transform-origin:top left; }
 
@@ -507,6 +507,8 @@
   function macScale() { var a = avail(); return Math.max(0.3, Math.min(1, a.w / 1280, a.h / 838)); }
   function layout() {
     if (!size) { scaler.style.transform = ""; holder.style.width = ""; holder.style.height = ""; return; }
+    // measure the free space without the old window size pushing the column wider (e.g. right after un-zooming)
+    holder.style.width = "0px"; holder.style.height = "0px";
     var a = avail(), availW = a.w, availH = a.h;
     var s = dev().kind === "macapp" ? Math.min(macScale(), availW / size.w, availH / size.h) : Math.min(1, availW / size.w, availH / size.h);
     s = Math.max(0.3, s);
@@ -593,6 +595,8 @@
     document.body.classList.toggle("macmax", state.dev === "mac" && !!state.macPrev);
   });
   document.getElementById("exitdesk").addEventListener("click", function () {
+    // leaving a zoomed Mac window un-zooms it, so coming back shows the normal window
+    if (state.macPrev) { state.macSize = { w: state.macPrev.w, h: state.macPrev.h }; delete state.macPrev; }
     state.dev = state.lastPhone && state.lastPhone !== "desk" && state.lastPhone !== "mac" ? state.lastPhone : "ip16pm";
     save(); renderDevices(); buildPhone(); go(state.path, true);
     document.body.classList.remove("macmax"); document.getElementById("dock").classList.remove("show"); holder.classList.remove("gone");
