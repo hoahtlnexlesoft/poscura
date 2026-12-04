@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import {
-  ChevronDown, ChevronLeft, CircleCheck, Eye, Info, Minus, Share2, Sparkles, TrendingDown, TrendingUp, TriangleAlert, X,
+  ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Eye, Info, Minus, Share2, Sparkles, TrendingDown, TrendingUp, TriangleAlert, X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -257,26 +257,43 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
 
         {/* assessment */}
         <Card title="Posture Assessment">
-          <div className="mb-3 grid gap-1">
+          {/* summary */}
+          <div className="grid gap-1">
             {s.focus ? (<>
-              <b className="text-base font-semibold">{s.focus.title}</b>
-              {s.focus.pattern && <p className="text-sm text-muted-foreground">{s.focus.pattern}</p>}
-              {s.focus.note && <p className="text-sm">{s.focus.note}</p>}
-            </>) : <b className="text-base font-semibold">No body part needs care this time. Nice work!</b>}
+              <b className="text-[15px] font-semibold leading-snug">{s.focus.title}</b>
+              {s.focus.pattern && <p className="text-[13px] leading-relaxed text-muted-foreground">{s.focus.pattern}</p>}
+              {s.focus.note && <p className="text-[13px] leading-relaxed text-foreground/85">{s.focus.note}</p>}
+            </>) : (
+              <span className="flex items-center gap-2 text-[15px] font-semibold"><CircleCheck className="h-[18px] w-[18px] shrink-0 text-success" />No body part needs care this time. Nice work!</span>
+            )}
           </div>
-          <div className="relative mx-auto w-full max-w-[360px]" style={{ height: 220 }}>
-            <div className="absolute left-1/2 top-0 -translate-x-1/2"><BodyFigure parts={s.parts} onPart={openPart} /></div>
-            {([["head", 10, "left"], ["shoulders", 63, "right"], ["spine", 114, "left"]] as const).map(([p, top, side]) => (
-              <button key={p} type="button" onClick={() => openPart(p)} aria-label={`${PART_LABEL[p]}: ${s.parts[p]}. Show details`}
-                className={cn("group absolute flex min-h-[52px] flex-col justify-center gap-0.5 rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60", side === "left" ? "left-0 items-end text-right" : "right-0 items-start text-left")}
-                style={{ top, width: "calc(50% - 68px)" }}>
-                <span className="text-sm font-bold leading-tight group-hover:underline">{PART_LABEL[p]}</span>
-                <LevelTag level={s.parts[p]} flip={side === "left"} />
-              </button>
-            ))}
+
+          {/* figure on the left, the three areas as tappable rows on the right */}
+          <div className="mt-4 grid grid-cols-[minmax(96px,120px)_minmax(0,1fr)] items-center gap-4">
+            <div className="flex justify-center rounded-2xl bg-white/[0.025] py-3 [&_svg]:h-[176px] [&_svg]:w-auto">
+              <BodyFigure parts={s.parts} onPart={openPart} />
+            </div>
+            <ul className="grid gap-2">
+              {(["head", "shoulders", "spine"] as const).map((p) => {
+                const lv = s.parts[p];
+                return (
+                  <li key={p}>
+                    <button type="button" onClick={() => openPart(p)} aria-label={`${PART_LABEL[p]}: ${lv}. Show details`}
+                      className="group flex w-full items-center gap-2.5 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2.5 text-left transition hover:border-white/[0.14] hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[13.5px] font-semibold leading-tight">{PART_LABEL[p]}</span>
+                        <span className="mt-0.5 block"><LevelTag level={lv} /></span>
+                      </span>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-foreground" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
+
           {s.joints.length ? (
-            <div className="mt-3 grid gap-1">
+            <div className="mt-4 grid gap-1 border-t border-border pt-3">
               <b className="text-sm font-semibold">Joints at serious angles</b>
               <ul className="divide-y divide-border">
                 {s.joints.map((j) => (
@@ -292,7 +309,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
                 ))}
               </ul>
             </div>
-          ) : <p className="mt-3 text-sm text-muted-foreground">No joint lowered your score this time.</p>}
+          ) : <p className="mt-4 border-t border-border pt-3 text-[13px] text-muted-foreground">No joint lowered your score this time.</p>}
         </Card>
       </div>
 
