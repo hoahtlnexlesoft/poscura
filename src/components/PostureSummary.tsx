@@ -3,6 +3,8 @@ import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import {
   ArrowRight, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Dumbbell, Facebook, Twitter, Linkedin, MessageCircle, Send, Users, Eye, Info, Minus, Share2, Sparkles, TrendingDown, TrendingUp, TriangleAlert, X,
+  CalendarDays, Clock, ShieldCheck, Briefcase, CalendarCheck, Target, Coffee, Armchair, Timer, Check, ScanLine, ChartColumnIncreasing, Lightbulb, Crosshair,
+  type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -240,12 +242,42 @@ function TrendTag({ t }: { t: Trend }) {
   return <span className={cn("inline-flex items-center justify-end gap-1 text-xs font-bold", t === "Better" ? "text-success" : t === "Worse" ? "text-warning" : "text-muted-foreground")}><Icon className="h-3.5 w-3.5" />{t}</span>;
 }
 
-const Card = ({ title, children, className }: { title?: string; children: React.ReactNode; className?: string }) => (
-  <section className={cn("ps-rise glass-card px-4 pb-4 pt-3", className)}>
-    {title && <h2 className="-mx-4 mb-3.5 border-b border-border px-4 pb-2.5 text-[15px] font-semibold text-foreground/90">{title}</h2>}
-    {children}
+const Card = ({ title, icon: Icon, children, className }: { title?: string; icon?: LucideIcon; children: React.ReactNode; className?: string }) => (
+  <section className={cn("ps-rise glass-card relative overflow-hidden px-4 pb-4 pt-3", className)}>
+    {/* faint corner glow ties the card to its icon */}
+    <div aria-hidden className="pointer-events-none absolute -left-16 -top-16 h-36 w-36 rounded-full bg-primary/[0.10] blur-3xl" />
+    {title && (
+      <h2 className="relative -mx-4 mb-3.5 flex items-center gap-2.5 border-b border-border px-4 pb-2.5 text-[15px] font-semibold text-foreground/90">
+        {Icon && <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary/25 to-secondary/10 text-primary ring-1 ring-inset ring-primary/25"><Icon className="h-[15px] w-[15px]" /></span>}
+        {title}
+      </h2>
+    )}
+    <div className="relative">{children}</div>
   </section>
 );
+
+/* small icon tile used beside labels and list items */
+const Tile = ({ icon: Icon, tone = "primary", className }: { icon: LucideIcon; tone?: string; className?: string }) => (
+  <span className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-lg", tone === "secondary" ? "bg-secondary/[0.13] text-secondary" : "bg-primary/[0.13] text-primary", className)}><Icon className="h-3.5 w-3.5" /></span>
+);
+
+/* tiny upper-body glyph with one area lit in its level colour — marks which part a row is about */
+function PartGlyph({ part, level }: { part: PartId; level?: Level }) {
+  const id = useId().replace(/:/g, "");
+  const [, a, b] = level ? GRAD[level] : ["", "#9FB3D1", "#6B7F9E"];
+  return (
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] ring-1 ring-inset ring-white/[0.06]" aria-hidden>
+      <svg viewBox="70 0 194 200" className="h-6 w-6">
+        <defs><linearGradient id={`${id}-pg`} x1="0" y1="0" x2="0" y2="1"><stop stopColor={a} /><stop offset="1" stopColor={b} /></linearGradient></defs>
+        <path d={BODY} fill="rgb(255 255 255 / 0.16)" />
+        {(["shoulders", "head", "spine"] as PartId[]).map((p) => <path key={p} d={PART_PATH[p]} fill={p === part ? `url(#${id}-pg)` : "rgb(255 255 255 / 0.22)"} />)}
+      </svg>
+    </span>
+  );
+}
+
+const HABIT_ICON: Record<string, LucideIcon> = { "Rest when in pain": Coffee, Posture: Armchair, "Sitting limit": Timer };
+const trendBar = (t: Trend) => (t === "Better" ? "bg-success" : t === "Worse" ? "bg-warning" : "bg-white/20");
 
 const SHARE = [
   { label: "Facebook", Icon: Facebook, tone: "text-[#4C8DFF]" },
@@ -301,12 +333,13 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
 
       <div className="space-y-4">
         {/* score */}
-        <section className="glass-card grid gap-3 px-4 pb-4 pt-3" aria-label="Posture score">
+        <section className="glass-card relative grid gap-3 overflow-hidden px-4 pb-4 pt-3" aria-label="Posture score">
           <div className="flex items-start justify-between gap-3">
-            <div className="grid gap-0.5"><b className="text-base font-semibold">Dec 04, 2026</b><span className="text-xs text-muted-foreground">16:30</span></div>
-            <div className="grid shrink-0 justify-items-end gap-0.5 text-right"><b className="text-base font-semibold tabular-nums">{s.duration}</b><span className="text-xs text-muted-foreground">Duration</span></div>
+            <div className="flex items-center gap-2.5"><Tile icon={CalendarDays} className="h-9 w-9 rounded-xl [&_svg]:h-4 [&_svg]:w-4" /><div className="grid gap-0.5"><b className="text-base font-semibold leading-tight">Dec 04, 2026</b><span className="text-xs text-muted-foreground">16:30</span></div></div>
+            <div className="flex shrink-0 items-center gap-2.5"><div className="grid justify-items-end gap-0.5 text-right"><b className="text-base font-semibold leading-tight tabular-nums">{s.duration}</b><span className="text-xs text-muted-foreground">Duration</span></div><Tile icon={Clock} tone="secondary" className="h-9 w-9 rounded-xl [&_svg]:h-4 [&_svg]:w-4" /></div>
           </div>
-          <div className="grid justify-items-center gap-2 border-t border-border pt-3">
+          <div className="relative grid justify-items-center gap-2 border-t border-border pt-3">
+            <div aria-hidden className="pointer-events-none absolute left-1/2 top-6 h-28 w-48 -translate-x-1/2 rounded-full opacity-[0.22] blur-3xl" style={{ background: `var(--color-${b.tone})` }} />
             <Gauge score={s.score} tone={b.tone} />
             <div className="flex flex-wrap items-center justify-center gap-2">
               <span className={cn("inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2 text-[11px] font-semibold", toneCls[b.tone])}><b.Icon className="h-3 w-3" />{b.label}</span>
@@ -318,18 +351,18 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
             </div>
           </div>
           <p className="rounded-xl border border-dashed border-white/25 px-4 py-2.5 text-center text-xs leading-relaxed text-muted-foreground">
-            For wellness and habit awareness only. Based on{" "}
+            <ShieldCheck className="mr-1 inline h-3.5 w-3.5 -translate-y-px text-success/80" aria-hidden />For wellness and habit awareness only. Based on{" "}
             <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline-offset-2 hover:underline">MediaPipe Pose</a> and{" "}
             <a href="https://en.wikipedia.org/wiki/Photogrammetry" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline-offset-2 hover:underline">Digital Photogrammetry</a> research.
           </p>
         </section>
 
         {/* assessment */}
-        <Card title="Posture Assessment">
+        <Card title="Posture Assessment" icon={ScanLine}>
           {/* summary */}
           <div className="grid gap-1">
             {s.focus ? (<>
-              <b className="text-[14px] font-medium leading-snug text-foreground/90">{s.focus.title}</b>
+              <b className="flex items-start gap-2 text-[14px] font-medium leading-snug text-foreground/90"><TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden />{s.focus.title}</b>
               {s.focus.pattern && <p className="text-[13px] leading-relaxed text-muted-foreground">{s.focus.pattern}</p>}
               {s.focus.note && <p className="text-[13px] leading-relaxed text-foreground/85">{s.focus.note}</p>}
             </>) : (
@@ -382,10 +415,11 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
 
           {s.joints.length ? (
             <div className="mt-4 grid gap-1 border-t border-border pt-3">
-              <b className="text-sm font-semibold">Joints at serious angles</b>
+              <b className="flex items-center gap-1.5 text-sm font-semibold"><Crosshair className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />Joints at serious angles</b>
               <ul className="divide-y divide-border">
                 {s.joints.map((j) => (
-                  <li key={j.name} className="flex min-h-11 items-center gap-2.5 py-1.5 text-sm">
+                  <li key={j.name} className="flex min-h-12 items-center gap-2.5 py-1.5 text-sm">
+                      <PartGlyph part={j.part} level={s.parts[j.part]} />
                       <span className="min-w-0 flex-1">{j.name}</span>
                       <span className="shrink-0 text-[13px] tabular-nums text-muted-foreground">{j.time}</span>
                       {/* small status chip: tinted, no outline — same family as the score badges */}
@@ -404,13 +438,19 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
       <div className="space-y-4">
         {/* progress (only once there is history) */}
         {s.progress && (
-          <Card title="Progress Overview">
+          <Card title="Progress Overview" icon={ChartColumnIncreasing}>
             <div className="grid gap-3">
-              <div className="grid gap-0.5"><b className="text-base font-semibold">{s.progress.headline}</b><span className="text-sm text-muted-foreground">Compared with your last 30 days ({s.progress.checks ?? 7} checks).</span></div>
+              <div className="grid gap-2">
+                <div className="grid gap-0.5"><b className="text-base font-semibold">{s.progress.headline}</b><span className="text-sm text-muted-foreground">Compared with your last 30 days ({s.progress.checks ?? 7} checks).</span></div>
+                {/* one segment per body part, coloured by its trend */}
+                <div className="flex gap-1" aria-hidden>
+                  {s.progress.rows.map((r, i) => <span key={r.part} className={cn("ps-bar h-1.5 flex-1 rounded-full", trendBar(r.trend))} style={{ animationDelay: `${200 + i * 120}ms` }} />)}
+                </div>
+              </div>
               <div className="grid gap-2">
                 {care.map((r) => (
                   <section key={r.part} aria-label={r.name} className="grid gap-2 rounded-xl bg-white/[0.06] p-3">
-                    <div className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}<span className="font-normal text-muted-foreground"> · needs care</span></b><TrendTag t={r.trend} /></div>
+                    <div className="flex items-center gap-2.5"><PartGlyph part={r.part} level={r.level?.[1]} /><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}<span className="font-normal text-muted-foreground"> · needs care</span></b><TrendTag t={r.trend} /></div>
                     <p className="text-sm leading-snug text-foreground/90">{r.text}</p>
                     <Compare r={r} />
                   </section>
@@ -418,14 +458,14 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
                 {others.map((r) => r.level ? (
                   <details key={r.part} className="group rounded-xl bg-white/[0.03]">
                     <summary className="grid min-h-11 cursor-pointer list-none gap-1 rounded-xl p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 [&::-webkit-details-marker]:hidden">
-                      <span className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}</b><TrendTag t={r.trend} /><ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" /></span>
+                      <span className="flex items-center gap-2.5"><PartGlyph part={r.part} level={r.level?.[1]} /><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}</b><TrendTag t={r.trend} /><ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" /></span>
                       <span className="text-sm leading-snug text-foreground/90">{r.text}</span>
                     </summary>
                     <div className="px-3 pb-2"><Compare r={r} /></div>
                   </details>
                 ) : (
                   <div key={r.part} className="grid gap-1 rounded-xl bg-white/[0.03] p-3">
-                    <span className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}</b><TrendTag t={r.trend} /></span>
+                    <span className="flex items-center gap-2.5"><PartGlyph part={r.part} level={r.level?.[1]} /><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}</b><TrendTag t={r.trend} /></span>
                     <span className="text-sm leading-snug text-foreground/90">{r.text}</span>
                   </div>
                 ))}
@@ -435,17 +475,17 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
         )}
 
         {/* guidance + plan */}
-        <Card title="Smart Guidance">
+        <Card title="Smart Guidance" icon={Lightbulb}>
           <div className="grid gap-4">
             {s.aiTips.length > 0 && (
               <div className="grid gap-2">
-                <span className="flex items-center gap-1 text-xs font-bold text-muted-foreground">Workplace<span className="inline-flex items-center gap-0.5 font-normal text-primary">· <Sparkles className="h-3 w-3" /> AI tips</span></span>
-                <ul className="grid gap-1.5 text-[13.5px]">{s.aiTips.map((t) => <li key={t} className="flex items-start gap-2"><span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden /><span className="flex-1 leading-relaxed text-foreground/85">{t}</span></li>)}</ul>
+                <span className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground"><Briefcase className="h-3.5 w-3.5" aria-hidden />Workplace<span className="inline-flex items-center gap-0.5 font-normal text-primary">· <Sparkles className="h-3 w-3" /> AI tips</span></span>
+                <ul className="grid gap-2 rounded-xl border border-primary/15 bg-gradient-to-br from-primary/[0.08] to-transparent p-3 text-[13.5px]">{s.aiTips.map((t) => <li key={t} className="flex items-start gap-2.5"><span className="mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-primary/20 text-primary" aria-hidden><Check className="h-3 w-3" strokeWidth={3} /></span><span className="flex-1 leading-relaxed text-foreground/85">{t}</span></li>)}</ul>
               </div>
             )}
             <div className="grid gap-2">
-              <span className="text-xs font-bold text-muted-foreground">Daily habits</span>
-              <ul className="grid gap-1.5 text-[13.5px]">{s.habits.map((h) => <li key={h.k} className="flex items-start gap-2"><span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden /><span className="flex-1 leading-relaxed"><span className="font-semibold">{h.k}:</span> <span className="text-foreground/75">{h.v}</span></span></li>)}</ul>
+              <span className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground"><CalendarCheck className="h-3.5 w-3.5" aria-hidden />Daily habits</span>
+              <ul className="grid gap-2.5 text-[13.5px]">{s.habits.map((h) => <li key={h.k} className="flex items-start gap-2.5"><Tile icon={HABIT_ICON[h.k] ?? Check} tone="secondary" /><span className="flex-1 pt-[3px] leading-relaxed"><span className="font-semibold">{h.k}:</span> <span className="text-foreground/75">{h.v}</span></span></li>)}</ul>
             </div>
             <details className="group rounded-xl border border-destructive/25 bg-destructive/[0.08]">
               <summary className="flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-xl px-3 text-[12.5px] font-semibold text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive/50 [&::-webkit-details-marker]:hidden">
@@ -454,7 +494,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
               <ul className="-mt-1 grid gap-0 px-3 pb-2 text-[12.5px] leading-[1.45] text-foreground/85">{s.advice.map((a) => <li key={a}>• {a}</li>)}</ul>
             </details>
             <div className="grid gap-2">
-              <span className="text-xs font-bold text-muted-foreground">With your plan:</span>
+              <span className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground"><Target className="h-3.5 w-3.5" aria-hidden />With your plan:</span>
               {/* plan card: what the plan is, how far today, the one action */}
               <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/[0.12] via-white/[0.02] to-secondary/[0.08] p-3.5">
                 <div aria-hidden className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-primary/20 blur-3xl" />
