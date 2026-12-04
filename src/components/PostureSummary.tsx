@@ -355,8 +355,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
               <b className="text-sm font-semibold">Joints at serious angles</b>
               <ul className="divide-y divide-border">
                 {s.joints.map((j) => (
-                  <li key={j.name}>
-                    <button type="button" onClick={() => openPart(j.part)} className="group flex min-h-11 w-full items-center gap-2.5 rounded-md py-1.5 text-left text-sm transition hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+                  <li key={j.name} className="flex min-h-11 items-center gap-2.5 py-1.5 text-sm">
                       <span className="min-w-0 flex-1">{j.name}</span>
                       <span className="shrink-0 text-[13px] tabular-nums text-muted-foreground">{j.time}</span>
                       {/* small status chip: tinted, no outline — same family as the score badges */}
@@ -364,8 +363,6 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
                         j.label === "Poor" ? "bg-destructive/[0.14] text-destructive" : "bg-warning/[0.14] text-warning")}>
                         {j.label === "Poor" ? <TriangleAlert className="h-3 w-3" /> : <Eye className="h-3 w-3" />}{j.label}
                       </span>
-                      <ChevronRight className="-mr-1 h-4 w-4 shrink-0 text-muted-foreground/60 transition group-hover:translate-x-0.5 group-hover:text-foreground" />
-                    </button>
                   </li>
                 ))}
               </ul>
