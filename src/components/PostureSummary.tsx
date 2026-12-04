@@ -185,8 +185,8 @@ function TrendTag({ t }: { t: Trend }) {
 }
 
 const Card = ({ title, children, className }: { title?: string; children: React.ReactNode; className?: string }) => (
-  <section className={cn("glass-card p-5", className)}>
-    {title && <h2 className="-mx-5 mb-4 border-b border-border px-5 pb-3 text-lg font-semibold">{title}</h2>}
+  <section className={cn("glass-card px-4 pb-4 pt-3", className)}>
+    {title && <h2 className="-mx-4 mb-3.5 border-b border-border px-4 pb-2.5 text-[16px] font-semibold">{title}</h2>}
     {children}
   </section>
 );
@@ -232,7 +232,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
 
       <div className="space-y-4">
         {/* score */}
-        <section className="glass-card grid gap-3 p-5" aria-label="Posture score">
+        <section className="glass-card grid gap-3 px-4 pb-4 pt-3" aria-label="Posture score">
           <div className="flex items-start justify-between gap-3">
             <div className="grid gap-0.5"><b className="text-base font-semibold">Dec 04, 2026</b><span className="text-xs text-muted-foreground">16:30</span></div>
             <div className="grid shrink-0 justify-items-end gap-0.5 text-right"><b className="text-base font-semibold tabular-nums">{s.duration}</b><span className="text-xs text-muted-foreground">Duration</span></div>
@@ -240,11 +240,11 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
           <div className="grid justify-items-center gap-2 border-t border-border pt-3">
             <Gauge score={s.score} tone={b.tone} />
             <div className="flex flex-wrap items-center justify-center gap-2">
-              <span className={cn("inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium", toneCls[b.tone])}><b.Icon className="h-3.5 w-3.5" />{b.label}</span>
+              <span className={cn("inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2 text-[11px] font-semibold", toneCls[b.tone])}><b.Icon className="h-3 w-3" />{b.label}</span>
               {s.delta === null
-                ? <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-semibold text-primary"><Sparkles className="h-3.5 w-3.5" />Your first session</span>
-                : <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold", s.delta < 0 ? "bg-destructive/15 text-destructive" : "bg-success/15 text-success")}>
-                    {s.delta < 0 ? <TrendingDown className="h-3.5 w-3.5" /> : <TrendingUp className="h-3.5 w-3.5" />}{s.delta < 0 ? "−" : "+"}{Math.abs(s.delta)} vs your last session
+                ? <span className="inline-flex h-6 items-center gap-1 rounded-full bg-primary/15 px-2 text-[11px] font-semibold text-primary"><Sparkles className="h-3 w-3" />Your first session</span>
+                : <span className={cn("inline-flex h-6 items-center gap-1 rounded-full px-2 text-[11px] font-semibold", s.delta < 0 ? "bg-destructive/15 text-destructive" : "bg-success/15 text-success")}>
+                    {s.delta < 0 ? <TrendingDown className="h-3 w-3" /> : <TrendingUp className="h-3 w-3" />}{s.delta < 0 ? "−" : "+"}{Math.abs(s.delta)} vs your last session
                   </span>}
             </div>
           </div>
@@ -342,11 +342,11 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
               <span className="text-xs font-bold text-muted-foreground">Daily habits</span>
               <ul className="grid gap-1.5 text-sm">{s.habits.map((h) => <li key={h.k} className="flex items-start gap-2"><span className="text-primary" aria-hidden>•</span><span className="flex-1"><span className="font-semibold">{h.k}:</span> <span className="text-foreground/80">{h.v}</span></span></li>)}</ul>
             </div>
-            <details className="group rounded-xl border border-destructive/30 bg-destructive/10 text-sm">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-xl px-3 font-semibold text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive/50 [&::-webkit-details-marker]:hidden">
-                <TriangleAlert className="h-4 w-4 shrink-0" /><span className="flex-1">When to seek professional advice</span><ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
+            <details className="group rounded-xl border border-destructive/25 bg-destructive/[0.08]">
+              <summary className="flex h-10 cursor-pointer list-none items-center gap-1.5 rounded-xl px-3 text-[12.5px] font-semibold text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive/50 [&::-webkit-details-marker]:hidden">
+                <TriangleAlert className="h-3.5 w-3.5 shrink-0" /><span className="min-w-0 flex-1 truncate">When to seek professional advice</span><ChevronDown className="h-3.5 w-3.5 shrink-0 transition-transform group-open:rotate-180" />
               </summary>
-              <ul className="grid gap-0.5 px-3 pb-2">{s.advice.map((a) => <li key={a}>• {a}</li>)}</ul>
+              <ul className="grid gap-0.5 px-3 pb-2.5 text-[12.5px] text-foreground/85">{s.advice.map((a) => <li key={a}>• {a}</li>)}</ul>
             </details>
             <div className="grid gap-2">
               <span className="text-xs font-bold text-muted-foreground">With your plan:</span>
