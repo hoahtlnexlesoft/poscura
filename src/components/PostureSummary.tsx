@@ -172,7 +172,7 @@ const GRAD: Record<Level, [string, string, string]> = {
   Balanced: ["good", "#4FDB7B", "#16A34A"], Slight: ["mild", "#8FD0FF", "#3B9CF0"], Moderate: ["moderate", "#FFDA75", "#FFAE18"], Significant: ["severe", "#FF7575", "#DC2626"],
 };
 
-function BodyFigure({ parts, onPart }: { parts: Record<PartId, Level>; onPart: (p: PartId) => void }) {
+function BodyFigure({ parts, onPart, hot, onHot }: { parts: Record<PartId, Level>; onPart: (p: PartId) => void; hot?: PartId | null; onHot?: (p: PartId | null) => void }) {
   const id = useId().replace(/:/g, "");
   const order: PartId[] = ["shoulders", "head", "spine"]; // shoulders first so head and spine sit on top
   return (
@@ -190,8 +190,9 @@ function BodyFigure({ parts, onPart }: { parts: Record<PartId, Level>; onPart: (
       {order.map((p) => {
         const lv = parts[p], k = GRAD[lv][0];
         return (
-          <g key={p} className="ps-fill cursor-pointer" style={{ animationDelay: `${250 + order.indexOf(p) * 120}ms` }} onClick={() => onPart(p)}>
-            <path d={PART_PATH[p]} fill={`url(#${id}-g-${k})`} />
+          <g key={p} className="ps-fill cursor-pointer" style={{ animationDelay: `${250 + order.indexOf(p) * 120}ms` }} onClick={() => onPart(p)}
+            onMouseEnter={() => onHot?.(p)} onMouseLeave={() => onHot?.(null)}>
+            <path d={PART_PATH[p]} fill={`url(#${id}-g-${k})`} stroke={hot === p ? "white" : "transparent"} strokeWidth={3} className="transition-[stroke] duration-200" style={{ filter: hot === p ? "brightness(1.12)" : undefined }} />
             {(lv === "Moderate" || lv === "Significant") && <path d={PART_PATH[p]} fill={`url(#${id}-p-${lv === "Moderate" ? "moderate" : "severe"})`} />}
           </g>
         );
@@ -235,6 +236,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
   const [askTime, setAskTime] = useState(false);
   const [time, setTime] = useState("08:00");
   const [shareOpen, setShareOpen] = useState(false);
+  const [hot, setHot] = useState<PartId | null>(null); // area under the pointer: label, line, dot and body part light up together
   const openPart = (p: PartId) => navigate({ to: "/body-part/$part", params: { part: p } });
 
   const startPlan = () => {
@@ -304,7 +306,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
 
           {/* body map: small figure in the middle, each area labelled on the side with a pointer line to it */}
           <div className="relative mx-auto mt-3 h-[190px] w-[320px] max-w-full">
-            <div className="absolute left-1/2 top-0 -translate-x-1/2 [&_svg]:h-[183px] [&_svg]:w-[100px]"><BodyFigure parts={s.parts} onPart={openPart} /></div>
+            <div className="absolute left-1/2 top-0 -translate-x-1/2 [&_svg]:h-[183px] [&_svg]:w-[100px]"><BodyFigure parts={s.parts} onPart={openPart} hot={hot} onHot={setHot} /></div>
             <svg viewBox="0 0 320 190" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden>
               <defs>
                 {POINTERS.map((pt, k) => (
@@ -315,11 +317,11 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
                 const c = `var(--color-${levelTone[s.parts[pt.p]]})`, d = 450 + k * 160;
                 return (
                   <g key={pt.p}>
-                    <polyline points={pt.line} fill="none" stroke="rgb(255 255 255 / 0.5)" strokeWidth={1.1} strokeDasharray="2 2" mask={`url(#ps-m-${k})`} />
+                    <polyline points={pt.line} fill="none" stroke={hot === pt.p ? "white" : "rgb(255 255 255 / 0.5)"} strokeWidth={hot === pt.p ? 1.5 : 1.1} strokeDasharray={hot === pt.p ? "none" : "2 2"} mask={`url(#ps-m-${k})`} className="transition-all duration-200" />
                     {/* a soft ring keeps breathing on areas that need care */}
                     {s.parts[pt.p] !== "Balanced" && <circle cx={pt.dot[0]} cy={pt.dot[1]} r={4} fill={c} className="ps-pulse" style={{ animationDelay: `${d + 700}ms` }} />}
                     <g className="ps-pop" style={{ animationDelay: `${d + 550}ms` }}>
-                      <circle cx={pt.dot[0]} cy={pt.dot[1]} r={4} fill="#0b1220" stroke="white" strokeWidth={1.5} />
+                      <circle cx={pt.dot[0]} cy={pt.dot[1]} r={hot === pt.p ? 5 : 4} fill="#0b1220" stroke="white" strokeWidth={1.5} className="transition-all duration-200" />
                       <circle cx={pt.dot[0]} cy={pt.dot[1]} r={1.8} fill={c} />
                     </g>
                   </g>
@@ -331,9 +333,15 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
               <div key={pt.p} className={cn("ps-rise absolute flex w-[108px]", pt.side === "left" ? "-left-1.5 justify-end" : "-right-1.5 justify-start")}
                 style={{ top: pt.top - 4, animationDelay: `${650 + k * 160}ms` }}>
                 <button type="button" onClick={() => openPart(pt.p)} aria-label={`${PART_LABEL[pt.p]}: ${s.parts[pt.p]}. Show details`}
-                  className={cn("group flex w-fit max-w-full flex-col gap-0.5 rounded-lg bg-transparent px-1.5 py-1 transition-colors hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60", pt.side === "left" ? "items-end text-right" : "items-start text-left")}>
+                  onMouseEnter={() => setHot(pt.p)} onMouseLeave={() => setHot(null)} onFocus={() => setHot(pt.p)} onBlur={() => setHot(null)}
+                  className={cn("group flex w-fit max-w-full cursor-pointer flex-col gap-0.5 rounded-lg px-1.5 py-1 transition-colors", hot === pt.p ? "bg-white/[0.07]" : "bg-transparent", "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60", pt.side === "left" ? "items-end text-right" : "items-start text-left")}>
                   <span className="whitespace-pre text-[12.5px] font-semibold leading-tight text-foreground/90 transition-colors group-hover:text-foreground">{PART_LABEL[pt.p].replace("Shoulders & ", "Shoulders &\n")}</span>
-                  <span className="[&>span]:text-[11px] [&_svg]:h-3 [&_svg]:w-3"><LevelTag level={s.parts[pt.p]} flip={pt.side === "left"} /></span>
+                  {/* the tag gets a › so the label reads as a link; it nudges out on hover */}
+                  <span className={cn("flex items-center gap-1", pt.side === "left" && "flex-row-reverse")}>
+                    <span className="[&>span]:text-[11px] [&_svg]:h-3 [&_svg]:w-3"><LevelTag level={s.parts[pt.p]} flip={pt.side === "left"} /></span>
+                    <ChevronRight className={cn("h-3.5 w-3.5 shrink-0 transition-all duration-200", pt.side === "left" && "order-first",
+                      hot === pt.p ? "translate-x-0.5 text-foreground" : "text-muted-foreground/60")} />
+                  </span>
                 </button>
               </div>
             ))}
