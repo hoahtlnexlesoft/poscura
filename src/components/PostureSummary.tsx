@@ -114,22 +114,34 @@ const toneCls: Record<string, string> = {
 };
 const levelTone: Record<Level, string> = { Balanced: "success", Slight: "primary", Moderate: "warning", Significant: "destructive" };
 
-/* ---------- segmented score gauge (20 bars over a half circle) ---------- */
+/* ---------- score gauge: fine ticks over a half circle; lit ticks fade in toward the score, the last one is the marker ---------- */
 function Gauge({ score, tone }: { score: number; tone: string }) {
-  const n = 20, lit = Math.round((score / 100) * n);
+  const n = 41, lit = Math.max(1, Math.round((score / 100) * (n - 1)) + 1);
+  const col = `var(--color-${tone})`;
   return (
-    <div className="relative mx-auto" role="img" aria-label={`Average Score ${score} of 100`} style={{ width: 170, maxWidth: "100%" }}>
-      <svg viewBox="0 0 240 132" className="block h-auto w-full" aria-hidden>
+    <div className="relative mx-auto" role="img" aria-label={`Average Score ${score} of 100`} style={{ width: 196, maxWidth: "100%" }}>
+      <svg viewBox="0 0 240 134" className="block h-auto w-full overflow-visible" aria-hidden>
+        <defs>
+          <filter id="gauge-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" /></filter>
+        </defs>
         {Array.from({ length: n }, (_, i) => {
           const a = -90 + (i * 180) / (n - 1), r = (a * Math.PI) / 180;
-          const cx = 120 + 96 * Math.sin(r), cy = 118 - 96 * Math.cos(r);
-          return <rect key={i} x={cx - 6} y={cy - 15} width={12} height={30} rx={6} transform={`rotate(${a} ${cx} ${cy})`}
-            fill={i < lit ? `var(--color-${tone})` : "rgb(255 255 255 / 0.14)"} />;
+          const on = i < lit, tip = i === lit - 1;
+          const len = tip ? 22 : 15, rad = tip ? 103 : 100;
+          const cx = 120 + rad * Math.sin(r), cy = 124 - rad * Math.cos(r);
+          const t = `rotate(${a} ${cx} ${cy})`;
+          return (
+            <g key={i}>
+              {tip && <rect x={cx - 2.5} y={cy - len / 2} width={5} height={len} rx={2.5} transform={t} fill={col} filter="url(#gauge-glow)" opacity={0.9} />}
+              <rect x={cx - (tip ? 2.5 : 1.75)} y={cy - len / 2} width={tip ? 5 : 3.5} height={len} rx={tip ? 2.5 : 1.75} transform={t}
+                fill={on ? col : "rgb(255 255 255 / 0.12)"} opacity={on ? (tip ? 1 : 0.35 + 0.65 * (i / Math.max(1, lit - 1))) : 1} />
+            </g>
+          );
         })}
       </svg>
-      <div className="absolute inset-x-0 bottom-0 text-center leading-none" aria-hidden>
-        <div className="font-light tracking-tight tabular-nums" style={{ fontSize: 44 }}>{score}<span className="text-white/60" style={{ fontSize: 19 }}>/100</span></div>
-        <div className="mt-1 font-semibold text-white/80" style={{ fontSize: 11 }}>Average Score</div>
+      <div className="absolute inset-x-0 bottom-1 text-center leading-none" aria-hidden>
+        <div className="font-light tracking-tight tabular-nums" style={{ fontSize: 42 }}>{score}<span className="text-white/45" style={{ fontSize: 17 }}>/100</span></div>
+        <div className="mt-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-white/55">Average Score</div>
       </div>
     </div>
   );
