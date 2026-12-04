@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { primaryBtn, outlineBtn } from "@/components/CheckoutBits";
 
 /* ============================================================================================
@@ -290,6 +291,12 @@ const SHARE = [
 
 const TIMES = ["07:00", "08:00", "12:30", "18:00", "20:00"];
 const DAYS = [["M", "Monday", "Mon"], ["T", "Tuesday", "Tue"], ["W", "Wednesday", "Wed"], ["T", "Thursday", "Thu"], ["F", "Friday", "Fri"], ["S", "Saturday", "Sat"], ["S", "Sunday", "Sun"]] as const;
+type Repeat = "daily" | "weekdays" | "custom";
+const REPEATS: [Repeat, string][] = [["daily", "Every day"], ["weekdays", "Weekdays"], ["custom", "Custom"]];
+const today0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const sameDay = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+const fmtDate = (d: Date) => `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
+const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 /* "Every day" · "Weekdays" · "Weekends" · "Mon, Wed, Fri" · "4 days a week" */
 function daysLabel(on: boolean[]) {
   const n = on.filter(Boolean).length, key = on.map(Number).join("");
@@ -307,7 +314,12 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
   const [plan, setPlan] = useState(s.plan);
   const [askTime, setAskTime] = useState(false);
   const [time, setTime] = useState("08:00");
-  const [days, setDays] = useState<boolean[]>(() => Array(7).fill(true));
+  const [repeat, setRepeat] = useState<Repeat>("daily");
+  const [days, setDays] = useState<boolean[]>(() => Array(7).fill(false));
+  const [startDate, setStartDate] = useState<Date>(() => today0());
+  const [calOpen, setCalOpen] = useState(false);
+  const repeatOn = repeat === "daily" ? Array(7).fill(true) : repeat === "weekdays" ? [1, 1, 1, 1, 1, 0, 0].map(Boolean) : days;
+  const canStart = repeatOn.some(Boolean);
   const [shareOpen, setShareOpen] = useState(false);
   const [hot, setHot] = useState<PartId | null>(null); // area under the pointer: label, line, dot and body part light up together
   const openPart = (p: PartId) => navigate({ to: "/body-part/$part", params: { part: p } });
@@ -315,7 +327,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
   const startPlan = () => {
     setAskTime(false);
     setPlan({ state: "started", name: plan.name, message: s.started?.message ?? plan.message, meta: s.started?.meta ?? plan.meta });
-    toast.success(`${plan.name} started · ${daysLabel(days)} at ${time}`);
+    toast.success(`${plan.name} starts ${fmtDate(startDate)} · ${daysLabel(repeatOn)} at ${time}`);
   };
   const cta = {
     none: { label: "Start this plan now", run: () => setAskTime(true) },
@@ -537,7 +549,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
 
       {/* Start this plan now → pick a daily time */}
       <Dialog open={askTime} onOpenChange={setAskTime}>
-        <DialogContent onOpenAutoFocus={(e) => e.preventDefault()} className="isolate max-h-[calc(100dvh-24px)] max-w-[420px] gap-0 overflow-y-auto overflow-x-hidden rounded-[28px] border-white/[0.08] bg-[#0e1524] p-6 shadow-[0_30px_80px_-20px_rgba(0,0,0,.8)] [&>button:last-child]:hidden">
+        <DialogContent onOpenAutoFocus={(e) => e.preventDefault()} className="isolate max-h-[calc(100dvh-24px)] flex flex-col [&>*]:shrink-0 max-w-[420px] gap-0 overflow-y-auto overflow-x-hidden rounded-[28px] border-white/[0.08] bg-[#0e1524] p-6 shadow-[0_30px_80px_-20px_rgba(0,0,0,.8)] [&>button:last-child]:hidden">
           <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-40 bg-[radial-gradient(60%_100%_at_50%_0%,color-mix(in_oklab,var(--color-primary)_18%,transparent),transparent)]" />
           <button onClick={() => setAskTime(false)} aria-label="Close" className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground"><X className="h-4 w-4" /></button>
           <span className="relative mx-auto mb-5 mt-1 grid h-16 w-16 place-items-center" aria-hidden>
@@ -549,17 +561,41 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
           </span>
           <DialogTitle className="px-6 text-center text-[18px] font-semibold tracking-[-0.01em]">When will you do your routine?</DialogTitle>
           <DialogDescription className="mx-auto mt-1.5 max-w-[320px] text-center text-[13px] leading-relaxed text-muted-foreground">Pick your days and a time for {plan.name}. We'll remind you then. You can change it any time.</DialogDescription>
-          <div className="mt-5 flex items-baseline justify-between gap-3">
-            <span id="rd-label" className="text-[13px] font-semibold">Days</span>
-            <span className={cn("text-[12.5px] font-medium", days.some(Boolean) ? "text-primary" : "text-destructive")} aria-live="polite">{daysLabel(days)}</span>
-          </div>
-          <div role="group" aria-labelledby="rd-label" className="mt-2 grid grid-cols-7 gap-1.5">
-            {DAYS.map(([short, full], i) => (
-              <button key={full} type="button" aria-label={full} aria-pressed={days[i]} onClick={() => setDays((d) => d.map((v, j) => (j === i ? !v : v)))}
-                className={cn("mx-auto grid aspect-square w-full max-w-11 place-items-center rounded-full text-[13.5px] font-semibold transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
-                  days[i] ? "bg-gradient-to-b from-[color-mix(in_oklab,var(--color-primary)_75%,white)] to-primary text-white shadow-[0_6px_16px_-8px_var(--color-primary),inset_0_1px_0_rgba(255,255,255,.3)]" : "bg-white/[0.03] text-muted-foreground ring-1 ring-inset ring-white/[0.08] hover:bg-white/[0.06] hover:text-foreground")}>{short}</button>
+          {/* start date — themed calendar in a popover */}
+          <span id="rs-label" className="mt-5 text-[13px] font-semibold">Start date</span>
+          <Popover open={calOpen} onOpenChange={setCalOpen}>
+            <PopoverTrigger aria-labelledby="rs-label" className="mt-2 flex h-12 items-center gap-3 rounded-2xl bg-white/[0.03] px-4 text-left ring-1 ring-inset ring-white/[0.08] transition hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 data-[state=open]:ring-primary/50">
+              <CalendarDays className="h-4 w-4 text-primary" aria-hidden />
+              <span className="flex-1 text-[14px] font-medium tabular-nums">{WD[startDate.getDay()]}, {fmtDate(startDate)}{sameDay(startDate, today0()) && <span className="font-normal text-muted-foreground"> · Today</span>}</span>
+              <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", calOpen && "rotate-180")} aria-hidden />
+            </PopoverTrigger>
+            <PopoverContent align="center" sideOffset={8} className="w-[var(--radix-popover-trigger-width)] min-w-[280px] rounded-2xl border-white/[0.08] bg-[#121a2b] p-3 shadow-[0_20px_50px_-12px_rgba(0,0,0,.8)]">
+              <MiniCalendar value={startDate} onChange={(d) => { setStartDate(d); setCalOpen(false); }} />
+            </PopoverContent>
+          </Popover>
+
+          {/* repeat: segmented, the day toggles only appear for Custom */}
+          <span id="rr-label" className="mt-5 text-[13px] font-semibold">Repeat</span>
+          <div role="radiogroup" aria-labelledby="rr-label" className="mt-2 grid grid-cols-3 gap-1.5 rounded-2xl bg-white/[0.03] p-1.5 ring-1 ring-inset ring-white/[0.06]">
+            {REPEATS.map(([k, label]) => (
+              <button key={k} type="button" role="radio" aria-checked={repeat === k} onClick={() => setRepeat(k)}
+                className={cn("h-10 rounded-xl text-[13.5px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
+                  repeat === k ? "bg-primary/15 font-semibold text-primary shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-primary)_45%,transparent)]" : "text-foreground/75 hover:bg-white/[0.05] hover:text-foreground")}>{label}</button>
             ))}
           </div>
+          {repeat === "custom" && (
+            <div className="mt-2.5 grid gap-2">
+              <div role="group" aria-label="Days" className="grid grid-cols-7 gap-1.5">
+                {DAYS.map(([short, full], i) => (
+                  <button key={full} type="button" aria-label={full} aria-pressed={days[i]} onClick={() => setDays((d) => d.map((v, j) => (j === i ? !v : v)))}
+                    className={cn("mx-auto grid aspect-square w-full max-w-10 place-items-center rounded-full text-[13px] font-semibold transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
+                      days[i] ? "bg-primary/15 text-primary ring-1 ring-inset ring-primary/45" : "text-muted-foreground ring-1 ring-inset ring-white/[0.08] hover:bg-white/[0.05] hover:text-foreground")}>{short}</button>
+                ))}
+              </div>
+              <span className={cn("text-center text-[12px]", canStart ? "text-muted-foreground" : "text-warning")} aria-live="polite">{canStart ? daysLabel(days) : "Pick at least one day"}</span>
+            </div>
+          )}
+
           <span className="mt-5 text-[13px] font-semibold">Time</span>
           <div role="radiogroup" aria-label="Routine time" className="mt-2 grid grid-cols-5 gap-1.5 rounded-2xl bg-white/[0.03] p-1.5 ring-1 ring-inset ring-white/[0.06]">
             {TIMES.map((t) => (
@@ -570,9 +606,9 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
           </div>
           <span id="rt-label" className="mt-5 text-[13px] font-semibold">Or pick a time</span>
           <TimeSpinner value={time} onChange={setTime} custom={!TIMES.includes(time)} labelledBy="rt-label" />
-          <div className="mt-6 flex gap-3">
+          <div className="sticky -bottom-6 -mx-6 -mb-6 mt-2 flex gap-3 bg-gradient-to-t from-[#0e1524] from-70% to-transparent px-6 pb-6 pt-6">
             <button onClick={() => setAskTime(false)} className={cn(outlineBtn, "h-11 rounded-full text-sm")}>Cancel</button>
-            <button onClick={startPlan} disabled={!days.some(Boolean)} className={cn(primaryBtn, "h-11 rounded-full text-sm disabled:pointer-events-none disabled:opacity-40")}>Start plan</button>
+            <button onClick={startPlan} disabled={!canStart} className={cn(primaryBtn, "h-11 rounded-full text-sm disabled:pointer-events-none disabled:opacity-40")}>Start plan</button>
           </div>
         </DialogContent>
       </Dialog>
@@ -689,6 +725,38 @@ function TimeSeg({ label, v, prev, next, step, custom }: { label: string; v: num
         className={cn("flex h-14 w-[84px] items-center justify-center rounded-xl text-[34px] font-semibold tabular-nums tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
           custom ? "text-primary" : "text-foreground")}>{pad(v)}</div>
       <button type="button" tabIndex={-1} aria-hidden onClick={() => step(1)} className={ghost}>{pad(next)}</button>
+    </div>
+  );
+}
+
+/* month calendar in the app's style: Monday first, past days disabled, today ringed */
+function MiniCalendar({ value, onChange }: { value: Date; onChange: (d: Date) => void }) {
+  const t = today0();
+  const [view, setView] = useState(() => new Date(value.getFullYear(), value.getMonth(), 1));
+  const first = (view.getDay() + 6) % 7, count = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+  const cells = [...Array(first).fill(null), ...Array.from({ length: count }, (_, i) => new Date(view.getFullYear(), view.getMonth(), i + 1))];
+  const atMin = view.getFullYear() === t.getFullYear() && view.getMonth() === t.getMonth();
+  const nav = "grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground disabled:pointer-events-none disabled:opacity-30";
+  return (
+    <div className="grid gap-2">
+      <div className="flex items-center justify-between">
+        <button type="button" aria-label="Previous month" disabled={atMin} onClick={() => setView(new Date(view.getFullYear(), view.getMonth() - 1, 1))} className={nav}><ChevronLeft className="h-4 w-4" /></button>
+        <span className="text-[14px] font-semibold" aria-live="polite">{view.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</span>
+        <button type="button" aria-label="Next month" onClick={() => setView(new Date(view.getFullYear(), view.getMonth() + 1, 1))} className={nav}><ChevronRight className="h-4 w-4" /></button>
+      </div>
+      <div className="grid grid-cols-7 text-center text-[11px] font-medium text-muted-foreground/70">{DAYS.map(([sh, full]) => <span key={full} className="py-1">{sh}</span>)}</div>
+      <div className="grid grid-cols-7 gap-y-1">
+        {cells.map((d, i) => {
+          if (!d) return <span key={`x${i}`} />;
+          const past = d < t, sel = sameDay(d, value), isToday = sameDay(d, t);
+          return (
+            <button key={d.getDate()} type="button" disabled={past} onClick={() => onChange(d)} aria-label={d.toDateString()} aria-pressed={sel}
+              className={cn("mx-auto grid h-9 w-9 place-items-center rounded-full text-[13px] tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
+                sel ? "bg-gradient-to-b from-[color-mix(in_oklab,var(--color-primary)_75%,white)] to-primary font-semibold text-white shadow-[0_6px_16px_-8px_var(--color-primary)]"
+                  : past ? "text-muted-foreground/30" : cn("text-foreground/85 hover:bg-white/[0.06]", isToday && "text-primary ring-1 ring-inset ring-primary/40"))}>{d.getDate()}</button>
+          );
+        })}
+      </div>
     </div>
   );
 }
