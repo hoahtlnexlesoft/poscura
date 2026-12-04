@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useGoBack } from "@/hooks/useGoBack";
 import { useRef, useState } from "react";
+import { VenusAndMars, Cake, Ruler, Weight, Briefcase, CalendarClock, Clock } from "lucide-react";
 import { User, Crown, Gift, Copy, Check, Plus, Trash2, Pencil, AlertTriangle, CreditCard, Ticket, ChevronRight, Facebook, Apple, Send, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -766,9 +767,9 @@ function DeskAccountInfo() {
     const f = e.target.files?.[0]; if (!f) return;
     const r = new FileReader(); r.onload = () => setAvatar(r.result as string); r.readAsDataURL(f);
   };
-  const fields: [string, string][] = [
-    ["Full Name", personal.fullName], ["Gender", personal.gender], ["Age", personal.age], ["Height", personal.height],
-    ["Weight", personal.weight], ["Occupation", personal.occupation], ["Years In Role", personal.yearsInRole], ["Weekly Hours", personal.weeklyHours],
+  const fields: [string, string, typeof User][] = [
+    ["Full Name", personal.fullName, User], ["Gender", personal.gender, VenusAndMars], ["Age", personal.age, Cake], ["Height", personal.height, Ruler],
+    ["Weight", personal.weight, Weight], ["Occupation", personal.occupation, Briefcase], ["Years In Role", personal.yearsInRole, CalendarClock], ["Weekly Hours", personal.weeklyHours, Clock],
   ];
   const card = "surface-card rounded-[24px] p-6";
 
@@ -806,11 +807,15 @@ function DeskAccountInfo() {
               <Pencil className="h-3.5 w-3.5" />Edit
             </button>
           </div>
-          <dl className="grid grid-cols-2 gap-x-10">
-            {fields.map(([k, v]) => (
-              <div key={k} className="flex items-baseline justify-between gap-4 border-b border-white/[0.05] py-3.5">
-                <dt className="text-[13.5px] text-muted-foreground">{k}</dt>
-                <dd className="truncate text-right text-[14px] font-medium">{v}</dd>
+          {/* label sits right above its value, so each pair reads at a glance */}
+          <dl className="mt-3 grid grid-cols-4 gap-x-4 gap-y-6 max-[1279px]:grid-cols-2">
+            {fields.map(([k, v, Icon]) => (
+              <div key={k} className="flex min-w-0 items-start gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.04] text-muted-foreground ring-1 ring-inset ring-white/[0.05]"><Icon className="h-4 w-4" /></span>
+                <div className="min-w-0">
+                  <dt className="text-[12.5px] text-muted-foreground">{k}</dt>
+                  <dd className="mt-0.5 text-[15px] font-semibold leading-snug tracking-tight [overflow-wrap:anywhere]">{v}</dd>
+                </div>
               </div>
             ))}
           </dl>
