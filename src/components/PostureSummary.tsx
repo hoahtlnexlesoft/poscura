@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import {
-  ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Facebook, Twitter, Linkedin, MessageCircle, Send, Users, Eye, Info, Minus, Share2, Sparkles, TrendingDown, TrendingUp, TriangleAlert, X,
+  ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Dumbbell, Facebook, Twitter, Linkedin, MessageCircle, Send, Users, Eye, Info, Minus, Share2, Sparkles, TrendingDown, TrendingUp, TriangleAlert, X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -410,12 +410,12 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
             {s.aiTips.length > 0 && (
               <div className="grid gap-2">
                 <span className="flex items-center gap-1 text-xs font-bold text-muted-foreground">Workplace<span className="inline-flex items-center gap-0.5 font-normal text-primary">· <Sparkles className="h-3 w-3" /> AI tips</span></span>
-                <ul className="grid gap-1.5 text-sm">{s.aiTips.map((t) => <li key={t} className="flex items-start gap-2"><span className="text-primary" aria-hidden>•</span><span className="flex-1">{t}</span></li>)}</ul>
+                <ul className="grid gap-1.5 text-[13.5px]">{s.aiTips.map((t) => <li key={t} className="flex items-start gap-2"><span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden /><span className="flex-1 leading-relaxed text-foreground/85">{t}</span></li>)}</ul>
               </div>
             )}
             <div className="grid gap-2">
               <span className="text-xs font-bold text-muted-foreground">Daily habits</span>
-              <ul className="grid gap-1.5 text-sm">{s.habits.map((h) => <li key={h.k} className="flex items-start gap-2"><span className="text-primary" aria-hidden>•</span><span className="flex-1"><span className="font-semibold">{h.k}:</span> <span className="text-foreground/80">{h.v}</span></span></li>)}</ul>
+              <ul className="grid gap-1.5 text-[13.5px]">{s.habits.map((h) => <li key={h.k} className="flex items-start gap-2"><span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden /><span className="flex-1 leading-relaxed"><span className="font-semibold">{h.k}:</span> <span className="text-foreground/75">{h.v}</span></span></li>)}</ul>
             </div>
             <details className="group rounded-xl border border-destructive/25 bg-destructive/[0.08]">
               <summary className="flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-xl px-3 text-[12.5px] font-semibold text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive/50 [&::-webkit-details-marker]:hidden">
@@ -425,11 +425,30 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
             </details>
             <div className="grid gap-2">
               <span className="text-xs font-bold text-muted-foreground">With your plan:</span>
-              <p className="text-sm">{plan.message}</p>
-              <div className="grid gap-2 rounded-xl bg-white/5 p-3">
-                <b className="text-sm font-semibold">{plan.name}</b>
-                <span className="text-xs text-muted-foreground">{plan.meta}</span>
-                <button onClick={cta.run} className={cn(primaryBtn, "h-11 flex-none rounded-full text-sm")}>{cta.label}</button>
+              {/* plan card: what the plan is, how far today, the one action */}
+              <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/[0.12] via-white/[0.02] to-secondary/[0.08] p-3.5">
+                <div aria-hidden className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-primary/20 blur-3xl" />
+                <div className="relative flex items-center gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-secondary text-white shadow-[0_8px_20px_-10px] shadow-primary"><Dumbbell className="h-[18px] w-[18px]" /></span>
+                  <div className="min-w-0 flex-1">
+                    <b className="block truncate text-[15px] font-semibold">{plan.name}</b>
+                    <span className="block truncate text-[12px] text-muted-foreground">{plan.meta}</span>
+                  </div>
+                </div>
+                {(() => {
+                  const m = plan.meta.match(/(\d+) of (\d+) today/);
+                  if (!m) return null;
+                  const pct = Math.round((+m[1] / +m[2]) * 100);
+                  return (
+                    <div className="relative mt-3 h-1.5 overflow-hidden rounded-full bg-white/[0.08]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+                      <div className="h-full rounded-full bg-gradient-to-r from-primary to-secondary transition-[width] duration-700" style={{ width: `${pct}%` }} />
+                    </div>
+                  );
+                })()}
+                <p className="relative mt-3 text-[13px] leading-relaxed text-foreground/85">{plan.message}</p>
+                <button onClick={cta.run} className={cn(primaryBtn, "relative mt-3 flex h-11 w-full flex-none items-center justify-center gap-1.5 rounded-full text-sm")}>
+                  {cta.label}<ChevronRight className="h-4 w-4" />
+                </button>
               </div>
             </div>
           </div>
