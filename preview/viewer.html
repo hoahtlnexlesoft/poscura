@@ -23,6 +23,10 @@
   .screens .lbl { flex:1; min-width:0; }
   .screens button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
   .screens button:focus:not(:focus-visible) { outline:none; }
+  /* a group of related screens: small caption, children tucked under it with a guide line */
+  .screens .grp { margin:10px 0 2px; padding:0 10px; font-size:10.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  .screens .sub { margin-left:12px; border-left:1px solid #263047; padding-left:4px; }
+  @media (max-width: 980px) { .screens .grp { display:none; } .screens .sub { margin-left:0; border:0; padding:0; } }
   .screens .num { font-variant-numeric: tabular-nums; flex:none; width:40px; color:var(--muted); }
   .screens button.on .num { color:var(--accent); }
 
@@ -159,9 +163,11 @@
     { n:"03b", label:"Home — no workouts", path:"/?empty=1" },
     { n:"03c", label:"Home — first scan", path:"/?new=1" },
     { n:"04", label:"Posture Monitor", path:"/posture-monitor" },
-    { n:"04a", label:"Posture Summary — first scan, all good", path:"/posture-monitor?report=firstgood" },
-    { n:"04b", label:"Posture Summary — first scan, pain + sharp angle", path:"/posture-monitor?report=painsharp" },
-    { n:"04c", label:"Posture Summary — many moments", path:"/posture-monitor?report=manymoments" },
+    { group:"Monitoring sessions report" },
+    { n:"04a", label:"First scan, all good", path:"/posture-monitor?report=firstgood", sub:true },
+    { n:"04b", label:"First scan, pain + sharp angle", path:"/posture-monitor?report=painsharp", sub:true },
+    { n:"04c", label:"Many moments", path:"/posture-monitor?report=manymoments", sub:true },
+    { n:"04d", label:"Many moments, mostly better", path:"/posture-monitor?report=manybetter", sub:true },
     { n:"05", label:"Workout", path:"/workout" },
     { n:"05a", label:"Workout — no schedule yet", path:"/workout?empty=1" },
     { n:"05a2", label:"Workout — first scan not done", path:"/workout?new=1" },
@@ -557,7 +563,8 @@
 
   // ---------- lists ----------
   document.getElementById("screens").innerHTML = SCREENS.map(function (s) {
-    return '<li><button type="button" data-path="' + s.path + '"><span class="num">' + s.n + '</span><span class="lbl">' + s.label + "</span></button></li>";
+    if (s.group) return '<li class="grp" aria-hidden="true">' + s.group + "</li>";
+    return '<li' + (s.sub ? ' class="sub"' : "") + '><button type="button" data-path="' + s.path + '"><span class="num">' + s.n + '</span><span class="lbl">' + s.label + "</span></button></li>";
   }).join("");
   document.getElementById("screens").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (b) go(b.dataset.path);

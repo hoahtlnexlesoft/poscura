@@ -32,7 +32,8 @@ type Scenario = {
   joints: { name: string; time: string; label: "Poor" | "Adjust"; part: PartId }[];
   progress?: {
     headline: string;
-    rows: { part: PartId; name: string; trend: Trend; text: string; care?: boolean; level?: [Level, Level]; joints?: { name: string; from: string; to: string; trend: Trend }[] }[];
+    checks?: number;
+    rows: { part: PartId; name: string; trend: Trend; text: string; care?: boolean; level?: [Level, Level]; pains?: { name: string; from: string; to: string; level: Level; trend: Trend }[]; joints?: { name: string; from: string; to: string; trend: Trend }[] }[];
   };
   aiTips: string[];
   habits: { k: string; v: string }[];
@@ -98,6 +99,35 @@ export const SCENARIOS: Record<string, Scenario> = {
     habits: [{ k: "Rest when in pain", v: "Rest 15–30 min." }, { k: "Posture", v: "Screen at eye level." }, { k: "Sitting limit", v: "Stand up and move every 30–35 min." }],
     advice: NECK_ADVICE,
     plan: { state: "running", name: "Neck Relief", message: "Keep going with Neck Relief. It's built for your head & neck.", meta: "Week 3 of 6 · 5 exercises · 8 of 13 today" },
+  },
+  /* 4 · many moments, mostly better than usual (pain went up in one area) */
+  manybetter: {
+    score: 64, delta: 13, duration: "60 min",
+    focus: { title: "Your spine & torso need the most care", pattern: "This pattern may point to leaning to one side as you sit.", note: "You logged the most pain in your lower back in the last 7 days (7/10), and this check found serious angles there for 31 min 40 s." },
+    parts: { head: "Moderate", shoulders: "Moderate", spine: "Moderate" },
+    joints: [
+      { name: "Spine lean", time: "31 min 40 s", label: "Adjust", part: "spine" },
+      { name: "Shoulder alignment", time: "31 min 40 s", label: "Adjust", part: "shoulders" },
+      { name: "Head forward", time: "3 min", label: "Adjust", part: "head" },
+    ],
+    progress: {
+      headline: "2 of 3 body parts better than usual", checks: 3,
+      rows: [
+        { part: "spine", name: "Spine & torso", trend: "Worse", care: true, text: "Better posture overall, but your lower back pain went up to 7/10. Go gently.", level: ["Significant", "Moderate"],
+          pains: [{ name: "Lower back pain", from: "3/10", to: "7/10", level: "Significant", trend: "Worse" }],
+          joints: [{ name: "Spine lean", from: "50 min", to: "31 min 40 s", trend: "Better" }] },
+        { part: "head", name: "Head & neck", trend: "Better", text: "Now Moderate, with less time in bad posture and less pain. Great work.", level: ["Significant", "Moderate"],
+          pains: [{ name: "Head & Neck pain", from: "7/10", to: "3/10", level: "Slight", trend: "Better" }],
+          joints: [{ name: "Head forward", from: "15 min", to: "3 min", trend: "Better" }, { name: "Neck bend", from: "25 min", to: "0 min", trend: "Better" }] },
+        { part: "shoulders", name: "Shoulders & upper back", trend: "Better", text: "Now Moderate, with less time in bad posture and less pain. Great work.", level: ["Significant", "Moderate"],
+          pains: [{ name: "Right shoulder pain", from: "6/10", to: "2/10", level: "Slight", trend: "Better" }],
+          joints: [{ name: "Shoulder alignment", from: "40 min", to: "31 min 40 s", trend: "Better" }, { name: "Rounded shoulders", from: "25 min", to: "0 min", trend: "Better" }] },
+      ],
+    },
+    aiTips: ["Sit tall with weight on both hips to rest your lower back.", "Keep your head back over your shoulders to ease your neck.", "Let your shoulders drop and stay level to relax your upper back."],
+    habits: [{ k: "Rest when in pain", v: "Rest 15–30 min." }, { k: "Posture", v: "Back against the chair, feet flat on the floor." }, { k: "Sitting limit", v: "Stand up and move every 30–35 min." }],
+    advice: ["Pain spreading down your leg", "Numbness or weakness in your leg or foot"],
+    plan: { state: "running", name: "Neck Relief", message: "Keep going with Neck Relief. Your spine & torso are saved for your next plan.", meta: "Week 3 of 6 · 5 exercises · 8 of 13 today" },
   },
 };
 
@@ -376,7 +406,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
         {s.progress && (
           <Card title="Progress Overview">
             <div className="grid gap-3">
-              <div className="grid gap-0.5"><b className="text-base font-semibold">{s.progress.headline}</b><span className="text-sm text-muted-foreground">Compared with your last 30 days (7 checks).</span></div>
+              <div className="grid gap-0.5"><b className="text-base font-semibold">{s.progress.headline}</b><span className="text-sm text-muted-foreground">Compared with your last 30 days ({s.progress.checks ?? 7} checks).</span></div>
               <div className="grid gap-2">
                 {care.map((r) => (
                   <section key={r.part} aria-label={r.name} className="grid gap-2 rounded-xl bg-white/[0.06] p-3">
@@ -514,6 +544,23 @@ function Compare({ r }: { r: NonNullable<Scenario["progress"]>["rows"][number] }
           <span className={cn("rounded-full border px-2.5 py-0.5", toneCls[levelTone[to]])}>{to}</span>
         </span>
       </div>
+      {/* logged pain: before → now score, with the level it means */}
+      {r.pains?.map((pn) => {
+        const Icon = pn.trend === "Better" ? TrendingUp : pn.trend === "Worse" ? TrendingDown : Minus;
+        const tone = pn.trend === "Better" ? "text-success" : pn.trend === "Worse" ? "text-warning" : "text-muted-foreground";
+        return (
+          <div key={pn.name} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[13px]">
+            <span className="whitespace-nowrap text-[12.5px] text-muted-foreground">{pn.name}</span>
+            <span className="ml-auto flex items-center gap-1.5 whitespace-nowrap tabular-nums">
+              <span className="text-muted-foreground/70">{pn.from}</span>
+              <ArrowRight className="h-3 w-3 text-muted-foreground/50" aria-label="to" />
+              <span><b className="font-semibold text-foreground">{pn.to}</b><span className="text-muted-foreground">, {pn.level}</span></span>
+              <Icon className={cn("ml-0.5 h-3.5 w-3.5 self-center", tone)} aria-hidden />
+              <span className="sr-only">{pn.trend}</span>
+            </span>
+          </div>
+        );
+      })}
       {/* joints: one shared caption, then name + before → now */}
       {r.joints && r.joints.length > 0 && (
         <div className="grid gap-2.5 pt-0.5">
