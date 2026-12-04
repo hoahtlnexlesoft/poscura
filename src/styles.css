@@ -361,6 +361,8 @@ main > div:has(> [data-page-wide]) { max-width: none !important; }
 @keyframes ps-draw { from { stroke-dashoffset: 60; opacity: 0; } to { stroke-dashoffset: 0; opacity: 1; } }
 @keyframes ps-pop { 0% { transform: scale(0); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
 @keyframes ps-pulse { 0%, 100% { opacity: .55; transform: scale(1); } 50% { opacity: 0; transform: scale(2.4); } }
+@keyframes ps-ring { 0%, 100% { rotate: 0deg; } 15% { rotate: -14deg; } 30% { rotate: 12deg; } 45% { rotate: -8deg; } 60% { rotate: 5deg; } 75% { rotate: 0deg; } }
+.ps-ring { transform-origin: 50% 40%; animation: ps-ring .9s ease-in-out .25s 1; }
 @keyframes ps-fill { from { opacity: .25; } to { opacity: 1; } }
 .ps-bar { opacity: 0; animation: ps-bar .35s ease-out forwards; }
 .ps-rise { opacity: 0; animation: ps-rise .5s cubic-bezier(.2,.7,.2,1) forwards; }
@@ -372,6 +374,7 @@ main > div:has(> [data-page-wide]) { max-width: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .ps-bar, .ps-rise, .ps-line, .ps-pop, .ps-fill { animation: none; opacity: 1; transform: none; stroke-dashoffset: 0; }
   .ps-pulse { animation: none; opacity: 0; }
+  .ps-ring { animation: none; }
 }
 
 /* ───────── App-wide motion: gentle and lively ─────────

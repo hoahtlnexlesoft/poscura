@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import {
-  AlarmClock, ChevronUp, ArrowRight, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Dumbbell, Facebook, Twitter, Linkedin, MessageCircle, Send, Users, Eye, Info, Minus, Share2, Sparkles, TrendingDown, TrendingUp, TriangleAlert, X,
+  AlarmClock, ArrowRight, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Dumbbell, Facebook, Twitter, Linkedin, MessageCircle, Send, Users, Eye, Info, Minus, Share2, Sparkles, TrendingDown, TrendingUp, TriangleAlert, X,
   CalendarDays, Clock, ShieldCheck, Briefcase, CalendarCheck, Target, Coffee, Armchair, Timer, Check, ScanLine, ChartColumnIncreasing, Lightbulb, Crosshair,
   type LucideIcon,
 } from "lucide-react";
@@ -527,9 +527,16 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
 
       {/* Start this plan now → pick a daily time */}
       <Dialog open={askTime} onOpenChange={setAskTime}>
-        <DialogContent onOpenAutoFocus={(e) => e.preventDefault()} className="max-w-[420px] gap-0 rounded-[24px] border-white/[0.08] bg-[#0e1524] p-5 [&>button:last-child]:hidden">
+        <DialogContent onOpenAutoFocus={(e) => e.preventDefault()} className="isolate max-w-[420px] gap-0 overflow-hidden rounded-[28px] border-white/[0.08] bg-[#0e1524] p-6 shadow-[0_30px_80px_-20px_rgba(0,0,0,.8)] [&>button:last-child]:hidden">
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-40 bg-[radial-gradient(60%_100%_at_50%_0%,color-mix(in_oklab,var(--color-primary)_18%,transparent),transparent)]" />
           <button onClick={() => setAskTime(false)} aria-label="Close" className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground"><X className="h-4 w-4" /></button>
-          <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/12 text-primary ring-1 ring-primary/20" aria-hidden><AlarmClock className="h-5 w-5" /></span>
+          <span className="relative mx-auto mb-5 mt-1 grid h-16 w-16 place-items-center" aria-hidden>
+            <span className="absolute -inset-2.5 rounded-full ring-1 ring-primary/[0.10]" />
+            <span className="absolute inset-0 rounded-full bg-primary/[0.10] ring-1 ring-primary/20" />
+            <span className="relative grid h-11 w-11 place-items-center rounded-full bg-gradient-to-b from-[color-mix(in_oklab,var(--color-primary)_70%,white)] to-primary text-white shadow-[0_10px_24px_-6px_var(--color-primary),inset_0_1px_0_rgba(255,255,255,.4)]">
+              <AlarmClock className="ps-ring h-[22px] w-[22px]" strokeWidth={2.2} />
+            </span>
+          </span>
           <DialogTitle className="px-6 text-center text-[18px] font-semibold tracking-[-0.01em]">When will you do your routine?</DialogTitle>
           <DialogDescription className="mx-auto mt-1.5 max-w-[320px] text-center text-[13px] leading-relaxed text-muted-foreground">Pick one time a day for {plan.name}. We'll remind you then. You can change it any time.</DialogDescription>
           <div role="radiogroup" aria-label="Routine time" className="mt-5 grid grid-cols-5 gap-1.5 rounded-2xl bg-white/[0.03] p-1.5 ring-1 ring-inset ring-white/[0.06]">
@@ -629,29 +636,37 @@ function Compare({ r }: { r: NonNullable<Scenario["progress"]>["rows"][number] }
   );
 }
 
-/* hour : minute steppers in the app's own style (the browser's time popup can't be themed) — hours ±1, minutes ±5 */
+/* hour : minute wheel in the app's own style (the browser's time popup can't be themed).
+   Neighbouring values sit faded above/below the current one and step it when tapped; arrow keys work too. Hours ±1, minutes ±5. */
 function TimeSpinner({ value, onChange, custom, labelledBy }: { value: string; onChange: (v: string) => void; custom: boolean; labelledBy: string }) {
   const [h, m] = value.split(":").map(Number);
   const pad = (n: number) => String(n).padStart(2, "0");
   const set = (nh: number, nm: number) => onChange(`${pad((nh + 24) % 24)}:${pad((nm + 60) % 60)}`);
+  const m5 = Math.round(m / 5) * 5;
   return (
-    <div role="group" aria-labelledby={labelledBy} className="mt-2 flex items-center justify-center gap-3 rounded-2xl bg-white/[0.03] py-2 ring-1 ring-inset ring-white/[0.06]">
-      <TimeSeg custom={custom} label="Hour" v={h} step={(d) => set(h + d, m)} />
-      <span className="pb-0.5 text-[26px] font-semibold text-muted-foreground/60" aria-hidden>:</span>
-      <TimeSeg custom={custom} label="Minute" v={m} step={(d) => set(h, Math.round(m / 5) * 5 + d * 5)} />
+    <div role="group" aria-labelledby={labelledBy}
+      className="relative mt-2 flex items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-b from-white/[0.05] to-white/[0.015] py-1 shadow-[inset_0_1px_0_rgba(255,255,255,.06)] ring-1 ring-inset ring-white/[0.06]">
+      {/* selection band across both columns */}
+      <div aria-hidden className={cn("pointer-events-none absolute inset-x-4 top-1/2 h-14 -translate-y-1/2 rounded-xl transition-colors",
+        custom ? "bg-primary/[0.12] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-primary)_35%,transparent)]" : "bg-white/[0.05]")} />
+      <TimeSeg custom={custom} label="Hour" v={h} prev={(h + 23) % 24} next={(h + 1) % 24} step={(d) => set(h + d, m)} />
+      <span className={cn("relative pb-1 text-[28px] font-semibold transition-colors", custom ? "text-primary/70" : "text-muted-foreground/50")} aria-hidden>:</span>
+      <TimeSeg custom={custom} label="Minute" v={m} prev={(m5 + 55) % 60} next={(m5 + 5) % 60} step={(d) => set(h, m5 + d * 5)} />
     </div>
   );
 }
 
-function TimeSeg({ label, v, step, custom }: { label: string; v: number; step: (d: number) => void; custom: boolean }) {
+function TimeSeg({ label, v, prev, next, step, custom }: { label: string; v: number; prev: number; next: number; step: (d: number) => void; custom: boolean }) {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const ghost = "flex h-11 w-[84px] items-center justify-center rounded-lg text-[18px] font-medium tabular-nums text-muted-foreground/45 transition hover:bg-white/[0.04] hover:text-foreground/80 active:scale-95";
   return (
-    <div className="grid justify-items-center gap-1">
-      <button type="button" tabIndex={-1} aria-hidden onClick={() => step(1)} className="flex h-8 w-14 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground"><ChevronUp className="h-4 w-4" /></button>
-      <div role="spinbutton" tabIndex={0} aria-label={label} aria-valuenow={v} aria-valuetext={String(v).padStart(2, "0")}
+    <div className="relative grid justify-items-center [mask-image:linear-gradient(to_bottom,transparent,#000_30%,#000_70%,transparent)]">
+      <button type="button" tabIndex={-1} aria-hidden onClick={() => step(-1)} className={ghost}>{pad(prev)}</button>
+      <div role="spinbutton" tabIndex={0} aria-label={label} aria-valuenow={v} aria-valuetext={pad(v)}
         onKeyDown={(e) => { if (e.key === "ArrowUp") { e.preventDefault(); step(1); } if (e.key === "ArrowDown") { e.preventDefault(); step(-1); } }}
-        className={cn("flex h-14 w-[72px] items-center justify-center rounded-xl text-[30px] font-semibold tabular-nums tracking-tight transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
-          custom ? "bg-primary/10 text-primary" : "bg-white/[0.04] text-foreground")}>{String(v).padStart(2, "0")}</div>
-      <button type="button" tabIndex={-1} aria-hidden onClick={() => step(-1)} className="flex h-8 w-14 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground"><ChevronDown className="h-4 w-4" /></button>
+        className={cn("flex h-14 w-[84px] items-center justify-center rounded-xl text-[34px] font-semibold tabular-nums tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
+          custom ? "text-primary" : "text-foreground")}>{pad(v)}</div>
+      <button type="button" tabIndex={-1} aria-hidden onClick={() => step(1)} className={ghost}>{pad(next)}</button>
     </div>
   );
 }
