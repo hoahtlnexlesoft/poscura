@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import {
-  ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Eye, Info, Minus, Share2, Sparkles, TrendingDown, TrendingUp, TriangleAlert, X,
+  ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Facebook, Twitter, Linkedin, MessageCircle, Send, Users, Eye, Info, Minus, Share2, Sparkles, TrendingDown, TrendingUp, TriangleAlert, X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -38,6 +38,8 @@ type Scenario = {
   habits: { k: string; v: string }[];
   advice: string[];
   plan: { state: PlanState; name: string; message: string; meta: string };
+  /** plan card once "Start plan" is confirmed (text as in the revamp) */
+  started?: { message: string; meta: string };
 };
 
 const NECK_ADVICE = ["Pain spreading to your elbow or hand", "Numbness in your hand or arm that stays"];
@@ -50,8 +52,9 @@ export const SCENARIOS: Record<string, Scenario> = {
     parts: { head: "Balanced", shoulders: "Balanced", spine: "Balanced" }, joints: [],
     aiTips: [],
     habits: [{ k: "Posture", v: "Screen at eye level, feet flat." }, { k: "Sitting limit", v: "Stand up and move every 30–35 min." }],
-    advice: NECK_ADVICE,
+    advice: ["Pain spreading down an arm or leg", "Numbness that stays"],
     plan: { state: "none", name: "Posture Care", message: "Your posture is on track. A light daily plan helps you keep it that way.", meta: "4 weeks · 4 exercises" },
+    started: { message: "Keep going with Posture Care to keep your posture on track.", meta: "Week 1 of 4 · 4 exercises · 0 of 6 today" },
   },
   /* 2 · first scan, pain in one area and a sharp angle in another */
   painsharp: {
@@ -67,6 +70,7 @@ export const SCENARIOS: Record<string, Scenario> = {
     habits: [{ k: "Rest when in pain", v: "Rest 15–30 min." }, { k: "Posture", v: "Screen at eye level." }, { k: "Sitting limit", v: "Stand up and move every 30–35 min." }],
     advice: NECK_ADVICE,
     plan: { state: "none", name: "Neck Relief", message: "Start a plan for your head & neck. A few minutes a day is enough to feel the difference.", meta: "4 weeks · 4 exercises" },
+    started: { message: "Keep going with Neck Relief. It's built for your head & neck.", meta: "Week 1 of 4 · 4 exercises · 0 of 10 today" },
   },
   /* 3 · many moments: every area at a serious angle, with a plan running */
   manymoments: {
@@ -212,6 +216,15 @@ const Card = ({ title, children, className }: { title?: string; children: React.
   </section>
 );
 
+const SHARE = [
+  { label: "Facebook", Icon: Facebook, tone: "text-[#4C8DFF]" },
+  { label: "X", Icon: Twitter, tone: "text-[#5AB3FF]" },
+  { label: "LinkedIn", Icon: Linkedin, tone: "text-[#3B9CF0]" },
+  { label: "WhatsApp", Icon: MessageCircle, tone: "text-success" },
+  { label: "Telegram", Icon: Send, tone: "text-[#5AB3FF]" },
+  { label: "Community", Icon: Users, tone: "text-primary" },
+];
+
 const TIMES = ["07:00", "08:00", "12:30", "18:00", "20:00"];
 
 export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?: string; onClose: () => void }) {
@@ -226,7 +239,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
 
   const startPlan = () => {
     setAskTime(false);
-    setPlan({ state: "started", name: plan.name, message: `Keep going with ${plan.name}. It's built for your ${s.focus ? s.focus.title.replace(/^Your (.+) needs? the most care$/, "$1") : "posture"}.`, meta: "Week 1 of 4 · 4 exercises · 0 of 10 today" });
+    setPlan({ state: "started", name: plan.name, message: s.started?.message ?? plan.message, meta: s.started?.meta ?? plan.meta });
     toast.success(`${plan.name} started · every day at ${time}`);
   };
   const cta = {
@@ -435,14 +448,18 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
         </DialogContent>
       </Dialog>
 
-      {/* share */}
+      {/* share — same targets as the revamp */}
       <Dialog open={shareOpen} onOpenChange={setShareOpen}>
-        <DialogContent className="max-w-[400px] rounded-[24px] border-white/[0.08] bg-[#0e1524]">
+        <DialogContent className="max-w-[420px] rounded-[24px] border-white/[0.08] bg-[#0e1524]">
           <DialogTitle>Share posture summary</DialogTitle>
-          <DialogDescription>Already shared with Acme Corp. Send it to someone else, or post it to the Community.</DialogDescription>
-          <div className="mt-2 grid gap-2">
-            <button className={cn(outlineBtn, "h-11 flex-none rounded-full text-sm")} onClick={() => { navigator.clipboard?.writeText(window.location.href).catch(() => {}); toast.success("Link copied"); setShareOpen(false); }}>Copy link</button>
-            <button className={cn(primaryBtn, "h-11 flex-none rounded-full text-sm")} onClick={() => { setShareOpen(false); navigate({ to: "/community" }); }}>Share to Community</button>
+          <DialogDescription>Choose where you'd like to share.</DialogDescription>
+          <div className="mt-2 grid grid-cols-3 gap-2.5">
+            {SHARE.map(({ label, Icon, tone }) => (
+              <button key={label} onClick={() => { setShareOpen(false); if (label === "Community") navigate({ to: "/community" }); }}
+                className="flex flex-col items-center gap-2 rounded-2xl border border-white/[0.08] bg-white/[0.02] py-4 text-[12.5px] font-medium transition hover:border-white/20 hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+                <Icon className={cn("h-5 w-5", tone)} />{label}
+              </button>
+            ))}
           </div>
         </DialogContent>
       </Dialog>
