@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Camera, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Clock, Crown, Play, RotateCw, Settings, Square, BookOpen } from "lucide-react";
 import { DiscomfortDialog } from "@/components/DiscomfortDialog";
-import { SessionReport } from "@/components/SessionReport";
+import { PostureSummary } from "@/components/PostureSummary";
 import { CameraSettingDialog } from "@/components/CameraSettingDialog";
 import { cn } from "@/lib/utils";
 import { Panel, Eyebrow, btn, Page } from "./ui";
@@ -18,7 +18,7 @@ const HISTORY = [
   { date: "Oct 28, 2026", min: 12, score: 73 },
 ];
 
-export function DeskPostureMonitor({ initialReport }: { initialReport?: boolean }) {
+export function DeskPostureMonitor({ initialReport }: { initialReport?: string }) {
   const [running, setRunning] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [left, setLeft] = useState(SESSION);
@@ -37,7 +37,7 @@ export function DeskPostureMonitor({ initialReport }: { initialReport?: boolean 
   }, [running]);
   const stop = () => { setRunning(false); clearInterval(t.current); setDiscomfort(true); };
 
-  if (report) return <Page><SessionReport onClose={() => setReport(false)} /></Page>;
+  if (report) return <Page><PostureSummary scenario={initialReport && initialReport !== "1" ? initialReport : undefined} onClose={() => setReport(false)} /></Page>;
 
   const mm = String(Math.floor(left / 60)).padStart(2, "0"), ss = String(left % 60).padStart(2, "0");
 

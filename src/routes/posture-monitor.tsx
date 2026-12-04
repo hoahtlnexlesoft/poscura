@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Play, Camera, Activity, Settings, RotateCw } from "lucide-react";
 import { ScoreGauge } from "@/components/ScoreGauge";
 import { DiscomfortDialog } from "@/components/DiscomfortDialog";
-import { SessionReport } from "@/components/SessionReport";
+import { PostureSummary } from "@/components/PostureSummary";
 import { MonitoringTimeLeft } from "@/components/MonitoringTimeLeft";
 import { CameraSettingDialog } from "@/components/CameraSettingDialog";
 import { LivePostureView } from "@/components/LivePostureView";
@@ -26,7 +26,7 @@ const SESSION_SECONDS = 40 * 60;
 function PostureMonitor() {
   const search = Route.useSearch() as { report?: string };
   const desk = useDesk();
-  if (desk) return <DeskPostureMonitor initialReport={search.report === "1"} />;
+  if (desk) return <DeskPostureMonitor initialReport={search.report} />;
   return <MobilePostureMonitor />;
 }
 
@@ -46,7 +46,7 @@ function MobilePostureMonitor() {
   const startFit = useFitFrame(startFooter);
   const [remaining, setRemaining] = useState(SESSION_SECONDS);
   const [showDiscomfort, setShowDiscomfort] = useState(false);
-  const [showReport, setShowReport] = useState(search.report === "1");
+  const [showReport, setShowReport] = useState(!!search.report);
   const [showCameraSetting, setShowCameraSetting] = useState(false);
   const [cameraSource, setCameraSource] = useState("Camera Setting");
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -72,7 +72,7 @@ function MobilePostureMonitor() {
   };
   const handleDone = () => { setShowDiscomfort(false); setShowReport(true); };
 
-  if (showReport) return <SessionReport onClose={() => setShowReport(false)} />;
+  if (showReport) return <PostureSummary scenario={search.report && search.report !== "1" ? search.report : undefined} onClose={() => setShowReport(false)} />;
 
   const mm = String(Math.floor((remaining % 3600) / 60)).padStart(2, "0");
   const ss = String(remaining % 60).padStart(2, "0");

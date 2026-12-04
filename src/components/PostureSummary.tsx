@@ -1,0 +1,427 @@
+import { useId, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { toast } from "sonner";
+import {
+  ChevronDown, ChevronLeft, CircleCheck, Eye, Info, Minus, Share2, Sparkles, TrendingDown, TrendingUp, TriangleAlert, X,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { primaryBtn, outlineBtn } from "@/components/CheckoutBits";
+
+/* ============================================================================================
+ * Posture Summary — the report after a monitoring session (ported from the revamp prototype).
+ * Sections: score card · Posture Assessment (body map + joints) · Progress Overview · Smart Guidance
+ * with the plan card, whose action depends on the plan state:
+ *   none     → "Start this plan now"  (asks for a daily time, then the plan is running)
+ *   running  → "Continue your plan"   (opens today's routine)
+ *   started  → "Start today's routine" (right after starting a plan)
+ *   done     → "Open plan"            (today's routine is finished: view the plan)
+ * ========================================================================================== */
+
+type Level = "Balanced" | "Slight" | "Moderate" | "Significant";
+type PartId = "head" | "shoulders" | "spine";
+type Trend = "Better" | "Worse" | "Same";
+type PlanState = "none" | "running" | "started" | "done";
+
+type Scenario = {
+  score: number;
+  delta: number | null; // null = first session
+  focus: { title: string; pattern?: string; note?: string } | null;
+  parts: Record<PartId, Level>;
+  joints: { name: string; time: string; label: "Poor" | "Adjust"; part: PartId }[];
+  progress?: {
+    headline: string;
+    rows: { part: PartId; name: string; trend: Trend; text: string; care?: boolean; level?: [Level, Level]; joint?: { name: string; from: string; to: string } }[];
+  };
+  aiTips: string[];
+  habits: { k: string; v: string }[];
+  advice: string[];
+  plan: { state: PlanState; name: string; message: string; meta: string };
+};
+
+const NECK_ADVICE = ["Pain spreading into your arm or hand", "Numbness or tingling in your fingers"];
+const BACK_ADVICE = ["Pain spreading down your leg", "Numbness or weakness in your leg or foot"];
+
+export const SCENARIOS: Record<string, Scenario> = {
+  /* has a plan, sharp angle in an area the plan doesn't cover */
+  newcritical: {
+    score: 61, delta: -12,
+    focus: { title: "Your spine & torso need the most care", pattern: "This pattern may point to leaning to one side as you sit.", note: "Serious angles lasted 2 min here, longer than anywhere else." },
+    parts: { head: "Balanced", shoulders: "Balanced", spine: "Significant" },
+    joints: [{ name: "Spine lean", time: "2 min", label: "Poor", part: "spine" }],
+    progress: {
+      headline: "2 of 3 body parts better than usual",
+      rows: [
+        { part: "spine", name: "Spine & torso", trend: "Worse", care: true, text: "Now Significant, with more time in bad posture (2 min). Keep an eye on it.", level: ["Balanced", "Significant"], joint: { name: "Spine lean", from: "0 min", to: "2 min" } },
+        { part: "head", name: "Head & neck", trend: "Better", text: "Back to Balanced, with less time in bad posture. Nice work.", level: ["Moderate", "Balanced"], joint: { name: "Neck bend", from: "10 min 7 s", to: "0 min" } },
+        { part: "shoulders", name: "Shoulders & upper back", trend: "Better", text: "Back to Balanced, with less time in bad posture. Nice work.", level: ["Slight", "Balanced"], joint: { name: "Rounded shoulders", from: "39 s", to: "0 min" } },
+      ],
+    },
+    aiTips: ["Keep your head back over your shoulders to ease your neck.", "Sit tall with weight on both hips to rest your lower back."],
+    habits: [{ k: "Rest when in pain", v: "Rest 15–30 min." }, { k: "Posture", v: "Back against the chair, feet flat on the floor." }, { k: "Sitting limit", v: "Stand up and move every 30–35 min." }],
+    advice: BACK_ADVICE,
+    plan: { state: "running", name: "Neck Relief", message: "Keep going with Neck Relief. Your spine & torso are saved for your next plan.", meta: "Week 3 of 6 · 3 exercises · 3 of 8 today" },
+  },
+  /* first session, no plan yet */
+  first: {
+    score: 63, delta: null,
+    focus: { title: "Your head & neck need the most care", pattern: "This pattern may point to looking down at your screen or desk.", note: "Serious angles lasted 1 min 30 s here, longer than anywhere else." },
+    parts: { head: "Significant", shoulders: "Balanced", spine: "Balanced" },
+    joints: [{ name: "Neck bend", time: "1 min 30 s", label: "Poor", part: "head" }],
+    aiTips: ["Keep your head back over your shoulders to ease your neck.", "Let your shoulders drop and stay level to relax your upper back."],
+    habits: [{ k: "Rest when in pain", v: "Rest 15–30 min." }, { k: "Posture", v: "Screen at eye level." }, { k: "Sitting limit", v: "Stand up and move every 30–35 min." }],
+    advice: NECK_ADVICE,
+    plan: { state: "none", name: "Neck Relief", message: "Start a plan for your head & neck. A few minutes a day is enough to feel the difference.", meta: "4 weeks · 4 exercises" },
+  },
+  /* first session, all good */
+  firstgood: {
+    score: 91, delta: null, focus: null,
+    parts: { head: "Balanced", shoulders: "Balanced", spine: "Balanced" }, joints: [],
+    aiTips: [],
+    habits: [{ k: "Posture", v: "Screen at eye level, feet flat." }, { k: "Sitting limit", v: "Stand up and move every 30–35 min." }],
+    advice: NECK_ADVICE,
+    plan: { state: "none", name: "Posture Care", message: "Your posture is on track. A light daily plan helps you keep it that way.", meta: "4 weeks · 4 exercises" },
+  },
+  /* has a plan, all good */
+  allgood: {
+    score: 88, delta: 15, focus: null,
+    parts: { head: "Balanced", shoulders: "Balanced", spine: "Balanced" }, joints: [],
+    progress: {
+      headline: "2 of 3 body parts better than usual",
+      rows: [
+        { part: "head", name: "Head & neck", trend: "Better", text: "Back to Balanced, with less time in bad posture. Nice work.", level: ["Moderate", "Balanced"], joint: { name: "Neck bend", from: "6 min", to: "0 min" } },
+        { part: "shoulders", name: "Shoulders & upper back", trend: "Better", text: "Back to Balanced, with less time in bad posture. Nice work.", level: ["Slight", "Balanced"], joint: { name: "Rounded shoulders", from: "1 min", to: "0 min" } },
+        { part: "spine", name: "Spine & torso", trend: "Same", text: "Steady at Balanced." },
+      ],
+    },
+    aiTips: [],
+    habits: [{ k: "Posture", v: "Screen at eye level, feet flat." }, { k: "Sitting limit", v: "Stand up and move every 30–35 min." }],
+    advice: NECK_ADVICE,
+    plan: { state: "running", name: "Neck Relief", message: "Keep going with Neck Relief to keep your posture on track.", meta: "Week 3 of 6 · 5 exercises · 8 of 13 today" },
+  },
+};
+/* today's routine already finished → the plan card offers "Open plan" */
+SCENARIOS.done = { ...SCENARIOS.allgood, plan: { state: "done", name: "Neck Relief", message: "Today's routine is done. Nice work, see you tomorrow.", meta: "Week 3 of 6 · 5 exercises · 13 of 13 today" } };
+
+const PART_LABEL: Record<PartId, string> = { head: "Head & Neck", shoulders: "Shoulders & Upper Back", spine: "Spine & Torso" };
+
+/* score bands, same scale as the body-part pages */
+function band(score: number): { label: Level; tone: string; Icon: typeof Eye } {
+  if (score >= 90) return { label: "Balanced", tone: "success", Icon: CircleCheck };
+  if (score >= 75) return { label: "Slight", tone: "primary", Icon: Info };
+  if (score >= 50) return { label: "Moderate", tone: "warning", Icon: Eye };
+  return { label: "Significant", tone: "destructive", Icon: TriangleAlert };
+}
+const toneCls: Record<string, string> = {
+  success: "bg-success/15 border-success/30 text-success",
+  primary: "bg-primary/15 border-primary/30 text-primary",
+  warning: "bg-warning/15 border-warning/30 text-warning",
+  destructive: "bg-destructive/15 border-destructive/30 text-destructive",
+};
+const levelTone: Record<Level, string> = { Balanced: "success", Slight: "primary", Moderate: "warning", Significant: "destructive" };
+
+/* ---------- segmented score gauge (20 bars over a half circle) ---------- */
+function Gauge({ score, tone }: { score: number; tone: string }) {
+  const n = 20, lit = Math.round((score / 100) * n);
+  return (
+    <div className="relative mx-auto" role="img" aria-label={`Average Score ${score} of 100`} style={{ width: 170, maxWidth: "100%" }}>
+      <svg viewBox="0 0 240 132" className="block h-auto w-full" aria-hidden>
+        {Array.from({ length: n }, (_, i) => {
+          const a = -90 + (i * 180) / (n - 1), r = (a * Math.PI) / 180;
+          const cx = 120 + 96 * Math.sin(r), cy = 118 - 96 * Math.cos(r);
+          return <rect key={i} x={cx - 6} y={cy - 15} width={12} height={30} rx={6} transform={`rotate(${a} ${cx} ${cy})`}
+            fill={i < lit ? `var(--color-${tone})` : "rgb(255 255 255 / 0.14)"} />;
+        })}
+      </svg>
+      <div className="absolute inset-x-0 bottom-0 text-center leading-none" aria-hidden>
+        <div className="font-light tracking-tight tabular-nums" style={{ fontSize: 44 }}>{score}<span className="text-white/60" style={{ fontSize: 19 }}>/100</span></div>
+        <div className="mt-1 font-semibold text-white/80" style={{ fontSize: 11 }}>Average Score</div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- body silhouette with the three monitored areas coloured by level ---------- */
+const BODY = "M165.067 359.723C135.577 359.723 102.059 355.274 100.504 353.663L100.074 353.22V352.57C100.889 327 105.658 307.121 108.22 296.435C108.783 294.07 109.242 292.193 109.479 290.951C110.753 284.152 112.131 266.653 112.93 252.331C113.479 242.354 110.427 227.456 107.48 213.045C106.813 209.779 106.147 206.572 105.554 203.483C105.495 203.187 105.436 202.906 105.391 202.611C105.08 203.157 104.68 203.675 104.192 204.177C103.846 204.522 97.0624 204.704 83.8407 204.724C79.1454 204.724 74.7168 204.724 72.0359 204.754C70.9546 204.754 69.9623 204.281 69.2809 203.453C68.6144 202.625 68.3478 201.561 68.57 200.527C69.9178 194.171 71.7989 183.736 71.7248 181.844C71.4879 176.494 71.7248 160.325 71.7248 159.645C73.0727 130.424 89.7505 125.089 104.473 120.374C120.396 115.275 139.517 105.564 142.035 103.347C144.375 101.293 144.435 97.5682 144.538 91.4049V90.9172C144.627 86.0693 142.983 80.7485 141.235 75.1025C140.732 73.4619 140.213 71.7769 139.71 70.0624C135.237 68.8357 133.059 61.2831 132.467 58.8443C132.067 57.2185 130.26 49.0156 133.459 47.2567C134.052 46.9316 134.629 46.7099 135.192 46.6064C135.059 44.9362 134.985 43.3104 134.97 41.7142L134.822 41.4481V41.0639C134.703 32.314 136.229 24.9979 139.369 19.2928C147.056 5.23686 160.89 3.64061 164.949 3.49281C165.26 3.49281 165.511 3.47803 165.674 3.47803C165.852 3.47803 167.526 3.47803 167.526 3.47803C169.377 3.47803 185.448 3.92143 193.875 19.2632C195.105 21.495 196.097 24.0519 196.853 26.8602C198.423 32.4471 198.926 39.0981 198.349 46.6212C198.808 46.7394 199.296 46.9316 199.785 47.2124C202.333 48.6165 201.74 54.0112 201.148 57.1003C200.156 62.3177 197.697 68.5105 193.875 69.8999C193.372 71.6735 192.839 73.388 192.32 75.0729C190.573 80.7041 188.928 86.0397 189.017 90.8876V91.3754C189.136 97.5535 189.195 101.278 191.52 103.318C194.038 105.535 213.16 115.245 229.082 120.344C243.805 125.059 260.483 130.41 261.831 159.571C261.831 160.31 262.068 176.479 261.831 181.83C261.757 183.396 262.497 187.017 263.416 191.614L264.171 195.398C264.289 196.004 264.482 196.831 264.689 197.689C265.593 201.458 265.785 202.374 265.149 203.157L264.704 203.719L263.934 203.749C263.815 203.749 263.045 203.763 261.846 203.793C256.721 203.911 244.709 204.162 236.992 204.162C229.823 204.162 229.082 204.162 228.845 202.655C228.742 201.975 228.623 201.339 228.49 200.748C228.342 201.679 228.164 202.581 228.001 203.483C227.394 206.572 226.742 209.779 226.076 213.045C223.113 227.456 220.062 242.354 220.625 252.331C221.425 266.653 222.802 284.152 224.076 290.951C224.313 292.193 224.757 294.055 225.32 296.405C227.868 307.017 232.622 326.763 233.407 352.437V353.057L232.978 353.53C231.245 355.319 194.024 359.708 165.245 359.723H165.097H165.067Z";
+const HIPS = "M124.557 287.98C120.01 289.695 109.924 293.848 108.991 298.844C107.717 305.628 102.533 321.265 101.555 352.599C101.54 353.249 132.615 358.245 165.215 358.23C197.815 358.216 231.926 353.19 231.897 352.451C230.949 320.999 225.735 306.19 224.461 299.376C223.558 294.587 214.567 290.478 209.442 288.246C189.328 279.452 145.782 279.999 124.572 287.966L124.557 287.98Z";
+const PART_PATH: Record<PartId, string> = {
+  head: "M214.122 115.984C203.458 111.402 192.468 106.111 190.528 104.426C187.639 101.884 187.639 97.7308 187.521 90.9172C187.402 84.1479 190.365 76.9352 192.675 68.6879C198.615 67.9193 202.051 50.1684 199.059 48.513C198.082 47.9809 197.326 47.8775 196.734 48.0105C197.385 41.2116 197.282 33.8659 195.416 27.2444C194.734 24.7023 193.816 22.2488 192.572 19.9726C184.544 5.35508 169.392 4.94124 167.525 4.95602C167.407 4.95602 167.333 4.95602 167.333 4.95602H165.867C165.867 4.95602 165.541 4.95602 164.993 4.95602C161.453 5.08904 148.033 6.49315 140.643 19.9578C137.251 26.1507 136.184 33.659 136.273 40.9899C136.318 41.0786 136.377 41.1525 136.421 41.2264C136.436 43.5469 136.569 45.8378 136.792 48.0844C136.169 47.8331 135.31 47.8479 134.155 48.4835C131.119 50.1536 134.718 68.5253 140.85 68.6879C143.16 76.9056 146.108 84.1183 145.989 90.8728C145.871 97.6865 145.871 101.84 142.983 104.382C141.161 105.978 129.756 111.609 119.862 115.94C118.04 116.738 128.053 117.3 141.22 118.97C149.115 119.975 154.284 119.192 163.408 122.547C166.029 123.507 170.043 123.847 173.05 122.266C177.064 120.152 182.604 118.674 190.128 118.822C201.088 119.044 215.544 116.561 214.108 115.94L214.122 115.984Z",
+  shoulders: "M260.335 181.756C259.372 176.465 260.335 159.63 260.335 159.63C259.061 132.139 244.472 126.818 228.623 121.749C223.143 119.99 217.263 117.684 211.782 115.319C201.385 110.826 133.163 110.294 123.521 114.551C122.262 115.097 120.988 115.659 119.684 116.206C114.811 118.26 109.701 120.211 104.917 121.749C89.0542 126.833 74.4797 132.139 73.2059 159.63C73.2059 159.63 73.7391 176.405 73.2059 181.756C72.1691 192.22 104.74 190.816 106.117 184.594L114.589 188.584C126.246 192.294 138.599 193.373 150.715 191.732L167.007 189.545L183.33 192.235C195.623 194.26 208.213 193.491 220.166 189.974L227.083 184.86C230.489 194.127 261.964 190.58 260.335 181.756Z",
+  spine: "M152.122 119.561C152.122 119.561 158.639 221.544 158.224 246.286C157.943 263.386 154.877 276.762 153.01 283.399C152.359 285.704 154.092 287.98 156.506 287.98H176.886C179.241 287.98 180.974 285.793 180.412 283.502C178.708 276.688 175.79 262.692 175.509 245.872C175.094 221.943 184.189 119.857 184.189 119.857C184.189 119.857 181.745 119.768 178.545 120.448C175.346 121.128 171.273 122.946 167.111 122.99C163.349 123.034 159.912 121.349 156.98 120.522C155.054 119.975 153.307 119.886 152.151 119.561H152.122Z",
+};
+const GRAD: Record<Level, [string, string, string]> = {
+  Balanced: ["good", "#4FDB7B", "#16A34A"], Slight: ["mild", "#8FD0FF", "#3B9CF0"], Moderate: ["moderate", "#FFDA75", "#FFAE18"], Significant: ["severe", "#FF7575", "#DC2626"],
+};
+
+function BodyFigure({ parts, onPart }: { parts: Record<PartId, Level>; onPart: (p: PartId) => void }) {
+  const id = useId().replace(/:/g, "");
+  const order: PartId[] = ["shoulders", "head", "spine"]; // shoulders first so head and spine sit on top
+  return (
+    <svg viewBox="67 2 200 366" width={120} height={220} aria-hidden className="block overflow-visible">
+      <defs>
+        {Object.values(GRAD).map(([k, a, b]) => (
+          <linearGradient key={k} id={`${id}-g-${k}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor={a} /><stop offset="1" stopColor={b} /></linearGradient>
+        ))}
+        <linearGradient id={`${id}-g-none`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#EDEDED" /><stop offset="1" stopColor="#CDCDCD" /></linearGradient>
+        <pattern id={`${id}-p-moderate`} width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.2" fill="rgb(0 0 0 / 0.28)" /></pattern>
+        <pattern id={`${id}-p-severe`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="6" fill="rgb(0 0 0 / 0.22)" /></pattern>
+      </defs>
+      <path d={BODY} fill="#EFF6FF" stroke="#DBDBDB" strokeWidth={2.4} />
+      <path d={HIPS} fill={`url(#${id}-g-none)`} />
+      {order.map((p) => {
+        const lv = parts[p], k = GRAD[lv][0];
+        return (
+          <g key={p} className="cursor-pointer" onClick={() => onPart(p)}>
+            <path d={PART_PATH[p]} fill={`url(#${id}-g-${k})`} />
+            {(lv === "Moderate" || lv === "Significant") && <path d={PART_PATH[p]} fill={`url(#${id}-p-${lv === "Moderate" ? "moderate" : "severe"})`} />}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+function LevelTag({ level, flip }: { level: Level; flip?: boolean }) {
+  const Icon = level === "Balanced" ? CircleCheck : level === "Slight" ? Info : level === "Moderate" ? Eye : TriangleAlert;
+  return <span className={cn("inline-flex items-center gap-1 text-xs font-bold", `text-${levelTone[level]}`, flip && "flex-row-reverse")}><Icon className="h-3.5 w-3.5" />{level}</span>;
+}
+function TrendTag({ t }: { t: Trend }) {
+  const Icon = t === "Better" ? TrendingUp : t === "Worse" ? TrendingDown : Minus;
+  return <span className={cn("inline-flex items-center justify-end gap-1 text-xs font-bold", t === "Better" ? "text-success" : t === "Worse" ? "text-warning" : "text-muted-foreground")}><Icon className="h-3.5 w-3.5" />{t}</span>;
+}
+
+const Card = ({ title, children, className }: { title?: string; children: React.ReactNode; className?: string }) => (
+  <section className={cn("glass-card p-5", className)}>
+    {title && <h2 className="-mx-5 mb-4 border-b border-border px-5 pb-3 text-lg font-semibold">{title}</h2>}
+    {children}
+  </section>
+);
+
+const TIMES = ["07:00", "08:00", "12:30", "18:00", "20:00"];
+
+export function PostureSummary({ scenario = "newcritical", onClose }: { scenario?: string; onClose: () => void }) {
+  const s = SCENARIOS[scenario] ?? SCENARIOS.newcritical;
+  const navigate = useNavigate();
+  const b = band(s.score);
+  const [plan, setPlan] = useState(s.plan);
+  const [askTime, setAskTime] = useState(false);
+  const [time, setTime] = useState("08:00");
+  const [shareOpen, setShareOpen] = useState(false);
+  const openPart = (p: PartId) => navigate({ to: "/body-part/$part", params: { part: p } });
+
+  const startPlan = () => {
+    setAskTime(false);
+    setPlan({ state: "started", name: plan.name, message: `Keep going with ${plan.name}. It's built for your ${s.focus ? s.focus.title.replace(/^Your (.+) needs? the most care$/, "$1") : "posture"}.`, meta: "Week 1 of 4 · 4 exercises · 0 of 10 today" });
+    toast.success(`${plan.name} started · every day at ${time}`);
+  };
+  const cta = {
+    none: { label: "Start this plan now", run: () => setAskTime(true) },
+    started: { label: "Start today's routine", run: () => navigate({ to: "/workout", search: { session: "Chin Tucks" } }) },
+    running: { label: "Continue your plan", run: () => navigate({ to: "/workout", search: { session: "Chin Tucks" } }) },
+    done: { label: "Open plan", run: () => navigate({ to: "/workout", search: { view: "program" } }) },
+  }[plan.state];
+
+  const care = s.progress?.rows.filter((r) => r.care) ?? [];
+  const others = s.progress?.rows.filter((r) => !r.care) ?? [];
+
+  return (
+    <div className="mx-auto w-full max-w-md space-y-4 fold:max-w-none land:grid land:grid-cols-2 hinge-split land:items-start land:gap-x-6 land:gap-y-4 land:space-y-0">
+      {/* header */}
+      <div className="space-y-4 land:col-span-2">
+        <div className="page-head grid grid-cols-[44px_1fr_44px] items-center gap-2">
+          <button aria-label="Back" onClick={onClose} className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card transition hover:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"><ChevronLeft className="h-4 w-4" /></button>
+          <h1 className="truncate text-center text-lg font-semibold">Posture Summary</h1>
+          <button aria-label="Share" onClick={() => setShareOpen(true)} className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card transition hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"><Share2 className="h-4 w-4" /></button>
+        </div>
+        <p className="-mt-1 flex items-center gap-1.5 text-sm text-muted-foreground"><Info className="h-4 w-4 shrink-0" /><span>Shared with <b className="font-semibold text-foreground">Acme Corp</b></span></p>
+      </div>
+
+      <div className="space-y-4">
+        {/* score */}
+        <section className="glass-card grid gap-3 p-5" aria-label="Posture score">
+          <div className="flex items-start justify-between gap-3">
+            <div className="grid gap-0.5"><b className="text-base font-semibold">Dec 04, 2026</b><span className="text-xs text-muted-foreground">16:30</span></div>
+            <div className="grid shrink-0 justify-items-end gap-0.5 text-right"><b className="text-base font-semibold tabular-nums">30 min</b><span className="text-xs text-muted-foreground">Duration</span></div>
+          </div>
+          <div className="grid justify-items-center gap-2 border-t border-border pt-3">
+            <Gauge score={s.score} tone={b.tone} />
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <span className={cn("inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium", toneCls[b.tone])}><b.Icon className="h-3.5 w-3.5" />{b.label}</span>
+              {s.delta === null
+                ? <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-semibold text-primary"><Sparkles className="h-3.5 w-3.5" />Your first session</span>
+                : <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold", s.delta < 0 ? "bg-destructive/15 text-destructive" : "bg-success/15 text-success")}>
+                    {s.delta < 0 ? <TrendingDown className="h-3.5 w-3.5" /> : <TrendingUp className="h-3.5 w-3.5" />}{s.delta < 0 ? "−" : "+"}{Math.abs(s.delta)} vs your last session
+                  </span>}
+            </div>
+          </div>
+          <p className="rounded-xl border border-dashed border-white/25 px-4 py-2.5 text-center text-xs leading-relaxed text-muted-foreground">
+            For wellness and habit awareness only. Based on{" "}
+            <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline-offset-2 hover:underline">MediaPipe Pose</a> and{" "}
+            <a href="https://en.wikipedia.org/wiki/Photogrammetry" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline-offset-2 hover:underline">Digital Photogrammetry</a> research.
+          </p>
+        </section>
+
+        {/* assessment */}
+        <Card title="Posture Assessment">
+          <div className="mb-3 grid gap-1">
+            {s.focus ? (<>
+              <b className="text-base font-semibold">{s.focus.title}</b>
+              {s.focus.pattern && <p className="text-sm text-muted-foreground">{s.focus.pattern}</p>}
+              {s.focus.note && <p className="text-sm">{s.focus.note}</p>}
+            </>) : <b className="text-base font-semibold">No body part needs care this time. Nice work!</b>}
+          </div>
+          <div className="relative mx-auto w-full max-w-[360px]" style={{ height: 220 }}>
+            <div className="absolute left-1/2 top-0 -translate-x-1/2"><BodyFigure parts={s.parts} onPart={openPart} /></div>
+            {([["head", 10, "left"], ["shoulders", 63, "right"], ["spine", 114, "left"]] as const).map(([p, top, side]) => (
+              <button key={p} type="button" onClick={() => openPart(p)} aria-label={`${PART_LABEL[p]}: ${s.parts[p]}. Show details`}
+                className={cn("group absolute flex min-h-[52px] flex-col justify-center gap-0.5 rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60", side === "left" ? "left-0 items-end text-right" : "right-0 items-start text-left")}
+                style={{ top, width: "calc(50% - 68px)" }}>
+                <span className="text-sm font-bold leading-tight group-hover:underline">{PART_LABEL[p]}</span>
+                <LevelTag level={s.parts[p]} flip={side === "left"} />
+              </button>
+            ))}
+          </div>
+          {s.joints.length ? (
+            <div className="mt-3 grid gap-1">
+              <b className="text-sm font-semibold">Joints at serious angles</b>
+              <ul className="divide-y divide-border">
+                {s.joints.map((j) => (
+                  <li key={j.name}>
+                    <button type="button" onClick={() => openPart(j.part)} className="flex min-h-11 w-full items-center gap-2 rounded-md py-1.5 text-left text-sm transition hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+                      <span className="min-w-0 flex-1">{j.name}</span>
+                      <span className="shrink-0 tabular-nums text-muted-foreground">{j.time}</span>
+                      <span className={cn("inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium", toneCls[j.label === "Poor" ? "destructive" : "warning"])}>
+                        {j.label === "Poor" ? <TriangleAlert className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}{j.label}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : <p className="mt-3 text-sm text-muted-foreground">No joint lowered your score this time.</p>}
+        </Card>
+      </div>
+
+      <div className="space-y-4">
+        {/* progress (only once there is history) */}
+        {s.progress && (
+          <Card title="Progress Overview">
+            <div className="grid gap-3">
+              <div className="grid gap-0.5"><b className="text-base font-semibold">{s.progress.headline}</b><span className="text-sm text-muted-foreground">Compared with your last 30 days (7 checks).</span></div>
+              <div className="grid gap-2">
+                {care.map((r) => (
+                  <section key={r.part} aria-label={r.name} className="grid gap-2 rounded-xl bg-white/[0.06] p-3">
+                    <div className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}<span className="font-normal text-muted-foreground"> · needs care</span></b><TrendTag t={r.trend} /></div>
+                    <p className="text-sm leading-snug text-foreground/90">{r.text}</p>
+                    <Compare r={r} />
+                  </section>
+                ))}
+                {others.map((r) => r.level ? (
+                  <details key={r.part} className="group rounded-xl bg-white/[0.03]">
+                    <summary className="grid min-h-11 cursor-pointer list-none gap-1 rounded-xl p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 [&::-webkit-details-marker]:hidden">
+                      <span className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}</b><TrendTag t={r.trend} /><ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" /></span>
+                      <span className="text-sm leading-snug text-foreground/90">{r.text}</span>
+                    </summary>
+                    <div className="px-3 pb-2"><Compare r={r} /></div>
+                  </details>
+                ) : (
+                  <div key={r.part} className="grid gap-1 rounded-xl bg-white/[0.03] p-3">
+                    <span className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}</b><TrendTag t={r.trend} /></span>
+                    <span className="text-sm leading-snug text-foreground/90">{r.text}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Card>
+        )}
+
+        {/* guidance + plan */}
+        <Card title="Smart Guidance">
+          <div className="grid gap-4">
+            {s.aiTips.length > 0 && (
+              <div className="grid gap-2">
+                <span className="flex items-center gap-1 text-xs font-bold text-muted-foreground">Workplace<span className="inline-flex items-center gap-0.5 font-normal text-primary">· <Sparkles className="h-3 w-3" /> AI tips</span></span>
+                <ul className="grid gap-1.5 text-sm">{s.aiTips.map((t) => <li key={t} className="flex items-start gap-2"><span className="text-primary" aria-hidden>•</span><span className="flex-1">{t}</span></li>)}</ul>
+              </div>
+            )}
+            <div className="grid gap-2">
+              <span className="text-xs font-bold text-muted-foreground">Daily habits</span>
+              <ul className="grid gap-1.5 text-sm">{s.habits.map((h) => <li key={h.k} className="flex items-start gap-2"><span className="text-primary" aria-hidden>•</span><span className="flex-1"><span className="font-semibold">{h.k}:</span> <span className="text-foreground/80">{h.v}</span></span></li>)}</ul>
+            </div>
+            <details className="group rounded-xl border border-destructive/30 bg-destructive/10 text-sm">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-xl px-3 font-semibold text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive/50 [&::-webkit-details-marker]:hidden">
+                <TriangleAlert className="h-4 w-4 shrink-0" /><span className="flex-1">When to seek professional advice</span><ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
+              </summary>
+              <ul className="grid gap-0.5 px-3 pb-2">{s.advice.map((a) => <li key={a}>• {a}</li>)}</ul>
+            </details>
+            <div className="grid gap-2">
+              <span className="text-xs font-bold text-muted-foreground">With your plan:</span>
+              <p className="text-sm">{plan.message}</p>
+              <div className="grid gap-2 rounded-xl bg-white/5 p-3">
+                <b className="text-sm font-semibold">{plan.name}</b>
+                <span className="text-xs text-muted-foreground">{plan.meta}</span>
+                <button onClick={cta.run} className={cn(primaryBtn, "h-11 flex-none rounded-full text-sm")}>{cta.label}</button>
+              </div>
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      {/* Start this plan now → pick a daily time */}
+      <Dialog open={askTime} onOpenChange={setAskTime}>
+        <DialogContent onOpenAutoFocus={(e) => e.preventDefault()} className="max-w-[420px] gap-0 rounded-[24px] border-white/[0.08] bg-[#0e1524] p-5 [&>button:last-child]:hidden">
+          <button onClick={() => setAskTime(false)} aria-label="Close" className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground"><X className="h-4 w-4" /></button>
+          <DialogTitle className="px-6 text-center text-[18px] font-semibold">When will you do your routine?</DialogTitle>
+          <DialogDescription className="mt-1.5 text-center text-[13px] text-muted-foreground">Pick one time a day for {plan.name}. We'll remind you then. You can change it any time.</DialogDescription>
+          <div role="radiogroup" aria-label="Routine time" className="mt-4 flex flex-wrap gap-2">
+            {TIMES.map((t) => (
+              <button key={t} role="radio" aria-checked={time === t} onClick={() => setTime(t)}
+                className={cn("h-11 min-w-[64px] rounded-full border px-4 text-[13.5px] tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
+                  time === t ? "border-primary bg-primary/10 font-semibold text-primary" : "border-white/[0.12] text-foreground/85 hover:border-white/25")}>{t}</button>
+            ))}
+          </div>
+          <label htmlFor="rt" className="mt-4 text-[13px] font-semibold">Or pick a time</label>
+          <input id="rt" type="time" value={time} onChange={(e) => setTime(e.target.value)}
+            className="mt-2 h-11 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 text-[14px] tabular-nums [color-scheme:dark] focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/25" />
+          <div className="mt-5 flex gap-3">
+            <button onClick={() => setAskTime(false)} className={cn(outlineBtn, "h-11 rounded-full text-sm")}>Cancel</button>
+            <button onClick={startPlan} className={cn(primaryBtn, "h-11 rounded-full text-sm")}>Start plan</button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* share */}
+      <Dialog open={shareOpen} onOpenChange={setShareOpen}>
+        <DialogContent className="max-w-[400px] rounded-[24px] border-white/[0.08] bg-[#0e1524]">
+          <DialogTitle>Share posture summary</DialogTitle>
+          <DialogDescription>Already shared with Acme Corp. Send it to someone else, or post it to the Community.</DialogDescription>
+          <div className="mt-2 grid gap-2">
+            <button className={cn(outlineBtn, "h-11 flex-none rounded-full text-sm")} onClick={() => { navigator.clipboard?.writeText(window.location.href).catch(() => {}); toast.success("Link copied"); setShareOpen(false); }}>Copy link</button>
+            <button className={cn(primaryBtn, "h-11 flex-none rounded-full text-sm")} onClick={() => { setShareOpen(false); navigate({ to: "/community" }); }}>Share to Community</button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+/* level + joint time, before → now */
+function Compare({ r }: { r: NonNullable<Scenario["progress"]>["rows"][number] }) {
+  if (!r.level) return null;
+  return (
+    <ul className="grid border-t border-white/10 pt-1">
+      <li className="grid min-h-9 grid-cols-[1fr_auto_64px] items-center gap-x-2 text-sm">
+        <span className="text-muted-foreground">Level</span>
+        <span className="tabular-nums text-muted-foreground"><span>{r.level[0]}</span> <span aria-label="to">→</span> <b className="font-semibold text-foreground">{r.level[1]}</b></span>
+        <span />
+      </li>
+      {r.joint && (
+        <li className="grid min-h-11 grid-cols-[1fr_auto_64px] items-center gap-x-2 text-sm">
+          <span className="grid leading-tight"><span className="text-muted-foreground">{r.joint.name}</span><span className="text-[11px] text-muted-foreground/70">time in bad posture</span></span>
+          <span className="tabular-nums text-muted-foreground">{r.joint.from} <span aria-label="to">→</span> <b className="font-semibold text-foreground">{r.joint.to}</b></span>
+          <b className={cn("text-right text-xs tabular-nums", r.trend === "Better" ? "text-success" : "text-warning")}>{r.trend}</b>
+        </li>
+      )}
+    </ul>
+  );
+}
