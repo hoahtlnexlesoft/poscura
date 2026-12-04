@@ -97,6 +97,13 @@ export const SCENARIOS: Record<string, Scenario> = {
   },
 };
 
+/* where each label sits and where its pointer lands on the 100×183 figure (container 320×190, figure at x 110) */
+const POINTERS: { p: PartId; side: "left" | "right"; top: number; line: string; dot: [number, number] }[] = [
+  { p: "head", side: "left", top: 6, line: "100,14 140,14 158,28", dot: [158, 28] },
+  { p: "shoulders", side: "right", top: 58, line: "222,66 212,66 196,78", dot: [196, 78] },
+  { p: "spine", side: "left", top: 108, line: "100,116 140,116 158,110", dot: [158, 110] },
+];
+
 const PART_LABEL: Record<PartId, string> = { head: "Head & Neck", shoulders: "Shoulders & Upper Back", spine: "Spine & Torso" };
 
 /* score bands, same scale as the body-part pages */
@@ -268,28 +275,26 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
             )}
           </div>
 
-          {/* figure on the left, the three areas as tappable rows on the right */}
-          <div className="mt-4 grid grid-cols-[minmax(96px,120px)_minmax(0,1fr)] items-center gap-4">
-            <div className="flex justify-center rounded-2xl bg-white/[0.025] py-3 [&_svg]:h-[176px] [&_svg]:w-auto">
-              <BodyFigure parts={s.parts} onPart={openPart} />
-            </div>
-            <ul className="grid gap-2">
-              {(["head", "shoulders", "spine"] as const).map((p) => {
-                const lv = s.parts[p];
-                return (
-                  <li key={p}>
-                    <button type="button" onClick={() => openPart(p)} aria-label={`${PART_LABEL[p]}: ${lv}. Show details`}
-                      className="group flex w-full items-center gap-2.5 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2.5 text-left transition hover:border-white/[0.14] hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-[13.5px] font-semibold leading-tight">{PART_LABEL[p]}</span>
-                        <span className="mt-0.5 block"><LevelTag level={lv} /></span>
-                      </span>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-foreground" />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+          {/* body map: small figure in the middle, each area labelled on the side with a pointer line to it */}
+          <div className="relative mx-auto mt-3 h-[190px] w-[320px] max-w-full">
+            <div className="absolute left-1/2 top-0 -translate-x-1/2 [&_svg]:h-[183px] [&_svg]:w-[100px]"><BodyFigure parts={s.parts} onPart={openPart} /></div>
+            <svg viewBox="0 0 320 190" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden>
+              {POINTERS.map((pt) => (
+                <g key={pt.p}>
+                  <polyline points={pt.line} fill="none" stroke="rgb(255 255 255 / 0.5)" strokeWidth={1.1} strokeDasharray="2 2" />
+                  <circle cx={pt.dot[0]} cy={pt.dot[1]} r={4} fill="#0b1220" stroke="white" strokeWidth={1.5} />
+                  <circle cx={pt.dot[0]} cy={pt.dot[1]} r={1.8} fill={`var(--color-${levelTone[s.parts[pt.p]]})`} />
+                </g>
+              ))}
+            </svg>
+            {POINTERS.map((pt) => (
+              <button key={pt.p} type="button" onClick={() => openPart(pt.p)} aria-label={`${PART_LABEL[pt.p]}: ${s.parts[pt.p]}. Show details`}
+                className={cn("group absolute flex w-[96px] flex-col gap-0.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60", pt.side === "left" ? "left-0 items-end text-right" : "right-0 items-start text-left")}
+                style={{ top: pt.top }}>
+                <span className="text-[12.5px] font-semibold leading-tight group-hover:underline">{PART_LABEL[pt.p]}</span>
+                <span className="[&>span]:text-[11px] [&_svg]:h-3 [&_svg]:w-3"><LevelTag level={s.parts[pt.p]} flip={pt.side === "left"} /></span>
+              </button>
+            ))}
           </div>
 
           {s.joints.length ? (
