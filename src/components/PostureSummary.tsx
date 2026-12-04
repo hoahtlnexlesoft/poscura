@@ -26,12 +26,13 @@ type PlanState = "none" | "running" | "started" | "done";
 type Scenario = {
   score: number;
   delta: number | null; // null = first session
+  duration: string;
   focus: { title: string; pattern?: string; note?: string } | null;
   parts: Record<PartId, Level>;
   joints: { name: string; time: string; label: "Poor" | "Adjust"; part: PartId }[];
   progress?: {
     headline: string;
-    rows: { part: PartId; name: string; trend: Trend; text: string; care?: boolean; level?: [Level, Level]; joint?: { name: string; from: string; to: string } }[];
+    rows: { part: PartId; name: string; trend: Trend; text: string; care?: boolean; level?: [Level, Level]; joints?: { name: string; from: string; to: string; trend: Trend }[] }[];
   };
   aiTips: string[];
   habits: { k: string; v: string }[];
@@ -39,69 +40,62 @@ type Scenario = {
   plan: { state: PlanState; name: string; message: string; meta: string };
 };
 
-const NECK_ADVICE = ["Pain spreading into your arm or hand", "Numbness or tingling in your fingers"];
-const BACK_ADVICE = ["Pain spreading down your leg", "Numbness or weakness in your leg or foot"];
+const NECK_ADVICE = ["Pain spreading to your elbow or hand", "Numbness in your hand or arm that stays"];
 
+/* the three cases the client reviews */
 export const SCENARIOS: Record<string, Scenario> = {
-  /* has a plan, sharp angle in an area the plan doesn't cover */
-  newcritical: {
-    score: 61, delta: -12,
-    focus: { title: "Your spine & torso need the most care", pattern: "This pattern may point to leaning to one side as you sit.", note: "Serious angles lasted 2 min here, longer than anywhere else." },
-    parts: { head: "Balanced", shoulders: "Balanced", spine: "Significant" },
-    joints: [{ name: "Spine lean", time: "2 min", label: "Poor", part: "spine" }],
-    progress: {
-      headline: "2 of 3 body parts better than usual",
-      rows: [
-        { part: "spine", name: "Spine & torso", trend: "Worse", care: true, text: "Now Significant, with more time in bad posture (2 min). Keep an eye on it.", level: ["Balanced", "Significant"], joint: { name: "Spine lean", from: "0 min", to: "2 min" } },
-        { part: "head", name: "Head & neck", trend: "Better", text: "Back to Balanced, with less time in bad posture. Nice work.", level: ["Moderate", "Balanced"], joint: { name: "Neck bend", from: "10 min 7 s", to: "0 min" } },
-        { part: "shoulders", name: "Shoulders & upper back", trend: "Better", text: "Back to Balanced, with less time in bad posture. Nice work.", level: ["Slight", "Balanced"], joint: { name: "Rounded shoulders", from: "39 s", to: "0 min" } },
-      ],
-    },
-    aiTips: ["Keep your head back over your shoulders to ease your neck.", "Sit tall with weight on both hips to rest your lower back."],
-    habits: [{ k: "Rest when in pain", v: "Rest 15–30 min." }, { k: "Posture", v: "Back against the chair, feet flat on the floor." }, { k: "Sitting limit", v: "Stand up and move every 30–35 min." }],
-    advice: BACK_ADVICE,
-    plan: { state: "running", name: "Neck Relief", message: "Keep going with Neck Relief. Your spine & torso are saved for your next plan.", meta: "Week 3 of 6 · 3 exercises · 3 of 8 today" },
-  },
-  /* first session, no plan yet */
-  first: {
-    score: 63, delta: null,
-    focus: { title: "Your head & neck need the most care", pattern: "This pattern may point to looking down at your screen or desk.", note: "Serious angles lasted 1 min 30 s here, longer than anywhere else." },
-    parts: { head: "Significant", shoulders: "Balanced", spine: "Balanced" },
-    joints: [{ name: "Neck bend", time: "1 min 30 s", label: "Poor", part: "head" }],
-    aiTips: ["Keep your head back over your shoulders to ease your neck.", "Let your shoulders drop and stay level to relax your upper back."],
-    habits: [{ k: "Rest when in pain", v: "Rest 15–30 min." }, { k: "Posture", v: "Screen at eye level." }, { k: "Sitting limit", v: "Stand up and move every 30–35 min." }],
-    advice: NECK_ADVICE,
-    plan: { state: "none", name: "Neck Relief", message: "Start a plan for your head & neck. A few minutes a day is enough to feel the difference.", meta: "4 weeks · 4 exercises" },
-  },
-  /* first session, all good */
+  /* 1 · first scan, all good */
   firstgood: {
-    score: 91, delta: null, focus: null,
+    score: 91, delta: null, duration: "30 min", focus: null,
     parts: { head: "Balanced", shoulders: "Balanced", spine: "Balanced" }, joints: [],
     aiTips: [],
     habits: [{ k: "Posture", v: "Screen at eye level, feet flat." }, { k: "Sitting limit", v: "Stand up and move every 30–35 min." }],
     advice: NECK_ADVICE,
     plan: { state: "none", name: "Posture Care", message: "Your posture is on track. A light daily plan helps you keep it that way.", meta: "4 weeks · 4 exercises" },
   },
-  /* has a plan, all good */
-  allgood: {
-    score: 88, delta: 15, focus: null,
-    parts: { head: "Balanced", shoulders: "Balanced", spine: "Balanced" }, joints: [],
+  /* 2 · first scan, pain in one area and a sharp angle in another */
+  painsharp: {
+    score: 62, delta: null, duration: "30 min",
+    focus: {
+      title: "Your head & neck need the most care",
+      pattern: "This may come from looking down at your screen or desk.",
+      note: "You logged the most pain in your head & neck in the last 7 days (6/10). This check found no serious angles there, so keep an eye on how it feels. Your spine & torso did have some serious angles, see the details below.",
+    },
+    parts: { head: "Balanced", shoulders: "Balanced", spine: "Significant" },
+    joints: [{ name: "Spine lean", time: "2 min 30 s", label: "Poor", part: "spine" }],
+    aiTips: ["Keep your head back over your shoulders to ease your neck.", "Sit tall with weight on both hips to rest your lower back."],
+    habits: [{ k: "Rest when in pain", v: "Rest 15–30 min." }, { k: "Posture", v: "Screen at eye level." }, { k: "Sitting limit", v: "Stand up and move every 30–35 min." }],
+    advice: NECK_ADVICE,
+    plan: { state: "none", name: "Neck Relief", message: "Start a plan for your head & neck. A few minutes a day is enough to feel the difference.", meta: "4 weeks · 4 exercises" },
+  },
+  /* 3 · many moments: every area at a serious angle, with a plan running */
+  manymoments: {
+    score: 58, delta: -15, duration: "120 min",
+    focus: { title: "Your head & neck need the most care", pattern: "This pattern may point to looking down at your screen or desk.", note: "Serious angles lasted 37 min here, longer than anywhere else." },
+    parts: { head: "Significant", shoulders: "Significant", spine: "Significant" },
+    joints: [
+      { name: "Neck bend", time: "34 min 20 s", label: "Poor", part: "head" },
+      { name: "Head forward", time: "2 min 40 s", label: "Poor", part: "head" },
+      { name: "Spine lean", time: "1 min 30 s", label: "Poor", part: "spine" },
+      { name: "Shoulder alignment", time: "30 s", label: "Poor", part: "shoulders" },
+    ],
     progress: {
-      headline: "2 of 3 body parts better than usual",
+      headline: "3 of 3 body parts harder than usual",
       rows: [
-        { part: "head", name: "Head & neck", trend: "Better", text: "Back to Balanced, with less time in bad posture. Nice work.", level: ["Moderate", "Balanced"], joint: { name: "Neck bend", from: "6 min", to: "0 min" } },
-        { part: "shoulders", name: "Shoulders & upper back", trend: "Better", text: "Back to Balanced, with less time in bad posture. Nice work.", level: ["Slight", "Balanced"], joint: { name: "Rounded shoulders", from: "1 min", to: "0 min" } },
-        { part: "spine", name: "Spine & torso", trend: "Same", text: "Steady at Balanced." },
+        { part: "head", name: "Head & neck", trend: "Worse", care: true, text: "Now Significant, with more time in bad posture (37 min). Keep an eye on it.", level: ["Moderate", "Significant"],
+          joints: [{ name: "Head forward", from: "0 min", to: "2 min 40 s", trend: "Worse" }, { name: "Neck bend", from: "10 min 7 s", to: "34 min 20 s", trend: "Worse" }] },
+        { part: "shoulders", name: "Shoulders & upper back", trend: "Worse", text: "Now Significant, with 30 s of shoulder alignment. Keep an eye on it.", level: ["Slight", "Significant"],
+          joints: [{ name: "Shoulder alignment", from: "0 min", to: "30 s", trend: "Worse" }, { name: "Rounded shoulders", from: "39 s", to: "0 min", trend: "Better" }] },
+        { part: "spine", name: "Spine & torso", trend: "Worse", text: "Now Significant, with more time in bad posture (1 min 30 s). Keep an eye on it.", level: ["Balanced", "Significant"],
+          joints: [{ name: "Spine lean", from: "0 min", to: "1 min 30 s", trend: "Worse" }] },
       ],
     },
-    aiTips: [],
-    habits: [{ k: "Posture", v: "Screen at eye level, feet flat." }, { k: "Sitting limit", v: "Stand up and move every 30–35 min." }],
+    aiTips: ["Keep your head back over your shoulders to ease your neck.", "Let your shoulders drop and stay level to relax your upper back.", "Sit tall with weight on both hips to rest your lower back."],
+    habits: [{ k: "Rest when in pain", v: "Rest 15–30 min." }, { k: "Posture", v: "Screen at eye level." }, { k: "Sitting limit", v: "Stand up and move every 30–35 min." }],
     advice: NECK_ADVICE,
-    plan: { state: "running", name: "Neck Relief", message: "Keep going with Neck Relief to keep your posture on track.", meta: "Week 3 of 6 · 5 exercises · 8 of 13 today" },
+    plan: { state: "running", name: "Neck Relief", message: "Keep going with Neck Relief. It's built for your head & neck.", meta: "Week 3 of 6 · 5 exercises · 8 of 13 today" },
   },
 };
-/* today's routine already finished → the plan card offers "Open plan" */
-SCENARIOS.done = { ...SCENARIOS.allgood, plan: { state: "done", name: "Neck Relief", message: "Today's routine is done. Nice work, see you tomorrow.", meta: "Week 3 of 6 · 5 exercises · 13 of 13 today" } };
 
 const PART_LABEL: Record<PartId, string> = { head: "Head & Neck", shoulders: "Shoulders & Upper Back", spine: "Spine & Torso" };
 
@@ -199,8 +193,8 @@ const Card = ({ title, children, className }: { title?: string; children: React.
 
 const TIMES = ["07:00", "08:00", "12:30", "18:00", "20:00"];
 
-export function PostureSummary({ scenario = "newcritical", onClose }: { scenario?: string; onClose: () => void }) {
-  const s = SCENARIOS[scenario] ?? SCENARIOS.newcritical;
+export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?: string; onClose: () => void }) {
+  const s = SCENARIOS[scenario] ?? SCENARIOS.painsharp;
   const navigate = useNavigate();
   const b = band(s.score);
   const [plan, setPlan] = useState(s.plan);
@@ -241,7 +235,7 @@ export function PostureSummary({ scenario = "newcritical", onClose }: { scenario
         <section className="glass-card grid gap-3 p-5" aria-label="Posture score">
           <div className="flex items-start justify-between gap-3">
             <div className="grid gap-0.5"><b className="text-base font-semibold">Dec 04, 2026</b><span className="text-xs text-muted-foreground">16:30</span></div>
-            <div className="grid shrink-0 justify-items-end gap-0.5 text-right"><b className="text-base font-semibold tabular-nums">30 min</b><span className="text-xs text-muted-foreground">Duration</span></div>
+            <div className="grid shrink-0 justify-items-end gap-0.5 text-right"><b className="text-base font-semibold tabular-nums">{s.duration}</b><span className="text-xs text-muted-foreground">Duration</span></div>
           </div>
           <div className="grid justify-items-center gap-2 border-t border-border pt-3">
             <Gauge score={s.score} tone={b.tone} />
@@ -415,13 +409,13 @@ function Compare({ r }: { r: NonNullable<Scenario["progress"]>["rows"][number] }
         <span className="tabular-nums text-muted-foreground"><span>{r.level[0]}</span> <span aria-label="to">→</span> <b className="font-semibold text-foreground">{r.level[1]}</b></span>
         <span />
       </li>
-      {r.joint && (
-        <li className="grid min-h-11 grid-cols-[1fr_auto_64px] items-center gap-x-2 text-sm">
-          <span className="grid leading-tight"><span className="text-muted-foreground">{r.joint.name}</span><span className="text-[11px] text-muted-foreground/70">time in bad posture</span></span>
-          <span className="tabular-nums text-muted-foreground">{r.joint.from} <span aria-label="to">→</span> <b className="font-semibold text-foreground">{r.joint.to}</b></span>
-          <b className={cn("text-right text-xs tabular-nums", r.trend === "Better" ? "text-success" : "text-warning")}>{r.trend}</b>
+      {r.joints?.map((jt) => (
+        <li key={jt.name} className="grid min-h-11 grid-cols-[1fr_auto_64px] items-center gap-x-2 text-sm">
+          <span className="grid leading-tight"><span className="text-muted-foreground">{jt.name}</span><span className="text-[11px] text-muted-foreground/70">time in bad posture</span></span>
+          <span className="tabular-nums text-muted-foreground">{jt.from} <span aria-label="to">→</span> <b className="font-semibold text-foreground">{jt.to}</b></span>
+          <b className={cn("text-right text-xs tabular-nums", jt.trend === "Better" ? "text-success" : jt.trend === "Worse" ? "text-warning" : "text-muted-foreground")}>{jt.trend}</b>
         </li>
-      )}
+      ))}
     </ul>
   );
 }
