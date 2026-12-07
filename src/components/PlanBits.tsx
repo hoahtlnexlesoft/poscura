@@ -1,0 +1,289 @@
+/* Pieces shared by the revamped Home and Workout pages: today's sessions, plan stats, the suggested plan,
+ * the week grid and the workout history. All copy comes from the approved revamp screens. */
+import { useState } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import {
+  Check, ChevronLeft, ChevronRight, Dumbbell, Lightbulb, Play, RefreshCw, Sparkles, Tag, Target, TrendingDown, TrendingUp,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+
+export const gradBtn =
+  "inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary to-secondary font-semibold text-white shadow-[0_12px_28px_-14px] shadow-primary transition hover:brightness-110 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60";
+export const ghostBtn =
+  "inline-flex items-center justify-center gap-2 rounded-full border border-white/[0.10] bg-white/[0.02] font-semibold text-foreground/90 transition hover:border-white/20 hover:bg-white/[0.05] hover:text-foreground active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60";
+export const linkCls = "inline-flex items-center gap-1 rounded-md font-semibold text-primary transition hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 [&_svg]:transition-transform hover:[&_svg]:translate-x-0.5";
+
+export function Disclaimer({ className }: { className?: string }) {
+  return (
+    <p className={cn("rounded-xl border border-dashed border-white/20 px-4 py-2.5 text-center text-xs leading-relaxed text-muted-foreground", className)}>
+      For wellness and habit awareness only. Based on{" "}
+      <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline-offset-2 hover:underline">MediaPipe Pose</a> and{" "}
+      <a href="https://en.wikipedia.org/wiki/Photogrammetry" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline-offset-2 hover:underline">Digital Photogrammetry</a> research.
+    </p>
+  );
+}
+
+/* ---------- today's sessions ---------- */
+export type SessionStatus = "In progress" | "Not started" | "Done";
+export type SessionRow = { name: string; time?: string; status: SessionStatus; done: number; total: number };
+export const TODAY_SESSIONS: SessionRow[] = [
+  { name: "Isometric Neck Flexion", time: "15:00", status: "In progress", done: 2, total: 3 },
+  { name: "Neck Rotation", time: "18:00", status: "In progress", done: 1, total: 2 },
+  { name: "Chin Tucks", time: "08:00", status: "Not started", done: 0, total: 3 },
+  { name: "Squeeze Blades", status: "Done", done: 3, total: 3 },
+  { name: "Chest Stretch", status: "Done", done: 2, total: 2 },
+];
+export const UP_NEXT = { name: "Chin Tucks", time: "08:00" };
+const dot: Record<SessionStatus, string> = { "In progress": "bg-primary", "Not started": "bg-warning", Done: "bg-success" };
+
+export function UpNext({ name, time }: { name: string; time: string }) {
+  const navigate = useNavigate();
+  return (
+    <div className="relative flex items-center gap-3 overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/[0.14] via-primary/[0.06] to-secondary/[0.06] p-3.5 pl-4">
+      <div aria-hidden className="pointer-events-none absolute -left-10 -top-10 h-28 w-28 rounded-full bg-primary/20 blur-2xl" />
+      <div className="relative min-w-0 flex-1">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary/90">Up next</span>
+        <div className="mt-0.5 truncate text-[15px] font-semibold">{name}<span className="font-normal text-muted-foreground"> · {time}</span></div>
+      </div>
+      <button onClick={() => navigate({ to: "/workout", search: { session: name } })} className={cn(gradBtn, "relative h-10 shrink-0 px-4 text-[14px]")}>
+        <Play className="h-3.5 w-3.5 fill-current" />Continue
+      </button>
+    </div>
+  );
+}
+
+export function SessionList({ rows = TODAY_SESSIONS }: { rows?: SessionRow[] }) {
+  const navigate = useNavigate();
+  return (
+    <ul className="grid gap-2">
+      {rows.map((r, i) => {
+        const done = r.status === "Done";
+        return (
+          <li key={r.name} className="ps-rise" style={{ animationDelay: `${80 + i * 50}ms` }}>
+            <div className={cn("group flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-2.5 pr-3 transition hover:border-white/[0.14] hover:bg-white/[0.04]", done && "opacity-80 hover:opacity-100")}>
+              <span className={cn("flex h-11 w-14 shrink-0 items-center justify-center rounded-xl text-[14px] font-semibold tabular-nums",
+                done ? "bg-success/[0.10] text-success" : "bg-primary/[0.10] text-primary")}>
+                {done ? <span className="flex h-5 w-5 items-center justify-center rounded-full ring-[1.5px] ring-current"><Check className="h-3 w-3" strokeWidth={3} /></span> : r.time}
+              </span>
+              <button onClick={() => navigate({ to: "/workout", search: { exercise: r.name } })} className="min-w-0 flex-1 text-left focus-visible:outline-none">
+                <span className="block truncate text-[14px] font-semibold transition-colors group-hover:text-foreground">{r.name}</span>
+                <span className="mt-0.5 flex items-center gap-1.5 text-[12px] text-muted-foreground"><span className={cn("h-1.5 w-1.5 rounded-full", dot[r.status])} />{r.status} · Session {r.done}/{r.total}</span>
+              </button>
+              {!done && (
+                <button onClick={() => navigate({ to: "/workout", search: { session: r.name } })} aria-label={`Start ${r.name}`}
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-[1.5px] border-primary/70 text-primary transition hover:bg-primary hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+                  <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
+                </button>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/* ---------- plan stats ---------- */
+export function StatTiles({ done, total, pct, accuracy = 82 }: { done: number; total: number; pct: number; accuracy?: number }) {
+  return (
+    <div className="grid grid-cols-2 gap-2.5">
+      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3">
+        <div className="flex items-center gap-1.5 text-[12px] text-muted-foreground"><Dumbbell className="h-3.5 w-3.5" />Sessions<span className="ml-auto font-semibold text-foreground/85">{pct}%</span></div>
+        <div className="mt-1.5 text-[20px] font-semibold tabular-nums">{done}<span className="text-[13px] font-normal text-muted-foreground"> / {total}</span></div>
+        <Bar pct={pct} className="mt-2" />
+      </div>
+      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3">
+        <div className="flex items-center gap-1.5 text-[12px] text-muted-foreground"><Target className="h-3.5 w-3.5" />Avg accuracy</div>
+        <div className="mt-1.5 text-[20px] font-semibold tabular-nums">{accuracy}<span className="text-[13px] font-normal text-muted-foreground"> / 100</span></div>
+        <Bar pct={accuracy} className="mt-2" />
+      </div>
+    </div>
+  );
+}
+export function Bar({ pct, className }: { pct: number; className?: string }) {
+  return (
+    <div className={cn("h-1.5 overflow-hidden rounded-full bg-white/[0.08]", className)}>
+      <div className="ps-grow h-full rounded-full bg-gradient-to-r from-primary to-secondary" style={{ width: `${pct}%` }} />
+    </div>
+  );
+}
+
+/* pain / bad posture / score, each with its trend */
+export function ImprovementTiles() {
+  const tiles = [
+    { k: "Pain", v: "7", u: " / 10", t: "Better" },
+    { k: "Bad posture", v: "32 min", u: "", t: "Worse" },
+    { k: "Posture score", v: "73", u: " / 100", t: "Better" },
+  ] as const;
+  return (
+    <div className="grid grid-cols-3 gap-2">
+      {tiles.map((x) => {
+        const good = x.t === "Better";
+        return (
+          <div key={x.k} className={cn("rounded-2xl border p-2.5", good ? "border-success/25 bg-success/[0.05]" : "border-warning/30 bg-warning/[0.06]")}>
+            <div className="truncate text-[11.5px] text-muted-foreground">{x.k}</div>
+            <div className="mt-1 text-[18px] font-semibold leading-tight tabular-nums">{x.v}<span className="text-[12px] font-normal text-muted-foreground">{x.u}</span></div>
+            <span className={cn("mt-1.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold", good ? "bg-success/15 text-success" : "bg-warning/15 text-warning")}>
+              {good ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}{x.t}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export function FocusNote({ title, action, children, className }: { title?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
+  if (!title) return (
+    <div className={cn("flex items-start gap-2.5 rounded-2xl border border-success/25 bg-success/[0.06] p-3 text-[13.5px] leading-relaxed text-foreground/90", className)}>
+      <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-success" />{children}
+    </div>
+  );
+  return (
+    <div className={cn("rounded-2xl border border-success/25 bg-success/[0.06] p-3 text-[13.5px] leading-relaxed text-foreground/90", className)}>
+      <div className="flex items-center gap-2"><Sparkles className="h-4 w-4 shrink-0 text-success" /><b className="min-w-0 flex-1 font-semibold text-success">{title}</b>{action}</div>
+      <p className="mt-1">{children}</p>
+    </div>
+  );
+}
+
+/* ---------- the suggested / current plan ---------- */
+export const PLAN = { name: "Neck Relief", tag: "Neck posture issues", desc: "Short daily moves that ease neck strain and bring your head back over your shoulders." };
+export const WHY = {
+  pain: "Your head & neck hurt (7/10), so we start there to ease it first.",
+  check: "That check: your head & neck spent the longest at serious angles (1 h 5 min).",
+  moves: "Most exercises ease your neck bend, and a few help your head tilt and head forward too.",
+};
+
+export function PlanTag() {
+  return <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/[0.06] px-2.5 py-1 text-[11.5px] text-muted-foreground"><Tag className="h-3 w-3" />{PLAN.tag}</span>;
+}
+
+export function WhyPlan({ bullets, from }: { bullets: string[]; from: string }) {
+  return (
+    <div className="rounded-2xl border border-white/[0.08] bg-gradient-to-br from-white/[0.035] to-transparent p-3.5">
+      <div className="flex items-center gap-2 text-[13.5px] font-semibold"><Lightbulb className="h-4 w-4 text-primary" />Why this plan</div>
+      <ul className="mt-2 grid gap-1.5">
+        {bullets.map((b) => (
+          <li key={b} className="flex gap-2 text-[13px] leading-relaxed text-foreground/80"><span className="mt-[8px] h-1 w-1 shrink-0 rounded-full bg-primary" />{b}</li>
+        ))}
+      </ul>
+      <Link to="/posture-monitor" search={{ report: "painsharp" }} className={cn(linkCls, "mt-2.5 text-[13px]")}>{from}<ChevronRight className="h-3.5 w-3.5" /></Link>
+    </div>
+  );
+}
+
+/* READY WHEN YOU ARE · See the change in 2 weeks · Start plan */
+export function ReadyBar({ onStart }: { onStart: () => void }) {
+  return (
+    <div className="-mx-4 -mb-4 mt-4 flex items-center gap-3 border-t border-white/[0.07] bg-gradient-to-r from-primary/[0.07] to-secondary/[0.05] px-4 py-3.5">
+      <div className="min-w-0 flex-1">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Ready when you are</div>
+        <div className="mt-0.5 text-[15px] font-semibold">See the change in 2 weeks</div>
+      </div>
+      <button onClick={onStart} className={cn(gradBtn, "h-11 shrink-0 px-5 text-[14px]")}><Play className="h-3.5 w-3.5 fill-current" />Start plan</button>
+    </div>
+  );
+}
+
+export function RecheckRow({ children }: { children: React.ReactNode }) {
+  return <div className="flex items-center gap-2 px-1 text-[13px] text-muted-foreground"><RefreshCw className="h-3.5 w-3.5 text-primary" />{children}</div>;
+}
+
+/* ---------- week grid ---------- */
+type Slot = "done" | "progress" | "missed" | "upcoming";
+const SLOT: Record<Slot, string> = {
+  done: "bg-success/[0.12] text-success ring-success/30",
+  progress: "bg-primary/[0.14] text-primary ring-primary/45",
+  missed: "bg-destructive/[0.10] text-destructive ring-destructive/30",
+  upcoming: "bg-white/[0.03] text-muted-foreground ring-white/[0.08]",
+};
+const WEEK_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const TIMES = ["08:00", "10:00", "12:00"];
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** current week n of 6, today = Monday 7 Dec (as in the revamp) */
+export function WeekGrid({ week }: { week: number }) {
+  const [w, setW] = useState(week);
+  const start = new Date(2026, 11, 7 + (w - week) * 7);
+  const day = (i: number) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+  const end = day(6);
+  const slot = (d: number, t: number): Slot => {
+    if (w > week || (w === week && d > 0)) return "upcoming";
+    if (w === week) return "progress";
+    return (d * 3 + t + w) % 7 === 0 ? "missed" : "done";
+  };
+  return (
+    <div className="grid gap-3">
+      <div className="flex items-center justify-between">
+        <button onClick={() => setW((x) => Math.max(1, x - 1))} disabled={w <= 1} aria-label="Previous week" className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground disabled:opacity-30"><ChevronLeft className="h-4 w-4" /></button>
+        <div className="text-center">
+          <div className="text-[14px] font-semibold">Week {w} of 6</div>
+          <div className="text-[12px] text-muted-foreground">{start.getDate()} {MON[start.getMonth()]} – {end.getDate()} {MON[end.getMonth()]}</div>
+        </div>
+        <button onClick={() => setW((x) => Math.min(6, x + 1))} disabled={w >= 6} aria-label="Next week" className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground disabled:opacity-30"><ChevronRight className="h-4 w-4" /></button>
+      </div>
+      <div className="grid grid-cols-7 gap-1">
+        {WEEK_DAYS.map((d, i) => {
+          const today = w === week && i === 0;
+          return (
+            <div key={d} className={cn("grid justify-items-center gap-1.5 rounded-2xl py-2", today && "bg-primary/[0.08] ring-1 ring-inset ring-primary/40")}>
+              <span className={cn("text-[10.5px] font-semibold uppercase", today ? "text-primary" : "text-muted-foreground")}>{d}</span>
+              <span className={cn("text-[16px] font-semibold tabular-nums", today && "text-primary")}>{day(i).getDate()}</span>
+              {TIMES.map((t, j) => (
+                <span key={t} className={cn("w-full max-w-[46px] rounded-lg py-1 text-center text-[10.5px] tabular-nums ring-1 ring-inset", SLOT[slot(i, j)])}>{t}</span>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11.5px] text-muted-foreground">
+        {([["bg-success", "Done"], ["bg-primary", "In progress"], ["bg-destructive", "Missed"], ["bg-white/30", "Upcoming"]] as const).map(([c, l]) => (
+          <span key={l} className="inline-flex items-center gap-1.5"><span className={cn("h-2 w-2 rounded-full", c)} />{l}</span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- history ---------- */
+export const HISTORY = [
+  { name: "Back Basics", result: "+13 points · pain 6 → 3", dates: "Sep 14 – Oct 12", pct: 91 },
+  { name: "Desk Reset", result: "+7 points · pain 5 → 4", dates: "Aug 16 – Aug 30", pct: 100 },
+  { name: "Shoulder Reset", result: "+3 points · pain 5 → 4", dates: "Jul 20 – Aug 2", pct: 43 },
+  { name: "Neck Mobility", result: "No result: no final re-check", dates: "Jun 27 – Jul 8", pct: 43 },
+];
+export function HistoryList() {
+  const navigate = useNavigate();
+  return (
+    <ul className="grid gap-2">
+      {HISTORY.map((h) => {
+        const ok = h.pct >= 80;
+        return (
+          <li key={h.name}>
+            <button onClick={() => navigate({ to: "/workout", search: { view: "program" } })}
+              className="group flex w-full items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3 pl-3.5 text-left transition hover:border-white/[0.14] hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+              {/* completion ring */}
+              <span className="relative h-11 w-11 shrink-0" aria-hidden>
+                <svg viewBox="0 0 44 44" className="h-full w-full -rotate-90">
+                  <circle cx="22" cy="22" r="18" fill="none" stroke="rgb(255 255 255 / 0.08)" strokeWidth="4" />
+                  <circle cx="22" cy="22" r="18" fill="none" stroke={`var(--color-${ok ? "success" : "warning"})`} strokeWidth="4" strokeLinecap="round" strokeDasharray={`${(h.pct / 100) * 113.1} 113.1`} />
+                </svg>
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[14.5px] font-semibold">{h.name}</span>
+                <span className="block truncate text-[12.5px] text-foreground/75">{h.result}</span>
+                <span className="block text-[11.5px] text-muted-foreground">{h.dates}</span>
+              </span>
+              <span className="shrink-0 text-right">
+                <span className={cn("block text-[17px] font-semibold tabular-nums", ok ? "text-success" : "text-warning")}>{h.pct}%</span>
+                <span className="block text-[11px] text-muted-foreground">completed</span>
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

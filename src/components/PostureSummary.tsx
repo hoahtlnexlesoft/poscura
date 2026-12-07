@@ -21,8 +21,8 @@ import { primaryBtn, outlineBtn } from "@/components/CheckoutBits";
  *   done     → "Open plan"            (today's routine is finished: view the plan)
  * ========================================================================================== */
 
-type Level = "Balanced" | "Slight" | "Moderate" | "Significant";
-type PartId = "head" | "shoulders" | "spine";
+export type Level = "Balanced" | "Slight" | "Moderate" | "Significant";
+export type PartId = "head" | "shoulders" | "spine";
 type Trend = "Better" | "Worse" | "Same";
 type PlanState = "none" | "running" | "started" | "done";
 
@@ -141,16 +141,16 @@ const POINTERS: { p: PartId; side: "left" | "right"; top: number; line: string; 
   { p: "spine", side: "left", top: 108, line: "100,116 140,116 158,110", dot: [158, 110] },
 ];
 
-const PART_LABEL: Record<PartId, string> = { head: "Head & Neck", shoulders: "Shoulders & Upper Back", spine: "Spine & Torso" };
+export const PART_LABEL: Record<PartId, string> = { head: "Head & Neck", shoulders: "Shoulders & Upper Back", spine: "Spine & Torso" };
 
 /* score bands, same scale as the body-part pages */
-function band(score: number): { label: Level; tone: string; Icon: typeof Eye } {
+export function band(score: number): { label: Level; tone: string; Icon: typeof Eye } {
   if (score >= 90) return { label: "Balanced", tone: "success", Icon: CircleCheck };
   if (score >= 75) return { label: "Slight", tone: "primary", Icon: Info };
   if (score >= 50) return { label: "Moderate", tone: "warning", Icon: Eye };
   return { label: "Significant", tone: "destructive", Icon: TriangleAlert };
 }
-const toneCls: Record<string, string> = {
+export const toneCls: Record<string, string> = {
   success: "bg-success/15 border-success/30 text-success",
   primary: "bg-primary/15 border-primary/30 text-primary",
   warning: "bg-warning/15 border-warning/30 text-warning",
@@ -159,10 +159,10 @@ const toneCls: Record<string, string> = {
 const levelTone: Record<Level, string> = { Balanced: "success", Slight: "primary", Moderate: "warning", Significant: "destructive" };
 
 /* ---------- segmented score gauge: 20 rounded bars over a half circle (slimmer than the revamp's) ---------- */
-function Gauge({ score, tone }: { score: number; tone: string }) {
+export function Gauge({ score, tone, unit = "/100", caption = "Average Score", width = 180 }: { score: number; tone: string; unit?: string; caption?: React.ReactNode; width?: number }) {
   const n = 20, lit = Math.round((score / 100) * n);
   return (
-    <div className="relative mx-auto" role="img" aria-label={`Average Score ${score} of 100`} style={{ width: 180, maxWidth: "100%" }}>
+    <div className="relative mx-auto" role="img" aria-label={`Average Score ${score} of 100`} style={{ width, maxWidth: "100%" }}>
       <svg viewBox="0 0 240 134" className="block h-auto w-full" aria-hidden>
         {Array.from({ length: n }, (_, i) => {
           const a = -90 + (i * 180) / (n - 1), r = (a * Math.PI) / 180;
@@ -173,15 +173,15 @@ function Gauge({ score, tone }: { score: number; tone: string }) {
         })}
       </svg>
       <div className="ps-rise absolute inset-x-0 bottom-0 text-center leading-none" style={{ animationDelay: "150ms" }} aria-hidden>
-        <div className="font-light tracking-tight tabular-nums" style={{ fontSize: 44 }}><CountUp to={score} /><span className="text-white/55" style={{ fontSize: 18 }}>/100</span></div>
-        <div className="mt-1 font-semibold text-white/75" style={{ fontSize: 11 }}>Average Score</div>
+        <div className="font-light tracking-tight tabular-nums" style={{ fontSize: 44 }}><CountUp to={score} />{unit && <span className="text-white/55" style={{ fontSize: 18 }}>{unit}</span>}</div>
+        {caption && <div className="mt-1 font-semibold text-white/75" style={{ fontSize: 11 }}>{caption}</div>}
       </div>
     </div>
   );
 }
 
 /* number that counts up from 0 (shown at once when motion is reduced) */
-function CountUp({ to, ms = 900 }: { to: number; ms?: number }) {
+export function CountUp({ to, ms = 900 }: { to: number; ms?: number }) {
   const [v, setV] = useState(0);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setV(to); return; }
@@ -234,23 +234,24 @@ function BodyFigure({ parts, onPart, hot, onHot }: { parts: Record<PartId, Level
   );
 }
 
-function LevelTag({ level, flip }: { level: Level; flip?: boolean }) {
+export function LevelTag({ level, flip }: { level: Level; flip?: boolean }) {
   const Icon = level === "Balanced" ? CircleCheck : level === "Slight" ? Info : level === "Moderate" ? Eye : TriangleAlert;
   return <span className={cn("inline-flex items-center gap-1 text-xs font-bold", `text-${levelTone[level]}`, flip && "flex-row-reverse")}><Icon className="h-3.5 w-3.5" />{level}</span>;
 }
-function TrendTag({ t }: { t: Trend }) {
+export function TrendTag({ t }: { t: Trend }) {
   const Icon = t === "Better" ? TrendingUp : t === "Worse" ? TrendingDown : Minus;
   return <span className={cn("inline-flex items-center justify-end gap-1 text-xs font-bold", t === "Better" ? "text-success" : t === "Worse" ? "text-warning" : "text-muted-foreground")}><Icon className="h-3.5 w-3.5" />{t}</span>;
 }
 
-const Card = ({ title, icon: Icon, children, className }: { title?: string; icon?: LucideIcon; children: React.ReactNode; className?: string }) => (
+export const Card = ({ title, icon: Icon, aside, children, className }: { title?: string; icon?: LucideIcon; aside?: React.ReactNode; children: React.ReactNode; className?: string }) => (
   <section className={cn("ps-rise glass-card relative overflow-hidden px-4 pb-4 pt-3", className)}>
     {/* faint corner glow ties the card to its icon */}
     <div aria-hidden className="pointer-events-none absolute -left-16 -top-16 h-36 w-36 rounded-full bg-primary/[0.10] blur-3xl" />
     {title && (
       <h2 className="relative -mx-4 mb-3.5 flex items-center gap-2.5 border-b border-border px-4 pb-2.5 text-[15px] font-semibold text-foreground/90">
         {Icon && <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary/25 to-secondary/10 text-primary ring-1 ring-inset ring-primary/25"><Icon className="h-[15px] w-[15px]" /></span>}
-        {title}
+        <span className="min-w-0 flex-1 truncate">{title}</span>
+        {aside && <span className="shrink-0 text-[12px] font-normal">{aside}</span>}
       </h2>
     )}
     <div className="relative">{children}</div>
@@ -297,22 +298,9 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
   const b = band(s.score);
   const [plan, setPlan] = useState(s.plan);
   const [askTime, setAskTime] = useState(false);
-  const [time, setTime] = useState("08:00");
-  const [repeat, setRepeat] = useState<Repeat>("daily");
-  const [days, setDays] = useState<boolean[]>(() => Array(7).fill(false));
-  const [startDate, setStartDate] = useState<Date>(() => today0());
-  const [calOpen, setCalOpen] = useState(false);
-  const repeatOn = repeat === "daily" ? Array(7).fill(true) : repeat === "weekdays" ? [1, 1, 1, 1, 1, 0, 0].map(Boolean) : days;
-  const canStart = repeatOn.some(Boolean);
   const [shareOpen, setShareOpen] = useState(false);
-  const [hot, setHot] = useState<PartId | null>(null); // area under the pointer: label, line, dot and body part light up together
-  const openPart = (p: PartId) => navigate({ to: "/body-part/$part", params: { part: p } });
 
-  const startPlan = () => {
-    setAskTime(false);
-    setPlan({ state: "started", name: plan.name, message: s.started?.message ?? plan.message, meta: s.started?.meta ?? plan.meta });
-    toast.success(`${plan.name} starts ${fmtDate(startDate)} · ${daysLabel(repeatOn)} at ${time}`);
-  };
+  const startPlan = () => setPlan({ state: "started", name: plan.name, message: s.started?.message ?? plan.message, meta: s.started?.meta ?? plan.meta });
   const cta = {
     none: { label: "Start this plan now", run: () => setAskTime(true) },
     started: { label: "Start today's routine", run: () => navigate({ to: "/workout", search: { session: "Chin Tucks" } }) },
@@ -377,48 +365,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
             )}
           </div>
 
-          {/* body map: small figure in the middle, each area labelled on the side with a pointer line to it */}
-          <div className="relative mx-auto mt-3 h-[190px] w-[320px] max-w-full">
-            <div className="absolute left-1/2 top-0 -translate-x-1/2 [&_svg]:h-[183px] [&_svg]:w-[100px]"><BodyFigure parts={s.parts} onPart={openPart} hot={hot} onHot={setHot} /></div>
-            <svg viewBox="0 0 320 190" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden>
-              <defs>
-                {POINTERS.map((pt, k) => (
-                  <mask key={pt.p} id={`ps-m-${k}`} maskUnits="userSpaceOnUse"><polyline points={pt.line} fill="none" stroke="white" strokeWidth={4} className="ps-line ps-line-mask" style={{ animationDelay: `${450 + k * 160}ms` }} /></mask>
-                ))}
-              </defs>
-              {POINTERS.map((pt, k) => {
-                const c = `var(--color-${levelTone[s.parts[pt.p]]})`, d = 450 + k * 160;
-                return (
-                  <g key={pt.p}>
-                    <polyline points={pt.line} fill="none" stroke={hot === pt.p ? "white" : "rgb(255 255 255 / 0.5)"} strokeWidth={hot === pt.p ? 1.5 : 1.1} strokeDasharray={hot === pt.p ? "none" : "2 2"} mask={`url(#ps-m-${k})`} className="transition-all duration-200" />
-                    {/* a soft ring keeps breathing on areas that need care */}
-                    {s.parts[pt.p] !== "Balanced" && <circle cx={pt.dot[0]} cy={pt.dot[1]} r={4} fill={c} className="ps-pulse" style={{ animationDelay: `${d + 700}ms` }} />}
-                    <g className="ps-pop" style={{ animationDelay: `${d + 550}ms` }}>
-                      <circle cx={pt.dot[0]} cy={pt.dot[1]} r={hot === pt.p ? 5 : 4} fill="#0b1220" stroke="white" strokeWidth={1.5} className="transition-all duration-200" />
-                      <circle cx={pt.dot[0]} cy={pt.dot[1]} r={1.8} fill={c} />
-                    </g>
-                  </g>
-                );
-              })}
-            </svg>
-            {POINTERS.map((pt, k) => (
-              /* fixed slot beside the figure; the button inside hugs its text so the hover box is even on every side */
-              <div key={pt.p} className={cn("ps-rise absolute flex w-[108px]", pt.side === "left" ? "-left-1.5 justify-end" : "-right-1.5 justify-start")}
-                style={{ top: pt.top - 4, animationDelay: `${650 + k * 160}ms` }}>
-                <button type="button" onClick={() => openPart(pt.p)} aria-label={`${PART_LABEL[pt.p]}: ${s.parts[pt.p]}. Show details`}
-                  onMouseEnter={() => setHot(pt.p)} onMouseLeave={() => setHot(null)} onFocus={() => setHot(pt.p)} onBlur={() => setHot(null)}
-                  className={cn("group flex w-fit max-w-full cursor-pointer flex-col gap-0.5 rounded-lg px-1.5 py-1 transition-colors", hot === pt.p ? "bg-white/[0.07]" : "bg-transparent", "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60", pt.side === "left" ? "items-end text-right" : "items-start text-left")}>
-                  <span className="whitespace-pre text-[12.5px] font-semibold leading-tight text-foreground/90 transition-colors group-hover:text-foreground">{PART_LABEL[pt.p].replace("Shoulders & ", "Shoulders &\n")}</span>
-                  {/* the tag gets a › so the label reads as a link; it nudges out on hover */}
-                  <span className={cn("flex items-center gap-1", pt.side === "left" && "flex-row-reverse")}>
-                    <span className="[&>span]:text-[11px] [&_svg]:h-3 [&_svg]:w-3"><LevelTag level={s.parts[pt.p]} flip={pt.side === "left"} /></span>
-                    <ChevronRight className={cn("h-3.5 w-3.5 shrink-0 transition-all duration-200", pt.side === "left" && "order-first",
-                      hot === pt.p ? "translate-x-0.5 text-foreground" : "text-muted-foreground/60")} />
-                  </span>
-                </button>
-              </div>
-            ))}
-          </div>
+          <BodyMap parts={s.parts} className="mt-3" />
 
           {s.joints.length ? (
             <div className="mt-4 grid gap-1 border-t border-border pt-3">
@@ -531,63 +478,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
         </Card>
       </div>
 
-      {/* Start this plan now → pick a daily time */}
-      <Dialog open={askTime} onOpenChange={setAskTime}>
-        <DialogContent onOpenAutoFocus={(e) => e.preventDefault()} className="isolate max-h-[calc(100dvh-24px)] flex flex-col [&>*]:shrink-0 max-w-[420px] gap-0 overflow-y-auto overflow-x-hidden rounded-[28px] border-white/[0.08] bg-[#0e1524] p-6 shadow-[0_30px_80px_-20px_rgba(0,0,0,.8)] [&>button:last-child]:hidden">
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-40 bg-[radial-gradient(60%_100%_at_50%_0%,color-mix(in_oklab,var(--color-primary)_18%,transparent),transparent)]" />
-          <button onClick={() => setAskTime(false)} aria-label="Close" className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground"><X className="h-4 w-4" /></button>
-          <span className="relative mx-auto mb-5 mt-1 grid h-16 w-16 place-items-center" aria-hidden>
-            <span className="absolute -inset-2.5 rounded-full ring-1 ring-primary/[0.10]" />
-            <span className="absolute inset-0 rounded-full bg-primary/[0.10] ring-1 ring-primary/20" />
-            <span className="relative grid h-11 w-11 place-items-center rounded-full bg-gradient-to-b from-[color-mix(in_oklab,var(--color-primary)_70%,white)] to-primary text-white shadow-[0_10px_24px_-6px_var(--color-primary),inset_0_1px_0_rgba(255,255,255,.4)]">
-              <AlarmClock className="ps-ring h-[22px] w-[22px]" strokeWidth={2.2} />
-            </span>
-          </span>
-          <DialogTitle className="px-6 text-center text-[18px] font-semibold tracking-[-0.01em]">When will you do your routine?</DialogTitle>
-          <DialogDescription className="mx-auto mt-1.5 max-w-[320px] text-center text-[13px] leading-relaxed text-muted-foreground">Pick your days and a time for {plan.name}. We'll remind you then. You can change it any time.</DialogDescription>
-          {/* start date — themed calendar in a popover */}
-          <span id="rs-label" className="mt-5 text-[13px] font-semibold">Start date</span>
-          <Popover open={calOpen} onOpenChange={setCalOpen}>
-            <PopoverTrigger aria-labelledby="rs-label" className="mt-2 flex h-12 items-center gap-3 rounded-2xl bg-white/[0.03] px-4 text-left ring-1 ring-inset ring-white/[0.08] transition hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 data-[state=open]:ring-primary/50">
-              <CalendarDays className="h-4 w-4 text-primary" aria-hidden />
-              <span className="flex-1 text-[14px] font-medium tabular-nums">{WD[startDate.getDay()]}, {fmtDate(startDate)}{sameDay(startDate, today0()) && <span className="font-normal text-muted-foreground"> · Today</span>}</span>
-              <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", calOpen && "rotate-180")} aria-hidden />
-            </PopoverTrigger>
-            <PopoverContent align="center" sideOffset={8} className="w-[var(--radix-popover-trigger-width)] min-w-[280px] rounded-2xl border-white/[0.08] bg-[#121a2b] p-3 shadow-[0_20px_50px_-12px_rgba(0,0,0,.8)]">
-              <MiniCalendar value={startDate} onChange={(d) => { setStartDate(d); setCalOpen(false); }} />
-            </PopoverContent>
-          </Popover>
-
-          {/* repeat: segmented, the day toggles only appear for Custom */}
-          <span id="rr-label" className="mt-5 text-[13px] font-semibold">Repeat</span>
-          <div role="radiogroup" aria-labelledby="rr-label" className="mt-2 grid grid-cols-3 gap-1.5 rounded-2xl bg-white/[0.03] p-1.5 ring-1 ring-inset ring-white/[0.06]">
-            {REPEATS.map(([k, label]) => (
-              <button key={k} type="button" role="radio" aria-checked={repeat === k} onClick={() => setRepeat(k)}
-                className={cn("h-10 rounded-xl text-[13.5px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
-                  repeat === k ? "bg-primary/15 font-semibold text-primary shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-primary)_45%,transparent)]" : "text-foreground/75 hover:bg-white/[0.05] hover:text-foreground")}>{label}</button>
-            ))}
-          </div>
-          {repeat === "custom" && (
-            <div className="mt-2.5 grid gap-2">
-              <div role="group" aria-label="Days" className="grid grid-cols-7 gap-1.5">
-                {DAYS.map(([short, full], i) => (
-                  <button key={full} type="button" aria-label={full} aria-pressed={days[i]} onClick={() => setDays((d) => d.map((v, j) => (j === i ? !v : v)))}
-                    className={cn("mx-auto grid aspect-square w-full max-w-10 place-items-center rounded-full text-[13px] font-semibold transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
-                      days[i] ? "bg-primary/15 text-primary ring-1 ring-inset ring-primary/45" : "text-muted-foreground ring-1 ring-inset ring-white/[0.08] hover:bg-white/[0.05] hover:text-foreground")}>{short}</button>
-                ))}
-              </div>
-              <span className={cn("text-center text-[12px]", canStart ? "text-muted-foreground" : "text-warning")} aria-live="polite">{canStart ? daysLabel(days) : "Pick at least one day"}</span>
-            </div>
-          )}
-
-          <span id="rt-label" className="mt-5 text-[13px] font-semibold">Time</span>
-          <TimeSpinner value={time} onChange={setTime} custom={false} labelledBy="rt-label" />
-          <div className="sticky -bottom-6 -mx-6 -mb-6 mt-2 flex gap-3 bg-gradient-to-t from-[#0e1524] from-70% to-transparent px-6 pb-6 pt-6">
-            <button onClick={() => setAskTime(false)} className={cn(outlineBtn, "h-11 rounded-full text-sm")}>Cancel</button>
-            <button onClick={startPlan} disabled={!canStart} className={cn(primaryBtn, "h-11 rounded-full text-sm disabled:pointer-events-none disabled:opacity-40")}>Start plan</button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <StartPlanDialog open={askTime} onOpenChange={setAskTime} planName={plan.name} onStart={startPlan} />
 
       {/* share — same targets as the revamp */}
       <Dialog open={shareOpen} onOpenChange={setShareOpen}>
@@ -734,5 +625,124 @@ function MiniCalendar({ value, onChange }: { value: Date; onChange: (d: Date) =>
         })}
       </div>
     </div>
+  );
+}
+
+/* body map: small figure in the middle, each area labelled on the side with a pointer line to it */
+export function BodyMap({ parts, className }: { parts: Record<PartId, Level>; className?: string }) {
+  const navigate = useNavigate();
+  const [hot, setHot] = useState<PartId | null>(null); // area under the pointer: label, line, dot and body part light up together
+  const openPart = (p: PartId) => navigate({ to: "/body-part/$part", params: { part: p } });
+  return (
+    <div className={cn("relative mx-auto h-[190px] w-[320px] max-w-full", className)}>
+      <div className="absolute left-1/2 top-0 -translate-x-1/2 [&_svg]:h-[183px] [&_svg]:w-[100px]"><BodyFigure parts={parts} onPart={openPart} hot={hot} onHot={setHot} /></div>
+      <svg viewBox="0 0 320 190" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden>
+        <defs>
+          {POINTERS.map((pt, k) => (
+            <mask key={pt.p} id={`ps-m-${k}`} maskUnits="userSpaceOnUse"><polyline points={pt.line} fill="none" stroke="white" strokeWidth={4} className="ps-line ps-line-mask" style={{ animationDelay: `${450 + k * 160}ms` }} /></mask>
+          ))}
+        </defs>
+        {POINTERS.map((pt, k) => {
+          const c = `var(--color-${levelTone[parts[pt.p]]})`, d = 450 + k * 160;
+          return (
+            <g key={pt.p}>
+              <polyline points={pt.line} fill="none" stroke={hot === pt.p ? "white" : "rgb(255 255 255 / 0.5)"} strokeWidth={hot === pt.p ? 1.5 : 1.1} strokeDasharray={hot === pt.p ? "none" : "2 2"} mask={`url(#ps-m-${k})`} className="transition-all duration-200" />
+              {/* a soft ring keeps breathing on areas that need care */}
+              {parts[pt.p] !== "Balanced" && <circle cx={pt.dot[0]} cy={pt.dot[1]} r={4} fill={c} className="ps-pulse" style={{ animationDelay: `${d + 700}ms` }} />}
+              <g className="ps-pop" style={{ animationDelay: `${d + 550}ms` }}>
+                <circle cx={pt.dot[0]} cy={pt.dot[1]} r={hot === pt.p ? 5 : 4} fill="#0b1220" stroke="white" strokeWidth={1.5} className="transition-all duration-200" />
+                <circle cx={pt.dot[0]} cy={pt.dot[1]} r={1.8} fill={c} />
+              </g>
+            </g>
+          );
+        })}
+      </svg>
+      {POINTERS.map((pt, k) => (
+        /* fixed slot beside the figure; the button inside hugs its text so the hover box is even on every side */
+        <div key={pt.p} className={cn("ps-rise absolute flex w-[108px]", pt.side === "left" ? "-left-1.5 justify-end" : "-right-1.5 justify-start")}
+          style={{ top: pt.top - 4, animationDelay: `${650 + k * 160}ms` }}>
+          <button type="button" onClick={() => openPart(pt.p)} aria-label={`${PART_LABEL[pt.p]}: ${parts[pt.p]}. Show details`}
+            onMouseEnter={() => setHot(pt.p)} onMouseLeave={() => setHot(null)} onFocus={() => setHot(pt.p)} onBlur={() => setHot(null)}
+            className={cn("group flex w-fit max-w-full cursor-pointer flex-col gap-0.5 rounded-lg px-1.5 py-1 transition-colors", hot === pt.p ? "bg-white/[0.07]" : "bg-transparent", "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60", pt.side === "left" ? "items-end text-right" : "items-start text-left")}>
+            <span className="whitespace-pre text-[12.5px] font-semibold leading-tight text-foreground/90 transition-colors group-hover:text-foreground">{PART_LABEL[pt.p].replace("Shoulders & ", "Shoulders &\n")}</span>
+            {/* the tag gets a › so the label reads as a link; it nudges out on hover */}
+            <span className={cn("flex items-center gap-1", pt.side === "left" && "flex-row-reverse")}>
+              <span className="[&>span]:text-[11px] [&_svg]:h-3 [&_svg]:w-3"><LevelTag level={parts[pt.p]} flip={pt.side === "left"} /></span>
+              <ChevronRight className={cn("h-3.5 w-3.5 shrink-0 transition-all duration-200", pt.side === "left" && "order-first",
+                hot === pt.p ? "translate-x-0.5 text-foreground" : "text-muted-foreground/60")} />
+            </span>
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* "When will you do your routine?" — start date, repeat days and a daily time for a plan */
+export function StartPlanDialog({ open, onOpenChange, planName, onStart }: { open: boolean; onOpenChange: (v: boolean) => void; planName: string; onStart?: () => void }) {
+  const [time, setTime] = useState("08:00");
+  const [repeat, setRepeat] = useState<Repeat>("daily");
+  const [days, setDays] = useState<boolean[]>(() => Array(7).fill(false));
+  const [startDate, setStartDate] = useState<Date>(() => today0());
+  const [calOpen, setCalOpen] = useState(false);
+  const repeatOn = repeat === "daily" ? Array(7).fill(true) : repeat === "weekdays" ? [1, 1, 1, 1, 1, 0, 0].map(Boolean) : days;
+  const canStart = repeatOn.some(Boolean);
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent onOpenAutoFocus={(e) => e.preventDefault()} className="isolate max-h-[calc(100dvh-24px)] flex flex-col [&>*]:shrink-0 max-w-[420px] gap-0 overflow-y-auto overflow-x-hidden rounded-[28px] border-white/[0.08] bg-[#0e1524] p-6 shadow-[0_30px_80px_-20px_rgba(0,0,0,.8)] [&>button:last-child]:hidden">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-40 bg-[radial-gradient(60%_100%_at_50%_0%,color-mix(in_oklab,var(--color-primary)_18%,transparent),transparent)]" />
+        <button onClick={() => onOpenChange(false)} aria-label="Close" className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground"><X className="h-4 w-4" /></button>
+        <span className="relative mx-auto mb-5 mt-1 grid h-16 w-16 place-items-center" aria-hidden>
+          <span className="absolute -inset-2.5 rounded-full ring-1 ring-primary/[0.10]" />
+          <span className="absolute inset-0 rounded-full bg-primary/[0.10] ring-1 ring-primary/20" />
+          <span className="relative grid h-11 w-11 place-items-center rounded-full bg-gradient-to-b from-[color-mix(in_oklab,var(--color-primary)_70%,white)] to-primary text-white shadow-[0_10px_24px_-6px_var(--color-primary),inset_0_1px_0_rgba(255,255,255,.4)]">
+            <AlarmClock className="ps-ring h-[22px] w-[22px]" strokeWidth={2.2} />
+          </span>
+        </span>
+        <DialogTitle className="px-6 text-center text-[18px] font-semibold tracking-[-0.01em]">When will you do your routine?</DialogTitle>
+        <DialogDescription className="mx-auto mt-1.5 max-w-[320px] text-center text-[13px] leading-relaxed text-muted-foreground">Pick your days and a time for {planName}. We'll remind you then. You can change it any time.</DialogDescription>
+        {/* start date — themed calendar in a popover */}
+        <span id="rs-label" className="mt-5 text-[13px] font-semibold">Start date</span>
+        <Popover open={calOpen} onOpenChange={setCalOpen}>
+          <PopoverTrigger aria-labelledby="rs-label" className="mt-2 flex h-12 items-center gap-3 rounded-2xl bg-white/[0.03] px-4 text-left ring-1 ring-inset ring-white/[0.08] transition hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 data-[state=open]:ring-primary/50">
+            <CalendarDays className="h-4 w-4 text-primary" aria-hidden />
+            <span className="flex-1 text-[14px] font-medium tabular-nums">{WD[startDate.getDay()]}, {fmtDate(startDate)}{sameDay(startDate, today0()) && <span className="font-normal text-muted-foreground"> · Today</span>}</span>
+            <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", calOpen && "rotate-180")} aria-hidden />
+          </PopoverTrigger>
+          <PopoverContent align="center" sideOffset={8} className="w-[var(--radix-popover-trigger-width)] min-w-[280px] rounded-2xl border-white/[0.08] bg-[#121a2b] p-3 shadow-[0_20px_50px_-12px_rgba(0,0,0,.8)]">
+            <MiniCalendar value={startDate} onChange={(d) => { setStartDate(d); setCalOpen(false); }} />
+          </PopoverContent>
+        </Popover>
+
+        {/* repeat: segmented, the day toggles only appear for Custom */}
+        <span id="rr-label" className="mt-5 text-[13px] font-semibold">Repeat</span>
+        <div role="radiogroup" aria-labelledby="rr-label" className="mt-2 grid grid-cols-3 gap-1.5 rounded-2xl bg-white/[0.03] p-1.5 ring-1 ring-inset ring-white/[0.06]">
+          {REPEATS.map(([k, label]) => (
+            <button key={k} type="button" role="radio" aria-checked={repeat === k} onClick={() => setRepeat(k)}
+              className={cn("h-10 rounded-xl text-[13.5px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
+                repeat === k ? "bg-primary/15 font-semibold text-primary shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-primary)_45%,transparent)]" : "text-foreground/75 hover:bg-white/[0.05] hover:text-foreground")}>{label}</button>
+          ))}
+        </div>
+        {repeat === "custom" && (
+          <div className="mt-2.5 grid gap-2">
+            <div role="group" aria-label="Days" className="grid grid-cols-7 gap-1.5">
+              {DAYS.map(([short, full], i) => (
+                <button key={full} type="button" aria-label={full} aria-pressed={days[i]} onClick={() => setDays((d) => d.map((v, j) => (j === i ? !v : v)))}
+                  className={cn("mx-auto grid aspect-square w-full max-w-10 place-items-center rounded-full text-[13px] font-semibold transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
+                    days[i] ? "bg-primary/15 text-primary ring-1 ring-inset ring-primary/45" : "text-muted-foreground ring-1 ring-inset ring-white/[0.08] hover:bg-white/[0.05] hover:text-foreground")}>{short}</button>
+              ))}
+            </div>
+            <span className={cn("text-center text-[12px]", canStart ? "text-muted-foreground" : "text-warning")} aria-live="polite">{canStart ? daysLabel(days) : "Pick at least one day"}</span>
+          </div>
+        )}
+
+        <span id="rt-label" className="mt-5 text-[13px] font-semibold">Time</span>
+        <TimeSpinner value={time} onChange={setTime} custom={false} labelledBy="rt-label" />
+        <div className="sticky -bottom-6 -mx-6 -mb-6 mt-2 flex gap-3 bg-gradient-to-t from-[#0e1524] from-70% to-transparent px-6 pb-6 pt-6">
+          <button onClick={() => onOpenChange(false)} className={cn(outlineBtn, "h-11 rounded-full text-sm")}>Cancel</button>
+          <button onClick={() => { onOpenChange(false); onStart?.(); toast.success(`${planName} starts ${fmtDate(startDate)} · ${daysLabel(repeatOn)} at ${time}`); }} disabled={!canStart} className={cn(primaryBtn, "h-11 rounded-full text-sm disabled:pointer-events-none disabled:opacity-40")}>Start plan</button>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }

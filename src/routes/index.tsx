@@ -5,12 +5,13 @@ import { useDesk } from "@/desktop/useDesk";
 import { DeskDashboard, NoWorkouts } from "@/desktop/DeskDashboard";
 import { FirstScan } from "@/components/FirstScan";
 import { ScoreGauge } from "@/components/ScoreGauge";
+import { HomeRevamp } from "@/components/HomeRevamp";
 import bodyTorso from "@/assets/body-torso.png";
 import { NEXT_WORKOUT, PROGRESS_ORDER, TODAYS_WORKOUTS, TODAY_TIME } from "@/lib/todays-workouts";
 
 export const Route = createFileRoute("/")({
   component: Dashboard,
-  validateSearch: z.object({ empty: z.coerce.string().optional(), new: z.coerce.string().optional() }),
+  validateSearch: z.object({ empty: z.coerce.string().optional(), new: z.coerce.string().optional(), demo: z.enum(["fresh", "none", "today"]).optional().catch(undefined) }),
 });
 
 const progressDone = TODAYS_WORKOUTS.reduce((a, w) => a + w.programDone, 0);
@@ -19,8 +20,11 @@ const progressTotal = TODAYS_WORKOUTS.reduce((a, w) => a + w.programTotal, 0);
 function Dashboard() {
   const navigate = useNavigate();
   const desk = useDesk();
-  const { empty, new: fresh } = Route.useSearch();
-  // never scanned yet: just the welcome card (desktop shows it inside its page header)
+  const { empty, new: fresh, demo } = Route.useSearch();
+  // revamped home: first login / plan suggested / plan running
+  const state = demo ?? (fresh ? "fresh" : empty ? "none" : "today");
+  return <HomeRevamp key={state} state={state} />;
+  // eslint-disable-next-line no-unreachable
   if (fresh && !desk) return <FirstScan />;
   if (desk) return <DeskDashboard empty={!!empty} fresh={!!fresh} />;
   return (
