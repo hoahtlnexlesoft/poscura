@@ -39,34 +39,50 @@ function LoginPage() {
   const switchMode = () => { setError(""); setMode(signin ? "signup" : "signin"); };
 
   return (
-    <div className="relative min-h-[calc(100dvh-2rem)]">
-      {/* ambient light */}
-      <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
+    <div className="relative min-h-[calc(100dvh-2rem)] land:-m-4 land:grid land:h-[100dvh] land:min-h-0 land:grid-cols-[50vw_minmax(0,1fr)]">
+      {/* ambient light (phones) */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden land:hidden">
         <div className="lg-breathe absolute -left-32 -top-40 h-[420px] w-[420px] rounded-full bg-primary/20 blur-[110px]" />
         <div className="lg-breathe absolute -bottom-48 -right-32 h-[460px] w-[460px] rounded-full bg-secondary/[0.14] blur-[120px]" style={{ animationDelay: "-3s" }} />
         <div className="absolute inset-0 opacity-[0.35] [background-image:radial-gradient(rgb(255_255_255/0.07)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]" />
       </div>
 
-      <div className="relative mx-auto grid min-h-[calc(100dvh-2rem)] w-full max-w-[420px] content-center gap-7 py-4 hinge-split land:max-w-none land:items-center land:py-2 desk:max-w-[1080px] desk:px-4">
-        {/* brand panel with the live pose scan — every device. Phones: a compact hero above the form;
-            open foldables & desktop: fills the left pane */}
-        <div className="ps-rise relative flex flex-col land:h-[calc(100dvh-3rem)] land:min-h-[440px] land:justify-center">
-          {/* phones: a soft glow behind the figure instead of a box */}
-          <div aria-hidden className="pointer-events-none absolute left-1/2 top-[38%] h-[260px] w-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.16] blur-[70px] land:h-[420px] land:w-[420px] land:blur-[100px]" />
-          <div className="relative flex h-[clamp(150px,27dvh,240px)] items-center justify-center pt-1 land:h-[clamp(240px,52dvh,420px)]"><PoseScan /></div>
-          <div className="relative flex items-center justify-center pt-3 text-center land:pt-5">
-            <div className="min-w-0">
-              <h1 className="text-[24px] font-bold leading-tight tracking-tight land:text-[26px] desk:text-[28px]">{signin ? "Welcome To Poscura" : "Create account"}</h1>
-              <p className="mt-0.5 text-[13px] text-muted-foreground land:mt-1 land:text-[14px]">{signin ? "Continue your posture journey" : "Start your posture journey"}</p>
-            </div>
+      {/* wide screens: a full-height brand pane, edge to edge, ending at the hinge / middle */}
+      <aside className="relative hidden flex-col overflow-hidden border-r border-white/[0.06] bg-gradient-to-br from-[#0c1a33] via-[#08111f] to-[#06191b] land:flex">
+        <div aria-hidden className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgb(255_255_255/0.035)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.035)_1px,transparent_1px)] [background-size:32px_32px] [mask-image:radial-gradient(ellipse_at_50%_45%,black_25%,transparent_75%)]" />
+        <div aria-hidden className="lg-breathe pointer-events-none absolute left-1/2 top-[45%] h-[460px] w-[460px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.18] blur-[110px]" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-32 -right-24 h-[340px] w-[340px] rounded-full bg-secondary/[0.10] blur-[100px]" />
+        <div className="relative flex items-center gap-2.5 px-10 pt-9">
+          <img src={logo} alt="" className="h-8 w-8" />
+          <span className="text-[15px] font-semibold tracking-[0.22em]">POSCURA</span>
+        </div>
+        <div className="relative flex min-h-0 flex-1 items-center justify-center px-10 py-6"><div className="h-[min(62dvh,460px)]"><PoseScan /></div></div>
+        <p className="relative max-w-[440px] px-10 pb-9 text-[12px] leading-relaxed text-muted-foreground">
+          For wellness and habit awareness only. Based on <span className="text-foreground/80">MediaPipe Pose</span> and <span className="text-foreground/80">Digital Photogrammetry</span> research.
+        </p>
+      </aside>
+
+      <div className="relative mx-auto grid min-h-[calc(100dvh-2rem)] w-full max-w-[420px] content-center gap-7 py-4 land:min-h-0 land:max-w-[440px] land:gap-8 land:px-10 land:py-10">
+        {/* phones: pose scan + title above the form */}
+        <div className="ps-rise relative flex flex-col land:hidden">
+          <div aria-hidden className="pointer-events-none absolute left-1/2 top-[38%] h-[260px] w-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.16] blur-[70px]" />
+          <div className="relative flex h-[clamp(150px,27dvh,240px)] items-center justify-center pt-1"><PoseScan /></div>
+          <div className="relative pt-3 text-center">
+            <h1 className="text-[24px] font-bold leading-tight tracking-tight">{signin ? "Welcome To Poscura" : "Create account"}</h1>
+            <p className="mt-0.5 text-[13px] text-muted-foreground">{signin ? "Continue your posture journey" : "Start your posture journey"}</p>
           </div>
+        </div>
+        {/* wide screens: the title heads the form */}
+        <div className="ps-rise hidden land:block">
+          <h1 className="text-[30px] font-bold leading-tight tracking-tight">{signin ? "Welcome To Poscura" : "Create account"}</h1>
+          <p className="mt-1.5 text-[15px] text-muted-foreground">{signin ? "Continue your posture journey" : "Start your posture journey"}</p>
         </div>
 
         {/* form */}
-        <div className="ps-rise w-full land:mx-auto land:max-w-[400px] land:self-center" style={{ animationDelay: "120ms" }}>
+        <div className="ps-rise w-full" style={{ animationDelay: "120ms" }}>
           <div>
 
-            <div className="flex items-center justify-center gap-4">
+            <div className="flex items-center justify-center gap-4 land:grid land:grid-cols-3 land:gap-3">
               <SocialButton label="Google" onClick={() => handleSocial("google")}><GoogleMark /></SocialButton>
               <SocialButton label="Facebook" onClick={() => handleSocial("facebook")}><FacebookMark /></SocialButton>
               <SocialButton label="Apple" onClick={() => handleSocial("apple")}><AppleMark /></SocialButton>
@@ -162,7 +178,7 @@ function Field({ icon: Icon, label, id, children }: { icon: typeof Mail; label: 
 function SocialButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
   return (
     <button type="button" onClick={onClick} aria-label={label} title={label}
-      className="flex h-14 w-14 items-center justify-center rounded-full bg-white/[0.05] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition hover:-translate-y-0.5 hover:bg-white/[0.09] active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 [&_svg]:h-[22px] [&_svg]:w-[22px]">
+      className="flex h-14 w-14 items-center justify-center rounded-full bg-white/[0.05] land:h-12 land:w-full land:rounded-xl land:bg-white/[0.04] land:ring-1 land:ring-inset land:ring-white/[0.08] land:hover:ring-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition hover:-translate-y-0.5 hover:bg-white/[0.09] active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 [&_svg]:h-[22px] [&_svg]:w-[22px]">
       <span className="flex items-center justify-center" aria-hidden>{children}</span>
     </button>
   );
