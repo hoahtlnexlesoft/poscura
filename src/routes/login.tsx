@@ -50,13 +50,11 @@ function LoginPage() {
       <div className="relative mx-auto grid min-h-[calc(100dvh-2rem)] w-full max-w-[420px] content-center gap-7 py-4 hinge-split land:max-w-none land:items-center land:py-2 desk:max-w-[1080px] desk:px-4">
         {/* brand panel with the live pose scan — every device. Phones: a compact hero above the form;
             open foldables & desktop: fills the left pane */}
-        <div className="ps-rise relative flex flex-col land:h-[calc(100dvh-3rem)] land:min-h-[440px] land:overflow-hidden land:rounded-[32px] land:bg-gradient-to-br land:from-primary/[0.16] land:via-[#0b1424] land:to-secondary/[0.10]">
+        <div className="ps-rise relative flex flex-col land:h-[calc(100dvh-3rem)] land:min-h-[440px] land:justify-center">
           {/* phones: a soft glow behind the figure instead of a box */}
-          <div aria-hidden className="pointer-events-none absolute left-1/2 top-[38%] h-[260px] w-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.16] blur-[70px] land:hidden" />
-          <div aria-hidden className="pointer-events-none absolute inset-0 hidden land:block [background-image:linear-gradient(rgb(255_255_255/0.035)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.035)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:radial-gradient(ellipse_at_50%_40%,black_30%,transparent_80%)]" />
-          <div aria-hidden className="pointer-events-none absolute inset-x-12 top-0 hidden h-px bg-gradient-to-r from-transparent via-white/30 to-transparent land:block" />
-          <div className="relative flex h-[clamp(150px,27dvh,240px)] items-center justify-center pt-1 land:h-auto land:min-h-0 land:flex-1 land:px-8 land:pt-8"><PoseScan /></div>
-          <div className="relative flex items-center justify-center gap-3.5 pt-3 text-center land:justify-start land:gap-4 land:px-8 land:pb-8 land:pt-2 land:text-left">
+          <div aria-hidden className="pointer-events-none absolute left-1/2 top-[38%] h-[260px] w-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.16] blur-[70px] land:h-[420px] land:w-[420px] land:blur-[100px]" />
+          <div className="relative flex h-[clamp(150px,27dvh,240px)] items-center justify-center pt-1 land:h-[clamp(240px,52dvh,420px)]"><PoseScan /></div>
+          <div className="relative flex items-center justify-center pt-3 text-center land:pt-5">
             <div className="min-w-0">
               <h1 className="text-[24px] font-bold leading-tight tracking-tight land:text-[26px] desk:text-[28px]">{signin ? "Welcome To Poscura" : "Create account"}</h1>
               <p className="mt-0.5 text-[13px] text-muted-foreground land:mt-1 land:text-[14px]">{signin ? "Continue your posture journey" : "Start your posture journey"}</p>
