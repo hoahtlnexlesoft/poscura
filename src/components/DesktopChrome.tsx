@@ -169,10 +169,6 @@ function NotificationBell({ collapsed = false }: { collapsed?: boolean }) {
         <div className="mac-scroll max-h-[min(520px,calc(100vh-200px))] overflow-y-auto px-1.5 py-3">
           <NotiList tab={tab} compact onOpen={() => setOpen(false)} />
         </div>
-        <Link to="/notifications" onClick={() => setOpen(false)}
-          className="flex h-11 items-center justify-center gap-1.5 border-t border-white/[0.06] text-[13px] font-semibold text-primary transition hover:bg-primary/[0.06]">
-          View all notifications <ArrowRight className="h-4 w-4" />
-        </Link>
       </PopoverContent>
     </Popover>
   );
