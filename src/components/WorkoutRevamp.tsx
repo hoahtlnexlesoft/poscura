@@ -100,7 +100,7 @@ function Suggested({ onStart }: { onStart: () => void }) {
     <Card title="Suggested workout" icon={Sparkles} aside={<PlanTag />}>
       <PlanHead meta={SUGGESTED_META} desc={PLAN.desc} />
       <div className="mt-3"><WhyPlan bullets={[WHY.pain, WHY.check, WHY.moves]} from="From your check today, 11:00" /></div>
-      <button onClick={() => navigate({ to: "/workout", search: { view: "program" } })} className={cn(ghostBtn, "group mt-3 h-11 w-full text-[14px]")}>Exercise details<ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></button>
+      <button onClick={() => navigate({ to: "/workout", search: { exercises: "true" } })} className={cn(ghostBtn, "group mt-3 h-11 w-full text-[14px]")}>Exercise details<ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></button>
       <ReadyBar onStart={onStart} />
     </Card>
   );
@@ -110,7 +110,7 @@ function Suggested({ onStart }: { onStart: () => void }) {
 function Current({ r, onReschedule, onCancel }: { r: Running; onReschedule: () => void; onCancel: () => void }) {
   const navigate = useNavigate();
   const menu = [
-    { Icon: ListChecks, l: "All exercises", run: () => navigate({ to: "/workout", search: { view: "program" } }) },
+    { Icon: ListChecks, l: "All exercises", run: () => navigate({ to: "/workout", search: { exercises: "true" } }) },
     { Icon: CalendarClock, l: "Reschedule", run: onReschedule },
     { Icon: Share2, l: "Share plan", run: () => navigator.share?.({ title: PLAN.name, url: location.href }).catch(() => {}) },
     { Icon: X, l: "Cancel plan", run: onCancel, danger: true },
@@ -134,7 +134,7 @@ function Current({ r, onReschedule, onCancel }: { r: Running; onReschedule: () =
       <div className="mt-3"><WhyPlan bullets={[WHY.pain, WHY.moves]} from="From your check on Nov 3" /></div>
       <div className="mt-3"><StatTiles done={r.done} total={546} pct={r.pct} /></div>
       <FocusNote className="mt-3" title="Focus: Head & Neck"
-        action={<button onClick={() => navigate({ to: "/posture-monitor", search: { report: "manybetter" } })} className={cn(linkCls, "shrink-0 text-[12.5px]")}>See results<ChevronRight className="h-3.5 w-3.5" /></button>}>
+        action={<button onClick={() => navigate({ to: "/workout", search: { results: "current" } })} className={cn(linkCls, "shrink-0 text-[12.5px]")}>See results<ChevronRight className="h-3.5 w-3.5" /></button>}>
         {r.focus}
       </FocusNote>
       {r.recheck ? (

@@ -206,7 +206,7 @@ function Suggested({ onStart }: { onStart: () => void }) {
   return (
     <Card title="Suggested workout" icon={Sparkles} aside={<PlanTag />}>
       <PlanHead meta={SUGGESTED_META}>
-        <Link to="/workout" search={{ view: "program" }} className={cn(linkCls, "mt-3 text-[13.5px]")}>Exercise details<ChevronRight className="h-4 w-4" /></Link>
+        <Link to="/workout" search={{ exercises: "true" }} className={cn(linkCls, "mt-3 text-[13.5px]")}>Exercise details<ChevronRight className="h-4 w-4" /></Link>
       </PlanHead>
       <p className="mt-3 flex gap-2 text-[13px] leading-relaxed text-muted-foreground">
         <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
@@ -232,7 +232,7 @@ function Assessment() {
         <div className="mb-2 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Posture improvement · Head &amp; Neck</div>
         <FocusNote>Less pain and better posture overall. Watch your time in bad posture (32 min).</FocusNote>
         <div className="mt-2.5"><ImprovementTiles /></div>
-        <button onClick={() => navigate({ to: "/posture-monitor", search: { report: "manybetter" } })} className={cn(ghostBtn, "group mt-3 h-11 w-full text-[14px]")}>See workout's result<ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></button>
+        <button onClick={() => navigate({ to: "/workout", search: { results: "current" } })} className={cn(ghostBtn, "group mt-3 h-11 w-full text-[14px]")}>See workout's result<ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></button>
       </div>
     </Card>
   );

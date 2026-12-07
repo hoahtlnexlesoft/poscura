@@ -16,10 +16,11 @@ import { Page, PageHead } from "@/desktop/ui";
 import { WorkoutProgramDetail, exerciseList } from "@/components/WorkoutProgramDetail";
 import { ExerciseDetail } from "@/components/ExerciseDetail";
 import { WorkoutRevamp } from "@/components/WorkoutRevamp";
+import { WorkoutExercises, WorkoutResult } from "@/components/WorkoutDetails";
 import { NEXT_WORKOUT, TODAYS_WORKOUTS, TODAY_TIME } from "@/lib/todays-workouts";
 
 export const Route = createFileRoute("/workout")({
-  validateSearch: z.object({ session: z.string().optional(), exercise: z.string().optional(), schedule: z.enum(["none"]).optional(), evaluate: z.string().optional(), score: z.coerce.number().optional(), empty: z.coerce.string().optional(), new: z.coerce.string().optional(), history: z.enum(["none"]).optional(), view: z.enum(["program"]).optional(), point: z.coerce.number().optional(), demo: z.enum(["fresh", "none", "today", "rest", "mid", "final"]).optional().catch(undefined) }),
+  validateSearch: z.object({ session: z.string().optional(), exercise: z.string().optional(), schedule: z.enum(["none"]).optional(), evaluate: z.string().optional(), score: z.coerce.number().optional(), empty: z.coerce.string().optional(), new: z.coerce.string().optional(), history: z.enum(["none"]).optional(), view: z.enum(["program"]).optional(), point: z.coerce.number().optional(), demo: z.enum(["fresh", "none", "today", "rest", "mid", "final"]).optional().catch(undefined), results: z.string().optional(), exercises: z.coerce.string().optional() }),
   component: WorkoutPage,
 });
 
@@ -48,7 +49,7 @@ type View =
   | { kind: "program" };
 
 function WorkoutPage() {
-  const { session, exercise, schedule, evaluate, score, empty, new: fresh, history, view: inner, point, demo } = Route.useSearch();
+  const { session, exercise, schedule, evaluate, score, empty, new: fresh, history, view: inner, point, demo, results, exercises } = Route.useSearch();
   const program = inner === "program";
   const desk = useDesk();
   const [view, setView] = useState<View>(program ? { kind: "program" } : evaluate ? { kind: "evaluation", name: evaluate, score: score ?? 88, recordedUrl: null, when: "Today, 16:45" } : session ? { kind: "intro", name: session } : exercise ? { kind: "exercise", name: exercise } : { kind: "list" });
@@ -126,6 +127,9 @@ function WorkoutPage() {
       point={point} onPoint={(i) => navigate({ to: "/workout", search: { exercise: view.name, ...(i != null ? { point: i } : {}) } as never })} />;
   }
   if (view.kind === "program") return <WorkoutProgramDetail exercise={exercise} point={point} onPoint={(i) => navigate({ to: "/workout", search: { view: "program", exercise: exercise!, ...(i != null ? { point: i } : {}) } as never })} onExercise={(name) => navigate({ to: "/workout", search: { view: "program", ...(name ? { exercise: name } : {}) } as never })} onClose={() => go({ kind: "list" })} onStartSession={(name) => go({ kind: "intro", name })} />;
+  // detail pages: workout's result (current or past) and the plan's exercises
+  if (view.kind === "list" && results) return <WorkoutResult id={results} onBack={() => window.history.length > 1 ? window.history.back() : navigate({ to: "/workout" })} />;
+  if (view.kind === "list" && exercises) return <WorkoutExercises onBack={() => window.history.length > 1 ? window.history.back() : navigate({ to: "/workout" })} />;
   // revamped workout home: no check / suggested / today / rest day / mid re-check / final re-check
   const wstate = demo ?? (fresh ? "fresh" : empty ? "none" : "today");
   if (view.kind === "list") return <WorkoutRevamp key={wstate} state={wstate} />;

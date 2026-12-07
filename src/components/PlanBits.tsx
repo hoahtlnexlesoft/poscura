@@ -179,7 +179,7 @@ export function PlanTag() {
   return <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/[0.06] px-2.5 py-1 text-[11.5px] text-muted-foreground"><Tag className="h-3 w-3" />{PLAN.tag}</span>;
 }
 
-export function WhyPlan({ bullets, from }: { bullets: string[]; from: string }) {
+export function WhyPlan({ bullets, from }: { bullets: string[]; from?: string }) {
   return (
     <div className="rounded-2xl border border-white/[0.08] bg-gradient-to-br from-white/[0.035] to-transparent p-3.5">
       <div className="flex items-center gap-2 text-[13.5px] font-semibold"><Lightbulb className="h-4 w-4 text-primary" />Why this plan</div>
@@ -188,7 +188,7 @@ export function WhyPlan({ bullets, from }: { bullets: string[]; from: string }) 
           <li key={b} className="flex gap-2 text-[13px] leading-relaxed text-foreground/80"><span className="mt-[8px] h-1 w-1 shrink-0 rounded-full bg-primary" />{b}</li>
         ))}
       </ul>
-      <Link to="/posture-monitor" search={{ report: "painsharp" }} className={cn(linkCls, "mt-2.5 text-[13px]")}>{from}<ChevronRight className="h-3.5 w-3.5" /></Link>
+      {from && <Link to="/posture-monitor" search={{ report: "painsharp" }} className={cn(linkCls, "mt-2.5 text-[13px]")}>{from}<ChevronRight className="h-3.5 w-3.5" /></Link>}
     </div>
   );
 }
@@ -281,7 +281,7 @@ export function HistoryList() {
         const ok = h.pct >= 80;
         return (
           <li key={h.name}>
-            <button onClick={() => navigate({ to: "/workout", search: { view: "program" } })}
+            <button onClick={() => navigate({ to: "/workout", search: { results: "back-basics" } })}
               className="group flex w-full items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3 pl-3.5 text-left transition hover:border-white/[0.14] hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
               {/* completion ring */}
               <span className="relative h-11 w-11 shrink-0" aria-hidden>
