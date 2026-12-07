@@ -48,45 +48,38 @@ function LoginPage() {
       </div>
 
       <div className="relative mx-auto grid min-h-[calc(100dvh-2rem)] w-full max-w-[420px] content-center gap-7 py-4 hinge-split land:max-w-none land:items-center land:py-2 desk:max-w-[1080px] desk:px-4">
-        {/* brand — phones: compact logo + title above the form */}
-        <div className="ps-rise flex flex-col items-center text-center land:hidden">
-          <LogoHalo />
-          <h1 className="mt-4 text-[24px] font-bold tracking-tight">{signin ? "Welcome To Poscura" : "Create account"}</h1>
-          <p className="mt-1.5 text-[13.5px] text-muted-foreground">{signin ? "Continue your posture journey" : "Start your posture journey"}</p>
-        </div>
-
-        {/* brand — open foldables & desktop: a panel that fills the left pane, with a live pose scan */}
-        <div className="ps-rise relative hidden h-[calc(100dvh-3rem)] min-h-[440px] flex-col overflow-hidden rounded-[32px] border border-white/[0.07] bg-gradient-to-br from-primary/[0.16] via-[#0b1424] to-secondary/[0.10] land:flex">
+        {/* brand panel with the live pose scan — every device. Phones: a compact hero above the form;
+            open foldables & desktop: fills the left pane */}
+        <div className="ps-rise relative flex flex-col overflow-hidden rounded-[28px] border border-white/[0.07] bg-gradient-to-br from-primary/[0.16] via-[#0b1424] to-secondary/[0.10] land:h-[calc(100dvh-3rem)] land:min-h-[440px] land:rounded-[32px]">
           <div aria-hidden className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgb(255_255_255/0.035)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.035)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:radial-gradient(ellipse_at_50%_40%,black_30%,transparent_80%)]" />
           <div aria-hidden className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
-          <div className="relative flex min-h-0 flex-1 items-center justify-center px-8 pt-8"><PoseScan /></div>
-          <div className="relative flex items-center gap-4 px-8 pb-8 pt-2">
-            <img src={logo} alt="Poscura" className="h-14 w-14 shrink-0 drop-shadow-[0_10px_24px_rgba(31,139,255,0.45)]" />
+          <div className="relative flex h-[clamp(150px,26dvh,230px)] items-center justify-center px-6 pt-5 land:h-auto land:min-h-0 land:flex-1 land:px-8 land:pt-8"><PoseScan /></div>
+          <div className="relative flex items-center gap-3.5 px-5 pb-5 pt-3 land:gap-4 land:px-8 land:pb-8 land:pt-2">
             <div className="min-w-0">
-              <h1 className="text-[26px] font-bold leading-tight tracking-tight desk:text-[28px]">{signin ? "Welcome To Poscura" : "Create account"}</h1>
-              <p className="mt-1 text-[14px] text-muted-foreground">{signin ? "Continue your posture journey" : "Start your posture journey"}</p>
+              <h1 className="text-[21px] font-bold leading-tight tracking-tight land:text-[26px] desk:text-[28px]">{signin ? "Welcome To Poscura" : "Create account"}</h1>
+              <p className="mt-0.5 text-[13px] text-muted-foreground land:mt-1 land:text-[14px]">{signin ? "Continue your posture journey" : "Start your posture journey"}</p>
             </div>
           </div>
         </div>
 
         {/* form */}
         <div className="ps-rise w-full land:mx-auto land:max-w-[400px] land:self-center" style={{ animationDelay: "120ms" }}>
-          <div className="relative rounded-[28px] border border-white/[0.08] bg-gradient-to-b from-white/[0.05] to-white/[0.015] p-5 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6">
-            <div aria-hidden className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
+          <div>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-2.5">
               <SocialButton label="Google" onClick={() => handleSocial("google")}><GoogleMark /></SocialButton>
               <SocialButton label="Facebook" onClick={() => handleSocial("facebook")}><FacebookMark /></SocialButton>
               <SocialButton label="Apple" onClick={() => handleSocial("apple")}><AppleMark /></SocialButton>
             </div>
 
-            <div className="my-5 flex items-center gap-3 text-[11.5px] text-muted-foreground">
+            <div className="my-5 flex items-center gap-3 text-[12px] text-muted-foreground">
               <div className="h-px flex-1 bg-gradient-to-r from-transparent to-white/10" />
               <span>or email</span>
               <div className="h-px flex-1 bg-gradient-to-l from-transparent to-white/10" />
             </div>
 
             <form onSubmit={handleSubmit} className="grid grid-cols-[minmax(0,1fr)] gap-3" noValidate>
+              <div className="overflow-hidden rounded-2xl bg-white/[0.035] ring-1 ring-inset ring-white/[0.09] transition-shadow focus-within:ring-primary/50 focus-within:shadow-[0_0_0_4px_rgb(31_139_255/0.12)] [&>*+*]:border-t [&>*+*]:border-white/[0.07]">
               <Field icon={Mail} label="Email" id="lg-email">
                 <input id="lg-email" type="email" placeholder=" " autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} />
               </Field>
@@ -97,6 +90,12 @@ function LoginPage() {
                   {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </Field>
+              {!signin && (
+                <Field icon={Lock} label="Confirm password" id="lg-pwd2">
+                  <input id="lg-pwd2" type={showPwd ? "text" : "password"} placeholder=" " autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className={inputCls} />
+                </Field>
+              )}
+              </div>
 
               {signin && (
                 <div className="-mt-0.5 flex justify-end">
@@ -110,9 +109,6 @@ function LoginPage() {
 
               {!signin && (
                 <>
-                  <Field icon={Lock} label="Confirm password" id="lg-pwd2">
-                    <input id="lg-pwd2" type={showPwd ? "text" : "password"} placeholder=" " autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className={inputCls} />
-                  </Field>
                   <label className="flex cursor-pointer items-start gap-2.5 px-0.5 text-[12px] text-muted-foreground">
                     <Checkbox checked={agree} onCheckedChange={(v) => setAgree(!!v)} className="mt-0.5" />
                     <span>I agree to the Terms &amp; Privacy.</span>
@@ -127,7 +123,7 @@ function LoginPage() {
               )}
 
               <button type="submit"
-                className="group relative mt-1 flex h-12 w-full items-center justify-center gap-1.5 overflow-hidden rounded-full bg-gradient-to-r from-primary to-secondary text-[15px] font-semibold text-white shadow-[0_14px_30px_-14px] shadow-primary transition hover:brightness-110 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background">
+                className="group relative mt-1 flex h-[52px] w-full items-center justify-center gap-1.5 overflow-hidden rounded-full bg-gradient-to-r from-primary to-secondary text-[15px] font-semibold text-white shadow-[0_14px_30px_-14px] shadow-primary transition hover:brightness-110 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background">
                 <span aria-hidden className="lg-sheen pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/35 to-transparent" />
                 {signin ? "Sign In" : "Create"}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </button>
@@ -151,11 +147,13 @@ const inputCls = "peer h-full min-w-0 flex-1 bg-transparent pt-3.5 text-[14.5px]
 
 function Field({ icon: Icon, label, id, children }: { icon: typeof Mail; label: string; id: string; children: React.ReactNode }) {
   return (
-    <div className="group relative flex h-[54px] items-center gap-3 rounded-2xl border border-white/[0.09] bg-white/[0.03] px-3.5 transition hover:border-white/[0.16] focus-within:border-primary/60 focus-within:bg-primary/[0.05] focus-within:ring-4 focus-within:ring-primary/15">
-      <Icon className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-focus-within:text-primary" />
+    <div className="group relative flex h-[58px] items-center gap-3 px-4 transition-colors hover:bg-white/[0.02] focus-within:bg-primary/[0.06]">
+      {/* accent bar on the row being edited */}
+      <span aria-hidden className="absolute inset-y-2 left-0 w-[3px] scale-y-0 rounded-r-full bg-primary transition-transform duration-200 group-focus-within:scale-y-100" />
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/[0.05] text-muted-foreground transition-colors group-focus-within:bg-primary/15 group-focus-within:text-primary"><Icon className="h-4 w-4" /></span>
       <div className="relative flex h-full min-w-0 flex-1 items-center">
         {children}
-        <label htmlFor={id} className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-[14.5px] text-muted-foreground/80 transition-all duration-200 peer-focus:top-[13px] peer-focus:text-[11px] peer-focus:font-medium peer-focus:text-primary peer-[:not(:placeholder-shown)]:top-[13px] peer-[:not(:placeholder-shown)]:text-[11px] peer-[:not(:placeholder-shown)]:font-medium">{label}</label>
+        <label htmlFor={id} className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-[14.5px] text-muted-foreground/80 transition-all duration-200 peer-focus:top-[15px] peer-focus:text-[11px] peer-focus:font-medium peer-focus:text-primary peer-[:not(:placeholder-shown)]:top-[15px] peer-[:not(:placeholder-shown)]:text-[11px] peer-[:not(:placeholder-shown)]:font-medium">{label}</label>
       </div>
     </div>
   );
@@ -164,8 +162,8 @@ function Field({ icon: Icon, label, id, children }: { icon: typeof Mail; label: 
 function SocialButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
   return (
     <button type="button" onClick={onClick}
-      className="flex h-11 items-center justify-center gap-2 rounded-2xl border border-white/[0.09] bg-white/[0.03] text-[12.5px] font-medium text-foreground/90 transition hover:-translate-y-px hover:border-white/20 hover:bg-white/[0.06] active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
-      <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center" aria-hidden>{children}</span>{label}
+      className="flex h-[58px] min-w-0 flex-col items-center justify-center gap-1 rounded-2xl bg-white/[0.035] text-[12px] font-medium text-foreground/85 ring-1 ring-inset ring-white/[0.09] transition hover:-translate-y-px hover:bg-white/[0.06] hover:text-foreground hover:ring-white/20 active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+      <span className="flex h-5 w-5 shrink-0 items-center justify-center" aria-hidden>{children}</span><span className="max-w-full truncate px-1">{label}</span>
     </button>
   );
 }
@@ -190,27 +188,11 @@ const AppleMark = () => (
   </svg>
 );
 
-function LogoHalo() {
-  return (
-    <div className="relative flex h-[132px] w-[132px] items-center justify-center">
-      <div aria-hidden className="absolute inset-0 rounded-full bg-gradient-to-br from-primary/25 to-secondary/10 blur-2xl" />
-      <svg aria-hidden viewBox="0 0 200 200" className="lg-orbit absolute inset-0 h-full w-full">
-        <circle cx="100" cy="100" r="96" fill="none" stroke="rgb(255 255 255 / 0.08)" strokeDasharray="2 6" />
-        <circle cx="100" cy="4" r="3" className="fill-primary" />
-      </svg>
-      <svg aria-hidden viewBox="0 0 200 200" className="lg-orbit-rev absolute inset-[14%] h-[72%] w-[72%]">
-        <circle cx="100" cy="100" r="97" fill="none" stroke="rgb(255 255 255 / 0.10)" />
-        <circle cx="197" cy="100" r="3.5" className="fill-secondary" />
-      </svg>
-      <img src={logo} alt="Poscura" className="relative h-[72px] w-[72px] drop-shadow-[0_10px_30px_rgba(31,139,255,0.45)]" />
-    </div>
-  );
-}
 
 /* stylised camera view of a person at a desk: pose keypoints and bones, the spine line with its angle,
    framing corners and a scan line sweeping down — what Poscura does, without words */
 const KP: Record<string, [number, number]> = {
-  nose: [160, 96], ls: [112, 168], rs: [208, 168], le: [92, 240], re: [228, 240], lw: [122, 300], rw: [198, 300], lh: [130, 300], rh: [190, 300], neck: [160, 160], mid: [160, 300],
+  nose: [160, 136], ls: [112, 168], rs: [208, 168], le: [92, 240], re: [228, 240], lw: [122, 300], rw: [198, 300], lh: [130, 300], rh: [190, 300], neck: [160, 160], mid: [160, 300],
 };
 const BONES: [string, string][] = [["ls", "rs"], ["ls", "le"], ["le", "lw"], ["rs", "re"], ["re", "rw"], ["ls", "lh"], ["rs", "rh"], ["lh", "rh"], ["nose", "neck"]];
 function PoseScan() {
@@ -237,7 +219,7 @@ function PoseScan() {
         <line x1="160" y1="300" x2="170" y2="164" stroke="#18c29c" strokeWidth="2.2" strokeLinecap="round" />
         <path d="M160 250 A50 50 0 0 1 166.5 250.4" fill="none" stroke="#18c29c" strokeWidth="2" />
         {/* keypoints */}
-        {Object.entries(KP).filter(([k]) => k !== "mid" && k !== "neck").map(([k, [x, y]], i) => (
+        {Object.entries(KP).filter(([k]) => k !== "mid" && k !== "neck" && k !== "nose").map(([k, [x, y]], i) => (
           <g key={k}>
             <circle cx={x} cy={y} r="4" fill="#1f8bff" className="ps-pulse" style={{ animationDelay: `${i * 260}ms` }} />
             <circle cx={x} cy={y} r="4.5" fill="#0b1220" stroke="#7cc4ff" strokeWidth="1.8" />
@@ -248,6 +230,10 @@ function PoseScan() {
           <circle cx="160" cy="160" r="5" fill="#0b1220" stroke="#18c29c" strokeWidth="2" />
           <circle cx="160" cy="300" r="5" fill="#0b1220" stroke="#18c29c" strokeWidth="2" />
         </g>
+        {/* the logo is the head: soft halo, ring, then the mark */}
+        <circle cx="160" cy="96" r="50" fill="#1f8bff" fillOpacity=".3" className="lg-breathe" style={{ transformBox: "fill-box", transformOrigin: "center" }} />
+        <circle cx="160" cy="96" r="41" fill="#0b1220" stroke="rgb(124 196 255 / 0.55)" strokeWidth="1.5" />
+        <image href={logo} x="122" y="58" width="76" height="76" />
         {/* scan line */}
         <g clipPath="url(#lg-clip)"><rect className="lg-scan" x="20" y="-60" width="280" height="60" fill="url(#lg-scan)" /></g>
       </svg>
