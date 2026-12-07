@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { Card, StartPlanDialog } from "@/components/PostureSummary";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
-  Bar, FocusNote, HistoryList, PLAN, PlanTag, ReadyBar, RecheckRow, SessionList, StatTiles, UP_NEXT, UpNext, WHY, WeekGrid, WhyPlan, gradBtn, ghostBtn, linkCls,
+  Bar, FocusNote, HistoryList, PLAN, PlanHead, PlanTag, SUGGESTED_META, ReadyBar, RecheckRow, SessionList, StatTiles, UP_NEXT, UpNext, WHY, WeekGrid, WhyPlan, gradBtn, ghostBtn, linkCls,
 } from "@/components/PlanBits";
 
 export type WorkoutState = "fresh" | "none" | "today" | "rest" | "mid" | "final";
@@ -25,12 +25,12 @@ type Running = {
   recheck?: { title: string; text: string; cta: string }; next?: string; rest?: boolean;
 };
 const RUN: Record<Exclude<WorkoutState, "fresh" | "none">, Running> = {
-  today: { sub: "Built for your head & neck. Week 2 of 6, about 28 days to go.", week: 2, done: 172, pct: 32, focus: "Less pain and better posture overall. Watch your time in bad posture (32 min).", next: "Next re-check: mid, week 3" },
-  rest: { sub: "Built for your head & neck. Week 3 of 6, about 21 days to go.", week: 3, done: 237, pct: 43, focus: "Less pain and better posture overall. Watch your time in bad posture (32 min).", rest: true,
+  today: { sub: "Week 2 of 6 · about 28 days to go", week: 2, done: 172, pct: 32, focus: "Less pain and better posture overall. Watch your time in bad posture (32 min).", next: "Next re-check: mid, week 3" },
+  rest: { sub: "Week 3 of 6 · about 21 days to go", week: 3, done: 237, pct: 43, focus: "Less pain and better posture overall. Watch your time in bad posture (32 min).", rest: true,
     recheck: { title: "You're halfway. See what's changing", text: "5 minutes shows what your first 3 weeks did.", cta: "Start mid re-check" } },
-  mid: { sub: "Built for your head & neck. Week 3 of 6, about 21 days to go.", week: 3, done: 254, pct: 47, focus: "Less pain and better posture overall. Watch your time in bad posture (32 min).",
+  mid: { sub: "Week 3 of 6 · about 21 days to go", week: 3, done: 254, pct: 47, focus: "Less pain and better posture overall. Watch your time in bad posture (32 min).",
     recheck: { title: "You're halfway. See what's changing", text: "5 minutes shows what your first 3 weeks did.", cta: "Start mid re-check" } },
-  final: { sub: "Built for your head & neck. Week 6 of 6, final week.", week: 6, done: 488, pct: 89, focus: "Less time in bad posture and less pain than at the start.",
+  final: { sub: "Week 6 of 6 · final week", week: 6, done: 488, pct: 89, focus: "Less time in bad posture and less pain than at the start.",
     recheck: { title: "See what 6 weeks changed", text: "5 minutes shows your real result and builds your next plan.", cta: "Start final re-check" } },
 };
 
@@ -97,10 +97,9 @@ function Fresh() {
 function Suggested({ onStart }: { onStart: () => void }) {
   const navigate = useNavigate();
   return (
-    <Card title="Suggested workout" icon={Dumbbell} aside={<PlanTag />}>
-      <h2 className="text-[19px] font-semibold">{PLAN.name}</h2>
-      <p className="mt-1 text-[13.5px] leading-relaxed text-muted-foreground">{PLAN.desc}</p>
-      <div className="mt-3.5"><WhyPlan bullets={[WHY.pain, WHY.check, WHY.moves]} from="From your check today, 11:00" /></div>
+    <Card title="Suggested workout" icon={Sparkles} aside={<PlanTag />}>
+      <PlanHead meta={SUGGESTED_META} desc={PLAN.desc} />
+      <div className="mt-3"><WhyPlan bullets={[WHY.pain, WHY.check, WHY.moves]} from="From your check today, 11:00" /></div>
       <button onClick={() => navigate({ to: "/workout", search: { view: "program" } })} className={cn(ghostBtn, "group mt-3 h-11 w-full text-[14px]")}>Exercise details<ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></button>
       <ReadyBar onStart={onStart} />
     </Card>
@@ -117,7 +116,7 @@ function Current({ r, onReschedule, onCancel }: { r: Running; onReschedule: () =
     { Icon: X, l: "Cancel plan", run: onCancel, danger: true },
   ];
   return (
-    <Card title="Current workout" icon={Dumbbell} aside={
+    <Card title="Current workout" icon={ListChecks} aside={
       <DropdownMenu>
         <DropdownMenuTrigger aria-label="Plan options" className="-my-1 flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.05] text-foreground/80 ring-1 ring-inset ring-white/[0.08] transition hover:bg-white/[0.09] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 data-[state=open]:bg-white/[0.10]">
           <MoreHorizontal className="h-4 w-4" />
@@ -131,9 +130,8 @@ function Current({ r, onReschedule, onCancel }: { r: Running; onReschedule: () =
         </DropdownMenuContent>
       </DropdownMenu>
     }>
-      <h2 className="text-[19px] font-semibold">{PLAN.name}</h2>
-      <p className="mt-1 text-[13.5px] leading-relaxed text-muted-foreground">{r.sub}</p>
-      <div className="mt-3.5"><WhyPlan bullets={[WHY.pain, WHY.moves]} from="From your check on Nov 3" /></div>
+      <PlanHead meta={r.sub} desc="Built for your head & neck." />
+      <div className="mt-3"><WhyPlan bullets={[WHY.pain, WHY.moves]} from="From your check on Nov 3" /></div>
       <div className="mt-3"><StatTiles done={r.done} total={546} pct={r.pct} /></div>
       <FocusNote className="mt-3" title="Focus: Head & Neck"
         action={<button onClick={() => navigate({ to: "/posture-monitor", search: { report: "manybetter" } })} className={cn(linkCls, "shrink-0 text-[12.5px]")}>See results<ChevronRight className="h-3.5 w-3.5" /></button>}>

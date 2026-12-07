@@ -12,7 +12,7 @@ import {
 import { cn } from "@/lib/utils";
 import { BodyMap, Card, Gauge, band, StartPlanDialog } from "@/components/PostureSummary";
 import {
-  Disclaimer, FocusNote, ImprovementTiles, PLAN, PlanTag, ReadyBar, SessionList, StatTiles, UP_NEXT, UpNext, gradBtn, ghostBtn, linkCls,
+  Disclaimer, FocusNote, ImprovementTiles, PLAN, PlanHead, PlanTag, SUGGESTED_META, ReadyBar, SessionList, StatTiles, UP_NEXT, UpNext, gradBtn, ghostBtn, linkCls,
 } from "@/components/PlanBits";
 
 export type HomeState = "fresh" | "none" | "today";
@@ -204,12 +204,10 @@ function LogButton({ className }: { className?: string }) {
 /* ---------- plan suggested, not started ---------- */
 function Suggested({ onStart }: { onStart: () => void }) {
   return (
-    <Card title="Suggested workout" icon={Dumbbell} aside={<PlanTag />}>
-      <div className="rounded-2xl border border-white/[0.08] bg-gradient-to-br from-white/[0.04] to-transparent p-3.5">
-        <h3 className="text-[17px] font-semibold">{PLAN.name}</h3>
-        <p className="mt-1 text-[13.5px] leading-relaxed text-muted-foreground">{PLAN.desc}</p>
-        <Link to="/workout" search={{ view: "program" }} className={cn(linkCls, "mt-2.5 text-[13.5px]")}>Exercise details<ChevronRight className="h-4 w-4" /></Link>
-      </div>
+    <Card title="Suggested workout" icon={Sparkles} aside={<PlanTag />}>
+      <PlanHead meta={SUGGESTED_META}>
+        <Link to="/workout" search={{ view: "program" }} className={cn(linkCls, "mt-3 text-[13.5px]")}>Exercise details<ChevronRight className="h-4 w-4" /></Link>
+      </PlanHead>
       <p className="mt-3 flex gap-2 text-[13px] leading-relaxed text-muted-foreground">
         <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
         <span>We recommend this plan for your <b className="font-semibold text-foreground">head &amp; neck</b>, where you need the most care. Finish your first session to unlock your Workout Assessment.</span>

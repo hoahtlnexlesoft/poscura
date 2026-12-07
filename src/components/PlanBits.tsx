@@ -155,6 +155,26 @@ export const WHY = {
   moves: "Most exercises ease your neck bend, and a few help your head tilt and head forward too.",
 };
 
+/* plan identity: gradient tile, name and a meta line, with an optional description and footer inside the same panel */
+export function PlanHead({ meta, desc, children }: { meta: string; desc?: string; children?: React.ReactNode }) {
+  return (
+    <div className="rounded-2xl border border-white/[0.08] bg-gradient-to-br from-white/[0.045] to-transparent p-3.5">
+      <div className="flex items-center gap-3">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-secondary text-white shadow-[0_10px_24px_-10px] shadow-primary" aria-hidden>
+          <Dumbbell className="h-[22px] w-[22px]" />
+        </span>
+        <span className="min-w-0">
+          <h3 className="truncate text-[17px] font-semibold leading-tight">{PLAN.name}</h3>
+          <span className="mt-0.5 block text-[12.5px] text-muted-foreground">{meta}</span>
+        </span>
+      </div>
+      {desc && <p className="mt-3 text-[13.5px] leading-relaxed text-foreground/80">{desc}</p>}
+      {children}
+    </div>
+  );
+}
+export const SUGGESTED_META = "Suggested today · 4 weeks · 4 exercises";
+
 export function PlanTag() {
   return <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/[0.06] px-2.5 py-1 text-[11.5px] text-muted-foreground"><Tag className="h-3 w-3" />{PLAN.tag}</span>;
 }
