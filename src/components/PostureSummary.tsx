@@ -73,7 +73,7 @@ export const SCENARIOS: Record<string, Scenario> = {
     aiTips: ["Keep your head back over your shoulders to ease your neck.", "Sit tall with weight on both hips to rest your lower back."],
     habits: [{ k: "Rest when in pain", v: "Rest 15–30 min." }, { k: "Posture", v: "Screen at eye level." }, { k: "Sitting limit", v: "Stand up and move every 30–35 min." }],
     advice: NECK_ADVICE,
-    plan: { state: "none", name: "Neck Relief", message: "Start a plan for your head & neck. A few minutes a day is enough to feel the difference.", meta: "4 weeks · 4 exercises" },
+    plan: { state: "none", name: "Neck Relief", message: "Short daily moves that ease neck strain and bring your head back over your shoulders.", meta: "4 weeks · 4 exercises" },
     started: { message: "Keep going with Neck Relief. It's built for your head & neck.", meta: "Week 1 of 4 · 4 exercises · 0 of 10 today" },
   },
   /* 3 · many moments: every area at a serious angle, with a plan running */
@@ -101,7 +101,7 @@ export const SCENARIOS: Record<string, Scenario> = {
     aiTips: ["Keep your head back over your shoulders to ease your neck.", "Let your shoulders drop and stay level to relax your upper back.", "Sit tall with weight on both hips to rest your lower back."],
     habits: [{ k: "Rest when in pain", v: "Rest 15–30 min." }, { k: "Posture", v: "Screen at eye level." }, { k: "Sitting limit", v: "Stand up and move every 30–35 min." }],
     advice: NECK_ADVICE,
-    plan: { state: "running", name: "Neck Relief", message: "Keep going with Neck Relief. It's built for your head & neck.", meta: "Week 3 of 6 · 5 exercises · 8 of 13 today" },
+    plan: { state: "running", name: "Neck Relief", message: "Your head & neck had the most bad moments. Today's Neck Relief moves work right on that.", meta: "Week 3 of 6 · 5 exercises · 8 of 13 today" },
   },
   /* 4 · many moments, mostly better than usual (pain went up in one area) */
   manybetter: {
@@ -130,7 +130,7 @@ export const SCENARIOS: Record<string, Scenario> = {
     aiTips: ["Sit tall with weight on both hips to rest your lower back.", "Keep your head back over your shoulders to ease your neck.", "Let your shoulders drop and stay level to relax your upper back."],
     habits: [{ k: "Rest when in pain", v: "Rest 15–30 min." }, { k: "Posture", v: "Back against the chair, feet flat on the floor." }, { k: "Sitting limit", v: "Stand up and move every 30–35 min." }],
     advice: ["Pain spreading down your leg", "Numbness or weakness in your leg or foot"],
-    plan: { state: "running", name: "Neck Relief", message: "Keep going with Neck Relief. Your spine & torso are saved for your next plan.", meta: "Week 3 of 6 · 5 exercises · 8 of 13 today" },
+    plan: { state: "running", name: "Neck Relief", message: "Neck Relief is working: your head & neck are better. Your lower back pain is noted for your next plan.", meta: "Week 3 of 6 · 5 exercises · 8 of 13 today" },
   },
 };
 
