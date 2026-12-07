@@ -232,8 +232,8 @@ function PoseScan() {
         </g>
         {/* the logo is the head: soft halo, ring, then the mark */}
         <circle cx="160" cy="96" r="50" fill="#1f8bff" fillOpacity=".3" className="lg-breathe" style={{ transformBox: "fill-box", transformOrigin: "center" }} />
-        <circle cx="160" cy="96" r="41" fill="#0b1220" stroke="rgb(124 196 255 / 0.55)" strokeWidth="1.5" />
-        <image href={logo} x="122" y="58" width="76" height="76" />
+        <image href={logo} x="118" y="54" width="84" height="84" />
+        <circle cx="160" cy="96" r="41.2" fill="none" stroke="rgb(124 196 255 / 0.45)" strokeWidth="1.5" />
         {/* scan line */}
         <g clipPath="url(#lg-clip)"><rect className="lg-scan" x="20" y="-60" width="280" height="60" fill="url(#lg-scan)" /></g>
       </svg>
