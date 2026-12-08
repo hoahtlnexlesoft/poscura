@@ -86,27 +86,29 @@ function Fresh() {
 
 /* ---------- highlights ---------- */
 function Highlights() {
-  // each highlight: a coloured mark, the headline sentence up front, the follow-up quieter — same words, easier to skim
-  const items = [
-    { tone: "success", Icon: TrendingUp, label: "Improvement",
-      head: <>Your shoulders &amp; upper back are back to <span className="font-medium text-success">Balanced</span>, better than usual.</>,
-      rest: <>Keep those habits going.</> },
-    { tone: "warning", Icon: TriangleAlert, label: "Needs care",
-      head: <>Your head &amp; neck need the most care in your latest check.</>,
-      rest: <>You logged head &amp; neck pain at <span className="font-medium text-destructive">7/10</span>.</> },
+  // two glanceable tiles: which area, where it stands, one short note
+  const tiles = [
+    { tone: "success", Icon: TrendingUp, label: "Improvement", part: "Shoulders & upper back", chip: <><CircleCheck className="h-3.5 w-3.5" />Balanced</>, note: "Better than usual" },
+    { tone: "warning", Icon: TriangleAlert, label: "Needs care", part: "Head & neck", chip: <><HeartPulse className="h-3.5 w-3.5" />Pain 7/10</>, note: "Most care needed" },
   ] as const;
   return (
     <Card title="Posture Highlights" icon={Activity} aside={<span className="text-muted-foreground">Today, 11:00</span>}>
-      <ul className="divide-y divide-white/[0.06]">
-        {items.map(({ tone, Icon, label, head, rest }, i) => (
-          <li key={label} className="ps-rise grid gap-1 py-3 first:pt-0 last:pb-0" style={{ animationDelay: `${100 + i * 90}ms` }}>
-            <span className={cn("flex items-center gap-1.5 text-[13px] font-semibold", tone === "success" ? "text-success" : "text-warning")}><Icon className="h-4 w-4" />{label}</span>
-            <p className="text-[14px] leading-relaxed text-foreground/90">{head} <span className="text-muted-foreground">{rest}</span></p>
-          </li>
-        ))}
-      </ul>
+      <div className="grid grid-cols-2 gap-2.5">
+        {tiles.map(({ tone, Icon, label, part, chip, note }, i) => {
+          const ok = tone === "success";
+          return (
+            <div key={label} className={cn("ps-rise relative overflow-hidden rounded-2xl p-3.5 ring-1 ring-inset", ok ? "bg-gradient-to-br from-success/[0.14] to-success/[0.03] ring-success/25" : "bg-gradient-to-br from-warning/[0.14] to-warning/[0.03] ring-warning/25")} style={{ animationDelay: `${100 + i * 90}ms` }}>
+              <Icon aria-hidden className={cn("pointer-events-none absolute -bottom-3 -right-2 h-16 w-16 opacity-[0.08]", ok ? "text-success" : "text-warning")} />
+              <span className={cn("flex items-center gap-1.5 text-[12px] font-semibold", ok ? "text-success" : "text-warning")}><Icon className="h-3.5 w-3.5" />{label}</span>
+              <b className="mt-2 block text-[15px] font-semibold leading-snug">{part}</b>
+              <span className={cn("mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-semibold", ok ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive")}>{chip}</span>
+              <span className="mt-1.5 block text-[12px] text-muted-foreground">{note}</span>
+            </div>
+          );
+        })}
+      </div>
       <Link to="/posture-monitor" search={{ report: "manymoments" }}
-        className="group mt-4 flex h-11 items-center justify-between rounded-xl bg-white/[0.04] px-3.5 text-[13.5px] font-semibold text-primary ring-1 ring-inset ring-white/[0.06] transition hover:bg-primary/[0.08] hover:ring-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+        className="group mt-3 flex h-11 items-center justify-between rounded-xl bg-white/[0.04] px-3.5 text-[13.5px] font-semibold text-primary ring-1 ring-inset ring-white/[0.06] transition hover:bg-primary/[0.08] hover:ring-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
         Tap to view detail report<ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
       </Link>
       <Disclaimer quiet className="mt-3" />
