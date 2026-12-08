@@ -559,9 +559,23 @@
     var parts = q.split("&").filter(Boolean).map(function (kv) { return kv.replace(/"/g, ""); }).sort();
     return path + (parts.length ? "?" + parts.join("&") : "");
   }
+  // tab routes without a demo param show their default state
+  var ALIAS = { "/": "/?demo=today", "/workout": "/workout?demo=today", "/?new=1": "/?demo=fresh", "/?empty=1": "/?demo=none", "/workout?new=1": "/workout?demo=fresh", "/workout?empty=1": "/workout?demo=none" };
   function markActive(path) {
-    var want = norm(path);
-    document.querySelectorAll("#screens button").forEach(function (b) { b.classList.toggle("on", norm(b.dataset.path) === want); });
+    var want = norm(path); if (ALIAS[want]) want = norm(ALIAS[want]);
+    var btns = Array.prototype.slice.call(document.querySelectorAll("#screens button"));
+    var hit = btns.filter(function (b) { return norm(b.dataset.path) === want; })[0];
+    if (!hit) {
+      // closest entry: same page, every one of its params present in the current URL (most params wins)
+      var wp = want.split("?"), wq = (wp[1] || "").split("&").filter(Boolean), best = -1;
+      btns.forEach(function (b) {
+        var bp = norm(b.dataset.path).split("?"); if (bp[0] !== wp[0]) return;
+        var bq = (bp[1] || "").split("&").filter(Boolean);
+        if (bq.every(function (x) { return wq.indexOf(x) >= 0; }) && bq.length > best) { best = bq.length; hit = b; }
+      });
+    }
+    btns.forEach(function (b) { b.classList.toggle("on", b === hit); });
+    if (hit) hit.scrollIntoView({ block: "nearest" });
   }
   window.addEventListener("message", function (e) {
     var m = e.data;
