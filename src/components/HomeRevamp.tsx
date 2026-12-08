@@ -106,24 +106,19 @@ function Highlights() {
   // each highlight: a coloured mark, the headline sentence up front, the follow-up quieter — same words, easier to skim
   const items = [
     { tone: "success", Icon: TrendingUp, label: "Improvement",
-      head: <>Your shoulders &amp; upper back are back to <span className="rounded-md bg-success/15 px-1 py-px font-semibold text-success">Balanced</span>, better than usual.</>,
+      head: <>Your shoulders &amp; upper back are back to <span className="font-medium text-success">Balanced</span>, better than usual.</>,
       rest: <>Keep those habits going.</> },
     { tone: "warning", Icon: TriangleAlert, label: "Needs care",
       head: <>Your head &amp; neck need the most care in your latest check.</>,
-      rest: <>You logged head &amp; neck pain at <b className="font-semibold text-destructive">7/10</b>.</> },
+      rest: <>You logged head &amp; neck pain at <span className="font-medium text-destructive">7/10</span>.</> },
   ] as const;
   return (
     <Card title="Posture Highlights" icon={Activity} aside={<span className="text-muted-foreground">Today, 11:00</span>}>
-      <ul className="relative grid gap-4">
+      <ul className="divide-y divide-white/[0.06]">
         {items.map(({ tone, Icon, label, head, rest }, i) => (
-          <li key={label} className="ps-rise flex gap-3.5" style={{ animationDelay: `${100 + i * 90}ms` }}>
-            <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ring-1 ring-inset",
-              tone === "success" ? "bg-success/[0.14] text-success ring-success/25" : "bg-warning/[0.14] text-warning ring-warning/30")}><Icon className="h-5 w-5" /></span>
-            <div className="min-w-0 pt-0.5">
-              <span className={cn("text-[11px] font-semibold uppercase tracking-[0.14em]", tone === "success" ? "text-success" : "text-warning")}>{label}</span>
-              <p className="mt-0.5 text-[15px] font-medium leading-snug text-foreground">{head}</p>
-              <p className="mt-1 text-[13px] text-muted-foreground">{rest}</p>
-            </div>
+          <li key={label} className="ps-rise grid gap-1 py-3 first:pt-0 last:pb-0" style={{ animationDelay: `${100 + i * 90}ms` }}>
+            <span className={cn("flex items-center gap-1.5 text-[13px] font-semibold", tone === "success" ? "text-success" : "text-warning")}><Icon className="h-4 w-4" />{label}</span>
+            <p className="text-[14px] leading-relaxed text-foreground/90">{head} <span className="text-muted-foreground">{rest}</span></p>
           </li>
         ))}
       </ul>
