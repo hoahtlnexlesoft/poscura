@@ -95,7 +95,14 @@ function AuthGate() {
   const isLogin = location.pathname === "/login";
 
   // only the four main tabs show the nav; every sub page hides it
-  const isSub = !["/", "/posture-monitor", "/workout", "/community"].includes(location.pathname);
+  // detail pages that live on a tab's route behind a search param count as sub pages too
+  const sp = (location.search ?? {}) as Record<string, unknown>;
+  const DETAIL: Record<string, string[]> = {
+    "/workout": ["results", "exercises", "exercise", "session", "schedule", "evaluate", "view"],
+    "/posture-monitor": ["report"],
+  };
+  const isDetail = (DETAIL[location.pathname] ?? []).some((k) => sp[k] != null && sp[k] !== "");
+  const isSub = isDetail || !["/", "/posture-monitor", "/workout", "/community"].includes(location.pathname);
   useEffect(() => {
     const el = document.documentElement;
     if (isSub) el.dataset.sub = "1"; else delete el.dataset.sub;
