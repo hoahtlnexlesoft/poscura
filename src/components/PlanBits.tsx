@@ -298,12 +298,15 @@ export function WeekGrid({ week }: { week: number }) {
   const start = new Date(2026, 11, 7 + (w - week) * 7);
   const day = (i: number) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
   const end = day(6);
+  // demo data shows every state: earlier days done with the odd miss, today part-way through, later days upcoming
+  const TODAY = 1; // Tue 8 Dec
   const slot = (d: number, t: number): Slot => {
-    if (w > week || (w === week && d > 0)) return "upcoming";
-    if (w === week) return "progress";
-    return (d * 3 + t + w) % 7 === 0 ? "missed" : "done";
+    if (w > week || (w === week && d > TODAY)) return "upcoming";
+    if (w === week && d === TODAY) return t === 0 ? "done" : t === 1 ? "progress" : "upcoming";
+    if (w === week) return t === 1 ? "missed" : "done";
+    return (d * 3 + t + w) % 5 === 0 ? "missed" : "done";
   };
-  const [sel, setSel] = useState(0);
+  const [sel, setSel] = useState(TODAY);
   const DOT: Record<Slot, string> = { done: "bg-success", progress: "bg-primary", missed: "bg-destructive", upcoming: "bg-white/20" };
   const ICON: Record<Slot, React.ReactNode> = {
     done: <Check className="h-3.5 w-3.5" strokeWidth={3} />, progress: <Play className="ml-px h-3 w-3 fill-current" />,
@@ -323,7 +326,7 @@ export function WeekGrid({ week }: { week: number }) {
       {/* day strip: date + one dot per session, tap a day to see its times */}
       <div role="tablist" aria-label="Days" className="grid grid-cols-7 gap-1 rounded-2xl bg-white/[0.025] p-1 ring-1 ring-inset ring-white/[0.06]">
         {WEEK_DAYS.map((d, i) => {
-          const today = w === week && i === 0, on = sel === i;
+          const today = w === week && i === TODAY, on = sel === i;
           return (
             <button key={d} role="tab" aria-selected={on} onClick={() => setSel(i)}
               className={cn("grid justify-items-center gap-1 rounded-xl py-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
