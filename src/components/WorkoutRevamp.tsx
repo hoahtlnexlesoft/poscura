@@ -16,7 +16,7 @@ import { Card, StartPlanDialog } from "@/components/PostureSummary";
 import { PoseScan } from "@/components/PoseScan";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
-  Bar, FocusNote, HistoryList, PLAN, PlanHead, PlanTag, SUGGESTED_META, ReadyBar, RecheckRow, SessionList, StatTiles, UP_NEXT, UpNext, WHY, WeekGrid, WhyPlan, gradBtn, ghostBtn, linkCls,
+  Bar, FocusNote, HistoryList, PLAN, PlanHead, PlanTag, ReadyBar, RecheckRow, SessionList, StatTiles, UP_NEXT, UpNext, WHY, WeekGrid, WhyPlan, gradBtn, ghostBtn, linkCls,
 } from "@/components/PlanBits";
 
 export type WorkoutState = "fresh" | "none" | "today" | "rest" | "mid" | "final";
@@ -51,7 +51,7 @@ export function WorkoutRevamp({ state: initial = "today" }: { state?: WorkoutSta
       </div>
       <div className="space-y-4">
         {state !== "none" && <Sessions r={RUN[state]} onChange={() => setAskTime(true)} />}
-        <Card title="Workout History" icon={History} aside={<span className="text-muted-foreground">4 past workouts</span>}>
+        <Card title="Workout History" icon={History} aside={<span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[11.5px] font-semibold tabular-nums text-muted-foreground">4</span>}>
           <HistoryList />
         </Card>
       </div>
@@ -104,8 +104,8 @@ function Suggested({ onStart }: { onStart: () => void }) {
   const navigate = useNavigate();
   return (
     <Card title="Suggested workout" icon={Sparkles} aside={<PlanTag />}>
-      <PlanHead meta={SUGGESTED_META} desc={PLAN.desc} />
-      <div className="mt-3"><WhyPlan bullets={[WHY.pain, WHY.check, WHY.moves]} from="From your check today, 11:00" /></div>
+      <PlanHead meta="4 weeks · 4 exercises" desc={PLAN.desc} />
+      <div className="mt-3"><WhyPlan collapsible bullets={[WHY.pain, WHY.check, WHY.moves]} from="Today's check, 11:00" /></div>
       <button onClick={() => navigate({ to: "/workout", search: { exercises: "true" } })} className={cn(ghostBtn, "group mt-3 h-11 w-full text-[14px]")}>Exercise details<ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></button>
       <ReadyBar onStart={onStart} />
     </Card>
@@ -137,7 +137,7 @@ function Current({ r, onReschedule, onCancel }: { r: Running; onReschedule: () =
       </DropdownMenu>
     }>
       <PlanHead meta={r.sub} desc="Built for your head & neck." />
-      <div className="mt-3"><WhyPlan collapsible bullets={[WHY.pain, WHY.moves]} from="From your check on Nov 3" /></div>
+      <div className="mt-3"><WhyPlan collapsible bullets={[WHY.pain, WHY.moves]} from="Check on Nov 3" /></div>
       <div className="mt-3"><StatTiles done={r.done} total={546} pct={r.pct} /></div>
       <FocusNote className="mt-3" title="Focus: Head & Neck"
         action={<button onClick={() => navigate({ to: "/workout", search: { results: "current" } })} className={cn(linkCls, "shrink-0 text-[12.5px]")}>See results<ChevronRight className="h-3.5 w-3.5" /></button>}>

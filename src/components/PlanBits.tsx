@@ -171,11 +171,11 @@ export function FocusNote({ title, action, children, className }: { title?: Reac
 }
 
 /* ---------- the suggested / current plan ---------- */
-export const PLAN = { name: "Neck Relief", tag: "Neck posture issues", desc: "Short daily moves that ease neck strain and bring your head back over your shoulders." };
+export const PLAN = { name: "Neck Relief", tag: "Neck posture issues", desc: "Short daily moves to ease neck strain." };
 export const WHY = {
-  pain: "Your head & neck hurt (7/10), so we start there to ease it first.",
-  check: "That check: your head & neck spent the longest at serious angles (1 h 5 min).",
-  moves: "Most exercises ease your neck bend, and a few help your head tilt and head forward too.",
+  pain: "Head & neck pain 7/10, so we start there.",
+  check: "Longest at serious angles: head & neck (1 h 5 min).",
+  moves: "Eases neck bend, plus head tilt and head forward.",
 };
 
 /* plan identity: gradient tile, name and a meta line, with an optional description and footer inside the same panel */
@@ -215,7 +215,7 @@ export function PlanTag() {
 }
 
 /* reason kind → its mark: pain, time at serious angles, or the exercises */
-const whyMark = (b: string) => /hurt/i.test(b) ? [HeartPulse, "bg-destructive/[0.12] text-destructive", "ring-destructive/30"] as const
+const whyMark = (b: string) => /pain|hurt/i.test(b) ? [HeartPulse, "bg-destructive/[0.12] text-destructive", "ring-destructive/30"] as const
   : /serious angles/i.test(b) ? [Timer, "bg-warning/[0.12] text-warning", "ring-warning/30"] as const
   : [Dumbbell, "bg-primary/[0.12] text-primary", "ring-primary/30"] as const;
 /* collapsible: starts folded to one row (title + the reasons' marks), tap to read — same copy, less to scan */
@@ -363,10 +363,10 @@ export function WeekGrid({ week }: { week: number }) {
 
 /* ---------- history ---------- */
 export const HISTORY = [
-  { name: "Back Basics", result: "+13 points · pain 6 → 3", dates: "Sep 14 – Oct 12", pct: 91 },
-  { name: "Desk Reset", result: "+7 points · pain 5 → 4", dates: "Aug 16 – Aug 30", pct: 100 },
-  { name: "Shoulder Reset", result: "+3 points · pain 5 → 4", dates: "Jul 20 – Aug 2", pct: 43 },
-  { name: "Neck Mobility", result: "No result: no final re-check", dates: "Jun 27 – Jul 8", pct: 43 },
+  { name: "Back Basics", points: 13, pain: "6 → 3", dates: "Sep 14 – Oct 12", pct: 91 },
+  { name: "Desk Reset", points: 7, pain: "5 → 4", dates: "Aug 16 – Aug 30", pct: 100 },
+  { name: "Shoulder Reset", points: 3, pain: "5 → 4", dates: "Jul 20 – Aug 2", pct: 43 },
+  { name: "Neck Mobility", points: null, pain: null, dates: "Jun 27 – Jul 8", pct: 43 },
 ];
 export function HistoryList() {
   const navigate = useNavigate();
@@ -377,22 +377,33 @@ export function HistoryList() {
         return (
           <li key={h.name}>
             <button onClick={() => navigate({ to: "/workout", search: { results: "back-basics" } })}
-              className="group flex w-full items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3 pl-3.5 text-left transition hover:border-white/[0.14] hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
-              {/* completion ring */}
-              <span className="relative h-11 w-11 shrink-0" aria-hidden>
-                <svg viewBox="0 0 44 44" className="h-full w-full -rotate-90">
-                  <circle cx="22" cy="22" r="18" fill="none" stroke="rgb(255 255 255 / 0.08)" strokeWidth="4" />
-                  <circle cx="22" cy="22" r="18" fill="none" stroke={`var(--color-${ok ? "success" : "warning"})`} strokeWidth="4" strokeLinecap="round" strokeDasharray={`${(h.pct / 100) * 113.1} 113.1`} />
+              aria-label={`${h.name}, ${h.pct}% completed${h.points != null ? `, +${h.points} points, pain ${h.pain}` : ", no final re-check"}, ${h.dates}`}
+              className="group flex w-full items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3 pl-3 text-left transition hover:border-white/[0.14] hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+              {/* completion ring with the % inside */}
+              <span className="relative grid h-11 w-11 shrink-0 place-items-center" aria-hidden>
+                <svg viewBox="0 0 44 44" className="absolute inset-0 h-full w-full -rotate-90">
+                  <circle cx="22" cy="22" r="19" fill="none" stroke="rgb(255 255 255 / 0.08)" strokeWidth="3" />
+                  <circle cx="22" cy="22" r="19" fill="none" stroke={`var(--color-${ok ? "success" : "warning"})`} strokeWidth="3" strokeLinecap="round" strokeDasharray={`${(h.pct / 100) * 119.4} 119.4`} />
                 </svg>
+                <span className={cn("text-[11px] font-semibold tabular-nums", ok ? "text-success" : "text-warning")}>{h.pct}%</span>
               </span>
-              <span className="min-w-0 flex-1">
+              <span className="min-w-0 flex-1" aria-hidden>
                 <span className="block truncate text-[14.5px] font-semibold">{h.name}</span>
-                <span className="block truncate text-[12.5px] text-foreground/75">{h.result}</span>
-                <span className="block text-[11.5px] text-muted-foreground">{h.dates}</span>
+                <span className="block truncate text-[12px] text-muted-foreground">{h.dates}</span>
               </span>
-              <span className="shrink-0 text-right">
-                <span className={cn("block text-[17px] font-semibold tabular-nums", ok ? "text-success" : "text-warning")}>{h.pct}%</span>
-                <span className="block text-[11px] text-muted-foreground">completed</span>
+              {/* result: points gained + pain change, or a dash when there was no final re-check */}
+              <span className="shrink-0 text-right" aria-hidden>
+                {h.points != null ? (
+                  <>
+                    <span className="block text-[15px] font-semibold tabular-nums text-success">+{h.points}<span className="ml-0.5 text-[11px] font-medium text-success/70">pts</span></span>
+                    <span className="block text-[11px] tabular-nums text-muted-foreground">pain {h.pain}</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="block text-[15px] font-semibold text-muted-foreground">—</span>
+                    <span className="block text-[11px] text-muted-foreground">No re-check</span>
+                  </>
+                )}
               </span>
               <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
             </button>
