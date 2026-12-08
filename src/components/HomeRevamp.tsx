@@ -6,10 +6,11 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
-  Activity, CalendarCheck, ChevronRight, CircleCheck, Dumbbell, Gauge as GaugeIcon, HeartPulse, ListChecks, Plus, Sparkles,
+  Activity, CalendarCheck, ChevronDown, ChevronRight, CircleCheck, Dumbbell, Gauge as GaugeIcon, HeartPulse, ListChecks, Plus, Sparkles,
   TrendingUp, TriangleAlert, Video,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { PoseScan } from "@/components/PoseScan";
 import { BODY, BodyMap, Card, Gauge, band, StartPlanDialog } from "@/components/PostureSummary";
 import {
@@ -172,8 +173,10 @@ const LOGS = [
 ];
 function HowYouFeel() {
   const navigate = useNavigate();
+  const [logsOpen, setLogsOpen] = useState(false);
   return (
     <Card title="How you feel" icon={HeartPulse}>
+      <PainLogsDialog open={logsOpen} onOpenChange={setLogsOpen} />
       <ul className="grid gap-3">
         {LOGS.map((l) => {
           const hi = l.v >= 6;
@@ -189,7 +192,7 @@ function HowYouFeel() {
           );
         })}
       </ul>
-      <Link to="/discomfort" className={cn(linkCls, "mt-3 text-[13.5px]")}>See all logs<ChevronRight className="h-4 w-4" /></Link>
+      <button type="button" onClick={() => setLogsOpen(true)} className={cn(linkCls, "mt-3 text-[13.5px]")}>See all logs<ChevronRight className="h-4 w-4" /></button>
       <div className="mt-3.5 rounded-2xl border border-white/[0.07] bg-white/[0.03] p-3.5">
         <span className="text-[12px] text-muted-foreground">Pain you logged · today 08:50</span>
         <p className="mt-1 text-[13.5px] leading-relaxed text-foreground/90">Run a check to see how your posture affects your head &amp; neck.</p>
@@ -255,5 +258,61 @@ function PainFigure() {
         </g>
       ))}
     </svg>
+  );
+}
+
+/* "See all logs": the last 7 days count; older logs fold away (as in the revamp) */
+const LOG_GROUPS = [
+  { day: "Today", rows: [{ t: "08:50", part: "Head & Neck", v: 7 }] },
+  { day: "Yesterday", rows: [{ t: "19:00", part: "Lower back", v: 2 }] },
+];
+const OLDER = [{ day: "Mon, Nov 23", rows: [{ t: "08:20", part: "Head & Neck", v: 8 }, { t: "", part: "Lower back", v: 2 }] }];
+function PainRow({ t, part, v, muted }: { t: string; part: string; v: number; muted?: boolean }) {
+  const hi = v >= 6;
+  return (
+    <li className={cn("flex items-center gap-3 py-2", muted && "opacity-60")}>
+      <span className="w-11 shrink-0 text-[12.5px] tabular-nums text-muted-foreground">{t}</span>
+      <b className="min-w-0 flex-1 truncate text-[14px] font-semibold">{part}</b>
+      <span className="h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-white/[0.08]"><span className={cn("block h-full rounded-full", hi ? "bg-destructive" : "bg-primary")} style={{ width: `${v * 10}%` }} /></span>
+      <span className={cn("w-10 shrink-0 text-right text-[14px] font-semibold tabular-nums", hi ? "text-destructive" : "text-primary")}>{v}/10</span>
+    </li>
+  );
+}
+function PainLogsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+  const navigate = useNavigate();
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-[420px] gap-0 rounded-[28px] border-white/[0.08] bg-[#0e1524] p-0">
+        <div className="px-5 pb-2 pt-6 text-center">
+          <DialogTitle className="text-[17px] font-semibold">Your pain logs</DialogTitle>
+          <DialogDescription className="mt-1 text-[12.5px] text-muted-foreground">The last 7 days count for your care area and plan.</DialogDescription>
+        </div>
+        <div className="max-h-[50dvh] overflow-y-auto px-5">
+          {LOG_GROUPS.map((g) => (
+            <section key={g.day} className="pt-3">
+              <h3 className="text-[12px] font-semibold text-muted-foreground">{g.day}</h3>
+              <ul>{g.rows.map((r) => <PainRow key={r.part + r.t} {...r} />)}</ul>
+            </section>
+          ))}
+          <details className="group my-3 rounded-2xl bg-white/[0.04] ring-1 ring-inset ring-white/[0.06]">
+            <summary className="flex h-12 cursor-pointer list-none items-center gap-2 px-3.5 text-[13.5px] [&::-webkit-details-marker]:hidden">
+              <b className="font-semibold">Older logs ({OLDER.reduce((n, g) => n + g.rows.length, 0)})</b><span className="text-muted-foreground">· no longer counted</span>
+              <ChevronDown className="ml-auto h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="px-3.5 pb-2">
+              {OLDER.map((g) => (
+                <section key={g.day}>
+                  <h3 className="text-[12px] font-semibold text-muted-foreground">{g.day}</h3>
+                  <ul>{g.rows.map((r) => <PainRow key={r.part + r.t} {...r} muted />)}</ul>
+                </section>
+              ))}
+            </div>
+          </details>
+        </div>
+        <div className="border-t border-white/[0.06] p-4">
+          <button onClick={() => { onOpenChange(false); navigate({ to: "/discomfort" }); }} className={cn(gradBtn, "h-12 w-full text-[15px]")}><Plus className="h-4 w-4" />Log discomfort</button>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
