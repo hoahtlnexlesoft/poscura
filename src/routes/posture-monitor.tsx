@@ -26,8 +26,10 @@ const SESSION_SECONDS = 40 * 60;
 function PostureMonitor() {
   const search = Route.useSearch() as { report?: string };
   const desk = useDesk();
-  if (desk) return <DeskPostureMonitor initialReport={search.report} />;
-  return <MobilePostureMonitor />;
+  // the report param decides what this page opens on, so changing it (e.g. monitor → a report, or one report → another) starts fresh
+  const k = search.report ?? "monitor";
+  if (desk) return <DeskPostureMonitor key={k} initialReport={search.report} />;
+  return <MobilePostureMonitor key={k} />;
 }
 
 function MobilePostureMonitor() {
