@@ -43,10 +43,12 @@ function OnboardingPage() {
   };
 
   return (
-    <div className="relative mx-auto w-full pb-24 fold:grid fold:max-w-[980px] fold:grid-cols-[minmax(240px,0.8fr)_1.4fr] land:grid-cols-2 fold:items-start fold:gap-8 hinge-split land:gap-x-6 fold:pb-6">
+    <div data-ob className="relative mx-auto w-full pb-24 fold:grid fold:max-w-[980px] desk:max-w-[1080px] fold:grid-cols-[minmax(240px,0.8fr)_1.4fr] land:grid-cols-2 fold:items-start fold:gap-8 hinge-split land:gap-x-6 fold:pb-6">
       {/* ---------- side / header ---------- */}
-      <aside className="fold:sticky fold:top-4 fold:glass-card fold:p-5">
-        <div className="flex items-center justify-between">
+      <aside className="relative fold:sticky fold:top-4 fold:flex fold:min-h-[calc(100dvh-2rem)] fold:flex-col fold:overflow-hidden fold:glass-card fold:p-7">
+        <div aria-hidden className="pointer-events-none absolute -left-24 -top-28 hidden h-72 w-72 rounded-full bg-primary/15 blur-3xl fold:block" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-32 -right-20 hidden h-72 w-72 rounded-full bg-secondary/10 blur-3xl fold:block" />
+        <div className="relative flex items-center justify-between">
           <div className="flex items-center gap-2">
             <img src={logo} alt="" className="h-8 w-8" />
             <span className="text-[15px] font-semibold tracking-tight">Poscura</span>
@@ -61,47 +63,56 @@ function OnboardingPage() {
           ))}
         </div>
 
-        <h1 className="mt-5 text-[26px] font-bold leading-tight tracking-tight fold:mt-6 fold:text-[28px]">
+        <h1 className="relative mt-5 text-[26px] font-bold leading-tight tracking-tight fold:mt-10 fold:text-[32px] fold:leading-[1.1]">
           {step === 1 ? (
             <>Welcome to <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Poscura</span></>
           ) : (
             "Tracking preferences"
           )}
         </h1>
-        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+        <p className="relative mt-1.5 text-sm leading-relaxed text-muted-foreground fold:mt-3 fold:text-[14.5px]">
           {step === 1 ? "Let's set up your profile to personalise your posture plan." : "Tell us how you'd like to track your posture."}
         </p>
 
-        {/* stepper (foldable) */}
-        <ol className="mt-6 hidden space-y-1 fold:block">
+        {/* progress + stepper (foldable) */}
+        <div className="relative mt-8 hidden fold:mt-auto fold:block fold:pt-10">
+          <div className="mb-2 flex items-center justify-between text-[12px] font-medium text-muted-foreground">
+            <span>Step {step} of 2</span>
+          </div>
+          <div className="h-1 overflow-hidden rounded-full bg-white/[0.06]">
+            <span className="block h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${step * 50}%` }} />
+          </div>
+        </div>
+        <ol className="relative mt-6 hidden fold:block">
           {STEPS.map((s, i) => {
             const n = i + 1, done = n < step, on = n === step;
             return (
-              <li key={s.title}>
+              <li key={s.title} className="relative pb-5 last:pb-0">
+                {i < STEPS.length - 1 && <span aria-hidden className={cn("absolute left-[13.5px] top-9 h-[calc(100%-2.5rem)] w-px", done ? "bg-success/60" : "bg-white/10")} />}
                 <button
                   type="button"
                   disabled={n > step}
                   onClick={() => setStep(n as 1 | 2)}
-                  className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition", on ? "bg-primary/10" : "hover:bg-white/[0.07] hover:text-foreground disabled:hover:bg-transparent")}
+                  className="group flex w-full items-start gap-3.5 text-left disabled:cursor-default"
                 >
                   <span
                     className={cn(
-                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold",
-                      done ? "bg-success text-success-foreground" : on ? "bg-gradient-to-br from-primary to-secondary text-white" : "border border-border text-muted-foreground",
+                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold transition",
+                      done ? "bg-success/15 text-success ring-1 ring-inset ring-success/40" : on ? "bg-primary text-white shadow-[0_0_0_4px_color-mix(in_oklab,var(--color-primary)_20%,transparent)]" : "text-muted-foreground ring-1 ring-inset ring-white/12",
                     )}
                   >
                     {done ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : n}
                   </span>
-                  <span className="min-w-0">
-                    <span className={cn("block text-sm font-semibold", !on && !done && "text-muted-foreground")}>{s.title}</span>
-                    <span className="block text-[11px] text-muted-foreground">{s.hint}</span>
+                  <span className="min-w-0 pt-0.5">
+                    <span className={cn("block text-[14px] font-semibold transition", on || done ? "text-foreground" : "text-muted-foreground", done && "group-hover:text-primary")}>{s.title}</span>
+                    <span className="mt-0.5 block text-[12px] text-muted-foreground">{s.hint}</span>
                   </span>
                 </button>
               </li>
             );
           })}
         </ol>
-        <p className="mt-6 hidden pl-3 text-[11px] text-muted-foreground fold:block">Takes about a minute. You can change this later in Settings.</p>
+        <p className="relative mt-8 hidden border-t border-white/[0.06] pt-5 text-[12px] leading-relaxed text-muted-foreground fold:block">Takes about a minute. You can change this later in Settings.</p>
       </aside>
 
       {/* ---------- form ---------- */}
@@ -143,13 +154,13 @@ function OnboardingPage() {
 
             <Card title="Your work day" hint="Helps us tune alerts to how long you sit.">
               <Field label="Occupation">
-                <Chips value={occupation} onChange={setOccupation} options={["Office Worker", "Student", "Driver", "Healthcare", "Other"]} />
+                <Chips value={occupation} onChange={setOccupation} options={["Office Worker", "Student", "Driver", "Healthcare", "Other"]} min={150} />
               </Field>
               <Field label="Years in role">
-                <Chips value={years} onChange={setYears} options={["Under 1 year", "1–3 years", "3–5 years", "5+ years"]} />
+                <Chips value={years} onChange={setYears} options={["Under 1 year", "1–3 years", "3–5 years", "5+ years"]} min={110} />
               </Field>
               <Field label="Hours seated per week">
-                <Chips value={hoursPerWeek} onChange={setHoursPerWeek} options={["Under 20 h", "20–40 h", "40+ h"]} />
+                <Chips value={hoursPerWeek} onChange={setHoursPerWeek} options={["Under 20 h", "20–40 h", "40+ h"]} min={92} />
               </Field>
             </Card>
           </>
@@ -170,7 +181,7 @@ function OnboardingPage() {
                       onClick={() => setDuration(d.id)}
                       className={cn(
                         "flex flex-col items-start gap-2 rounded-xl border p-3 text-left transition",
-                        on ? "border-primary bg-primary/10 shadow-[0_8px_24px_-14px] shadow-primary" : "border-border bg-card/50 hover:border-primary/40",
+                        on ? "border-transparent bg-primary/[0.12] ring-1 ring-inset ring-primary/60" : "border-transparent bg-white/[0.03] ring-1 ring-inset ring-white/[0.06] hover:bg-white/[0.05]",
                       )}
                     >
                       <Timer className={cn("h-4 w-4", on ? "text-primary" : "text-muted-foreground")} />
@@ -183,7 +194,7 @@ function OnboardingPage() {
                 })}
               </div>
               {duration === "custom" && (
-                <div className="flex items-center justify-between rounded-xl border border-border bg-card/50 px-3 py-2">
+                <div className="flex items-center justify-between rounded-xl bg-white/[0.03] px-3.5 py-2.5 ring-1 ring-inset ring-white/[0.06]">
                   <span className="text-sm text-muted-foreground">Hours per session</span>
                   <div className="flex items-center gap-3">
                     <StepBtn label="Fewer hours" onClick={() => setCustomHours((h) => Math.max(1, h - 1))}><Minus className="h-4 w-4" /></StepBtn>
@@ -221,13 +232,13 @@ function OnboardingPage() {
         )}
 
         {/* actions */}
-        <div data-ob-footer className="fixed inset-x-0 bottom-0 z-20 border-t border-border/60 bg-background/85 px-4 pb-4 pt-3 backdrop-blur-xl fold:static fold:mt-5 fold:border-0 fold:bg-transparent fold:p-0 fold:backdrop-blur-0">
-          <div className="flex justify-end gap-2">
+        <div data-ob-footer className="fixed inset-x-0 bottom-0 z-20 border-t border-border/60 bg-background/85 px-4 pb-4 pt-3 backdrop-blur-xl fold:sticky fold:inset-x-auto fold:-mx-1 fold:mt-2 fold:rounded-[22px] fold:border-0 fold:bg-gradient-to-t fold:from-background fold:from-70% fold:to-transparent fold:px-1 fold:pb-4 fold:pt-6 fold:backdrop-blur-0">
+          <div className="flex gap-3">
             {step === 2 && (
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="mr-auto flex h-11 items-center justify-center gap-1.5 rounded-xl border border-border px-4 text-sm font-medium text-muted-foreground transition hover:text-foreground"
+                className="flex h-12 items-center justify-center gap-1.5 rounded-full px-5 text-sm font-medium text-muted-foreground ring-1 ring-inset ring-white/10 transition hover:bg-white/[0.05] hover:text-foreground"
               >
                 <ArrowLeft className="h-4 w-4" /> Back
               </button>
@@ -235,9 +246,9 @@ function OnboardingPage() {
             <button
               type="button"
               onClick={next}
-              className="flex h-11 min-w-[160px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-secondary px-6 text-sm font-semibold text-white shadow-[0_10px_30px_-12px] shadow-primary transition hover:opacity-95 active:scale-[0.99]"
+              className="group flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-6 text-[15px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_12px_28px_-14px_var(--color-primary)] transition hover:brightness-110"
             >
-              {step === 1 ? "Continue" : "Start Posture Monitor"} <ArrowRight className="h-4 w-4" />
+              {step === 1 ? "Continue" : "Start Posture Monitor"} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </button>
           </div>
         </div>
@@ -247,14 +258,14 @@ function OnboardingPage() {
 }
 
 const inputCls =
-  "flex h-11 w-full rounded-xl border border-border bg-card/60 px-3.5 text-sm text-foreground placeholder:text-muted-foreground/70 outline-none transition focus:border-primary/60 focus:ring-2 focus:ring-primary/20";
+  "flex h-11 w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-3.5 text-sm text-foreground placeholder:text-muted-foreground/70 outline-none transition hover:border-white/[0.14] focus:border-primary/60 focus:bg-white/[0.05] focus:ring-4 focus:ring-primary/10";
 
 function Card({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section className="glass-card space-y-4 p-4 fold:p-5">
+    <section className="glass-card space-y-5 p-4 fold:rounded-[24px] fold:p-6">
       <div>
-        <h2 className="text-[15px] font-semibold">{title}</h2>
-        {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
+        <h2 className="text-[16px] font-semibold tracking-tight">{title}</h2>
+        {hint && <p className="mt-1 text-[12.5px] text-muted-foreground">{hint}</p>}
       </div>
       {children}
     </section>
@@ -263,8 +274,8 @@ function Card({ title, hint, children }: { title: string; hint?: string; childre
 
 function Field({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
   return (
-    <div className="space-y-1.5">
-      <label className="text-xs font-medium text-muted-foreground">
+    <div className="space-y-2">
+      <label className="text-[12.5px] font-medium text-muted-foreground">
         {label}
         {required && <span className="text-primary"> *</span>}
       </label>
@@ -284,7 +295,7 @@ function TextInput({ value, onChange, placeholder, unit, inputMode }: { value: s
 
 function Segmented({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: [string, string][] }) {
   return (
-    <div className="grid grid-cols-3 gap-1 rounded-xl border border-border bg-card/60 p-1">
+    <div className="grid grid-cols-3 gap-1 rounded-xl bg-white/[0.03] p-1 ring-1 ring-inset ring-white/[0.06]">
       {options.map(([id, label]) => (
         <button
           key={id}
@@ -292,7 +303,7 @@ function Segmented({ value, onChange, options }: { value: string; onChange: (v: 
           onClick={() => onChange(id)}
           className={cn(
             "h-9 rounded-lg text-sm font-medium transition",
-            value === id ? "bg-gradient-to-r from-primary to-secondary text-white shadow" : "text-muted-foreground hover:text-foreground",
+            value === id ? "bg-white/[0.09] text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_4px_12px_-6px_rgba(0,0,0,0.6)]" : "text-muted-foreground hover:text-foreground",
           )}
         >
           {label}
@@ -302,21 +313,25 @@ function Segmented({ value, onChange, options }: { value: string; onChange: (v: 
   );
 }
 
-function Chips({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: string[] }) {
+function Chips({ value, onChange, options, min = 120 }: { value: string; onChange: (v: string) => void; options: string[]; min?: number }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div role="radiogroup" className="flex flex-wrap gap-2">
       {options.map((o) => {
         const on = value === o;
         return (
           <button
             key={o}
             type="button"
+            role="radio"
+            aria-checked={on}
             onClick={() => onChange(o)}
+            style={{ flex: `1 1 ${min}px` }}
             className={cn(
-              "h-9 rounded-full border px-3.5 text-[13px] font-medium transition",
-              on ? "border-primary bg-primary/15 text-primary" : "border-border bg-card/50 text-muted-foreground hover:text-foreground",
+              "relative flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-[13.5px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
+              on ? "bg-primary/[0.12] text-foreground ring-1 ring-inset ring-primary/60" : "bg-white/[0.03] text-muted-foreground ring-1 ring-inset ring-white/[0.06] hover:bg-white/[0.05] hover:text-foreground",
             )}
           >
+            {on && <Check className="h-3.5 w-3.5 shrink-0 text-primary" strokeWidth={3} />}
             {o}
           </button>
         );

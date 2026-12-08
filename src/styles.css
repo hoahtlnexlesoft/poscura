@@ -40,6 +40,10 @@
 /* desktop app: keeps the desktop UI at any window width (Slack-style); one column when narrow */
 html[data-desktop] .hinge-split { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; column-gap: 28px !important; }
 @media (max-width: 899px) { html[data-desktop] .hinge-split { grid-template-columns: minmax(0, 1fr) !important; row-gap: 20px !important; } }
+/* onboarding: intro panel narrower than the form on desktop */
+@media (min-width: 1200px) { .hinge-split[data-ob] { grid-template-columns: minmax(0, 380px) minmax(0, 1fr) !important; } }
+html[data-desktop] .hinge-split[data-ob] { grid-template-columns: minmax(0, 380px) minmax(0, 1fr) !important; }
+@media (max-width: 899px) { html[data-desktop] .hinge-split[data-ob] { grid-template-columns: minmax(0, 1fr) !important; } }
 
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
