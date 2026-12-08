@@ -1,9 +1,9 @@
 /* Pieces shared by the revamped Home and Workout pages: today's sessions, plan stats, the suggested plan,
  * the week grid and the workout history. All copy comes from the approved revamp screens. */
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
-  Check, ChevronLeft, ChevronRight, Dumbbell, HeartPulse, Lightbulb, Play, RefreshCw, Sparkles, Tag, Target, Timer, TrendingDown, TrendingUp,
+  ChevronDown, Check, ChevronLeft, ChevronRight, Dumbbell, HeartPulse, Lightbulb, Play, RefreshCw, Sparkles, Tag, Target, Timer, TrendingDown, TrendingUp,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -150,6 +150,12 @@ export function ImprovementTiles() {
   );
 }
 
+/* "… (32 min)." → the figure as a small chip; the words stay exactly as written */
+function emphMin(c: React.ReactNode) {
+  if (typeof c !== "string") return c;
+  const m = c.match(/^(.*)\((\d+\s*min)\)(.*)$/s);
+  return m ? <>{m[1]}<span className="inline-flex items-center rounded-md bg-warning/[0.12] px-1 py-px text-[12.5px] font-semibold tabular-nums text-warning">({m[2]})</span>{m[3]}</> : c;
+}
 export function FocusNote({ title, action, children, className }: { title?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
   if (!title) return (
     <div className={cn("flex items-start gap-2.5 rounded-2xl border border-success/25 bg-success/[0.06] p-3 text-[13.5px] leading-relaxed text-foreground/90", className)}>
@@ -159,7 +165,7 @@ export function FocusNote({ title, action, children, className }: { title?: Reac
   return (
     <div className={cn("rounded-2xl border border-success/25 bg-success/[0.06] p-3 text-[13.5px] leading-relaxed text-foreground/90", className)}>
       <div className="flex items-center gap-2"><Sparkles className="h-4 w-4 shrink-0 text-success" /><b className="min-w-0 flex-1 font-semibold text-success">{title}</b>{action}</div>
-      <p className="mt-1">{children}</p>
+      <p className="mt-1">{emphMin(children)}</p>
     </div>
   );
 }
@@ -208,23 +214,51 @@ export function PlanTag() {
   return <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/[0.06] px-2.5 py-1 text-[11.5px] text-muted-foreground"><Tag className="h-3 w-3" />{PLAN.tag}</span>;
 }
 
-export function WhyPlan({ bullets, from }: { bullets: string[]; from?: string }) {
+/* reason kind → its mark: pain, time at serious angles, or the exercises */
+const whyMark = (b: string) => /hurt/i.test(b) ? [HeartPulse, "bg-destructive/[0.12] text-destructive", "ring-destructive/30"] as const
+  : /serious angles/i.test(b) ? [Timer, "bg-warning/[0.12] text-warning", "ring-warning/30"] as const
+  : [Dumbbell, "bg-primary/[0.12] text-primary", "ring-primary/30"] as const;
+/* collapsible: starts folded to one row (title + the reasons' marks), tap to read — same copy, less to scan */
+export function WhyPlan({ bullets, from, collapsible = false }: { bullets: string[]; from?: string; collapsible?: boolean }) {
+  const [open, setOpen] = useState(!collapsible);
+  const id = useId();
+  const head = (
+    <>
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/[0.12] text-primary" aria-hidden><Lightbulb className="h-3.5 w-3.5" /></span>
+      <span className="min-w-0 flex-1 text-[13.5px] font-semibold">Why this plan</span>
+    </>
+  );
   return (
-    <div className="rounded-2xl border border-white/[0.08] bg-gradient-to-br from-white/[0.035] to-transparent p-3.5">
-      <div className="flex items-center gap-2 text-[13.5px] font-semibold"><Lightbulb className="h-4 w-4 text-primary" />Why this plan</div>
-      <ul className="mt-2.5 grid gap-2.5">
-        {bullets.map((b, i) => {
-          // the reason's kind picks its mark: pain, time at serious angles, or the exercises
-          const [Icon, tone] = /hurt/i.test(b) ? [HeartPulse, "bg-destructive/[0.12] text-destructive"] : /serious angles/i.test(b) ? [Timer, "bg-warning/[0.12] text-warning"] : [Dumbbell, "bg-primary/[0.12] text-primary"];
-          return (
-            <li key={b} className="ps-rise flex gap-2.5 text-[13px] leading-relaxed text-foreground/85" style={{ animationDelay: `${80 + i * 70}ms` }}>
-              <span className={cn("mt-px flex h-7 w-7 shrink-0 items-center justify-center rounded-lg", tone)} aria-hidden><Icon className="h-3.5 w-3.5" /></span>
-              <span className="pt-0.5">{b}</span>
-            </li>
-          );
-        })}
-      </ul>
-      {from && <Link to="/posture-monitor" search={{ report: "painsharp" }} className={cn(linkCls, "mt-2.5 text-[13px]")}>{from}<ChevronRight className="h-3.5 w-3.5" /></Link>}
+    <div className={cn("rounded-2xl border border-white/[0.08] bg-gradient-to-br from-white/[0.035] to-transparent transition-colors", collapsible ? "p-1.5" : "p-3.5", collapsible && open && "border-white/[0.12]")}>
+      {collapsible ? (
+        <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}
+          className="flex w-full items-center gap-2.5 rounded-xl p-2 text-left transition hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+          {head}
+          {/* the reasons' marks, stacked — fade out when the list itself is showing */}
+          <span className={cn("flex -space-x-1.5 transition-opacity", open && "opacity-0")} aria-hidden>
+            {bullets.map((b) => { const [Icon, tone, ring] = whyMark(b); return <span key={b} className={cn("grid h-6 w-6 place-items-center rounded-full bg-[#121a2b] ring-2", ring)}><span className={cn("grid h-full w-full place-items-center rounded-full", tone)}><Icon className="h-3 w-3" /></span></span>; })}
+          </span>
+          <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-300", open && "rotate-180")} aria-hidden />
+        </button>
+      ) : <div className="flex items-center gap-2 text-[13.5px] font-semibold"><Lightbulb className="h-4 w-4 text-primary" />Why this plan</div>}
+      <div id={id} className={cn("grid transition-[grid-template-rows,opacity] duration-300 ease-out", open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")} inert={!open || undefined}>
+        <div className="overflow-hidden">
+          <div className={collapsible ? "px-2 pb-2" : undefined}>
+            <ul className="mt-2.5 grid gap-2.5">
+              {bullets.map((b, i) => {
+                const [Icon, tone] = whyMark(b);
+                return (
+                  <li key={b} className="ps-rise flex gap-2.5 text-[13px] leading-relaxed text-foreground/85" style={{ animationDelay: `${80 + i * 70}ms` }}>
+                    <span className={cn("mt-px flex h-7 w-7 shrink-0 items-center justify-center rounded-lg", tone)} aria-hidden><Icon className="h-3.5 w-3.5" /></span>
+                    <span className="pt-0.5">{b}</span>
+                  </li>
+                );
+              })}
+            </ul>
+            {from && <Link to="/posture-monitor" search={{ report: "painsharp" }} className={cn(linkCls, "mt-2.5 text-[13px]")}>{from}<ChevronRight className="h-3.5 w-3.5" /></Link>}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

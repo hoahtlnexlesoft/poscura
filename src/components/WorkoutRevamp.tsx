@@ -137,7 +137,7 @@ function Current({ r, onReschedule, onCancel }: { r: Running; onReschedule: () =
       </DropdownMenu>
     }>
       <PlanHead meta={r.sub} desc="Built for your head & neck." />
-      <div className="mt-3"><WhyPlan bullets={[WHY.pain, WHY.moves]} from="From your check on Nov 3" /></div>
+      <div className="mt-3"><WhyPlan collapsible bullets={[WHY.pain, WHY.moves]} from="From your check on Nov 3" /></div>
       <div className="mt-3"><StatTiles done={r.done} total={546} pct={r.pct} /></div>
       <FocusNote className="mt-3" title="Focus: Head & Neck"
         action={<button onClick={() => navigate({ to: "/workout", search: { results: "current" } })} className={cn(linkCls, "shrink-0 text-[12.5px]")}>See results<ChevronRight className="h-3.5 w-3.5" /></button>}>
