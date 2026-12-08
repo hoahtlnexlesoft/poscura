@@ -13,9 +13,9 @@ export const ghostBtn =
   "inline-flex items-center justify-center gap-2 rounded-full border border-white/[0.10] bg-white/[0.02] font-semibold text-foreground/90 transition hover:border-white/20 hover:bg-white/[0.05] hover:text-foreground active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60";
 export const linkCls = "inline-flex items-center gap-1 rounded-md font-semibold text-primary transition hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 [&_svg]:transition-transform hover:[&_svg]:translate-x-0.5";
 
-export function Disclaimer({ className }: { className?: string }) {
+export function Disclaimer({ className, quiet }: { className?: string; quiet?: boolean }) {
   return (
-    <p className={cn("rounded-xl border border-dashed border-white/20 px-4 py-2.5 text-center text-xs leading-relaxed text-muted-foreground", className)}>
+    <p className={cn(quiet ? "px-1 text-[11.5px] leading-relaxed text-muted-foreground/80" : "rounded-xl border border-dashed border-white/20 px-4 py-2.5 text-center text-xs leading-relaxed text-muted-foreground", className)}>
       For wellness and habit awareness only. Based on{" "}
       <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline-offset-2 hover:underline">MediaPipe Pose</a> and{" "}
       <a href="https://en.wikipedia.org/wiki/Photogrammetry" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline-offset-2 hover:underline">Digital Photogrammetry</a> research.

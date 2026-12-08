@@ -95,20 +95,35 @@ function Fresh() {
 
 /* ---------- highlights ---------- */
 function Highlights() {
+  // each highlight: a coloured mark, the headline sentence up front, the follow-up quieter — same words, easier to skim
+  const items = [
+    { tone: "success", Icon: TrendingUp, label: "Improvement",
+      head: <>Your shoulders &amp; upper back are back to <span className="rounded-md bg-success/15 px-1 py-px font-semibold text-success">Balanced</span>, better than usual.</>,
+      rest: <>Keep those habits going.</> },
+    { tone: "warning", Icon: TriangleAlert, label: "Needs care",
+      head: <>Your head &amp; neck need the most care in your latest check.</>,
+      rest: <>You logged head &amp; neck pain at <b className="font-semibold text-destructive">7/10</b>.</> },
+  ] as const;
   return (
     <Card title="Posture Highlights" icon={Activity} aside={<span className="text-muted-foreground">Today, 11:00</span>}>
-      <div className="grid gap-2.5">
-        <div className="rounded-2xl border border-success/25 bg-success/[0.06] p-3.5">
-          <b className="flex items-center gap-1.5 text-[13.5px] font-semibold text-success"><TrendingUp className="h-4 w-4" />Improvement</b>
-          <p className="mt-1 text-[13.5px] leading-relaxed text-foreground/85">Your shoulders &amp; upper back are back to Balanced, better than usual. Keep those habits going.</p>
-        </div>
-        <div className="rounded-2xl border border-warning/30 bg-warning/[0.06] p-3.5">
-          <b className="flex items-center gap-1.5 text-[13.5px] font-semibold text-warning"><TriangleAlert className="h-4 w-4" />Needs care</b>
-          <p className="mt-1 text-[13.5px] leading-relaxed text-foreground/85">Your head &amp; neck need the most care in your latest check. You logged head &amp; neck pain at 7/10.</p>
-        </div>
-      </div>
-      <Link to="/posture-monitor" search={{ report: "manymoments" }} className={cn(linkCls, "mt-3 text-[13.5px]")}>Tap to view detail report<ChevronRight className="h-4 w-4" /></Link>
-      <Disclaimer className="mt-3.5" />
+      <ul className="relative grid gap-4">
+        {items.map(({ tone, Icon, label, head, rest }, i) => (
+          <li key={label} className="ps-rise flex gap-3.5" style={{ animationDelay: `${100 + i * 90}ms` }}>
+            <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ring-1 ring-inset",
+              tone === "success" ? "bg-success/[0.14] text-success ring-success/25" : "bg-warning/[0.14] text-warning ring-warning/30")}><Icon className="h-5 w-5" /></span>
+            <div className="min-w-0 pt-0.5">
+              <span className={cn("text-[11px] font-semibold uppercase tracking-[0.14em]", tone === "success" ? "text-success" : "text-warning")}>{label}</span>
+              <p className="mt-0.5 text-[15px] font-medium leading-snug text-foreground">{head}</p>
+              <p className="mt-1 text-[13px] text-muted-foreground">{rest}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <Link to="/posture-monitor" search={{ report: "manymoments" }}
+        className="group mt-4 flex h-11 items-center justify-between rounded-xl bg-white/[0.04] px-3.5 text-[13.5px] font-semibold text-primary ring-1 ring-inset ring-white/[0.06] transition hover:bg-primary/[0.08] hover:ring-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+        Tap to view detail report<ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+      </Link>
+      <Disclaimer quiet className="mt-3" />
     </Card>
   );
 }
