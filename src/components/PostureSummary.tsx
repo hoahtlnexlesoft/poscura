@@ -256,7 +256,7 @@ export const Card = ({ title, icon: Icon, aside, children, className }: { title?
     <div aria-hidden className="pointer-events-none absolute -left-16 -top-16 h-36 w-36 rounded-full bg-primary/[0.10] blur-3xl" />
     {title && (
       <h2 className="relative -mx-4 mb-3.5 flex items-center gap-2.5 border-b border-border px-4 pb-2.5 text-[15px] font-semibold text-foreground/90">
-        {Icon && <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary/25 to-secondary/10 text-primary ring-1 ring-inset ring-primary/25"><Icon className="h-[15px] w-[15px]" /></span>}
+        {Icon && <Icon className="h-[17px] w-[17px] shrink-0 text-primary" strokeWidth={2.2} aria-hidden />}
         <span className="min-w-0 flex-1 truncate">{title}</span>
         {aside && <span className="shrink-0 text-[12px] font-normal">{aside}</span>}
       </h2>

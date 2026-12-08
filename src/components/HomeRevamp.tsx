@@ -49,9 +49,9 @@ export function HomeRevamp({ state: initial = "today" }: { state?: HomeState }) 
 function Fresh() {
   const navigate = useNavigate();
   const gets = [
-    { Icon: GaugeIcon, t: "Your posture score", d: "Where your head, shoulders and spine need care." },
-    { Icon: Dumbbell, t: "A plan made for you", d: "Short daily exercises for your weakest area." },
-    { Icon: TrendingUp, t: "Progress you can see", d: "See what improves with every check." },
+    { Icon: GaugeIcon, t: "Your posture score", d: "Where your head, shoulders and spine need care.", g: "from-[#3b82f6] to-[#1d4ed8]" },
+    { Icon: Dumbbell, t: "A plan made for you", d: "Short daily exercises for your weakest area.", g: "from-[#8b5cf6] to-[#5b21b6]" },
+    { Icon: TrendingUp, t: "Progress you can see", d: "See what improves with every check.", g: "from-[#10b981] to-[#047857]" },
   ];
   return (
     <div className="mx-auto w-full max-w-md space-y-4 fold:max-w-none land:grid land:grid-cols-2 hinge-split land:items-start land:gap-x-6 land:space-y-0">
@@ -80,9 +80,9 @@ function Fresh() {
 
       <Card title="What you'll get" icon={Sparkles}>
         <ul className="grid gap-3.5">
-          {gets.map(({ Icon, t, d }, i) => (
-            <li key={t} className="ps-rise flex gap-3" style={{ animationDelay: `${120 + i * 80}ms` }}>
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/[0.12] text-primary ring-1 ring-inset ring-primary/20"><Icon className="h-[18px] w-[18px]" /></span>
+          {gets.map(({ Icon, t, d, g }, i) => (
+            <li key={t} className="ps-rise flex gap-3.5" style={{ animationDelay: `${120 + i * 80}ms` }}>
+              <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-gradient-to-br text-white shadow-[inset_0_1px_0_rgba(255,255,255,.25),0_8px_18px_-10px_rgba(0,0,0,.9)]", g)}><Icon className="h-[19px] w-[19px]" strokeWidth={2.2} /></span>
               <span className="min-w-0">
                 <b className="block text-[14px] font-semibold">{t}</b>
                 <span className="text-[13px] leading-relaxed text-muted-foreground">{d}</span>
