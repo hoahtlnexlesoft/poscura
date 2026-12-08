@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
-  Check, ChevronLeft, ChevronRight, Dumbbell, Lightbulb, Play, RefreshCw, Sparkles, Tag, Target, TrendingDown, TrendingUp,
+  Check, ChevronLeft, ChevronRight, Dumbbell, HeartPulse, Lightbulb, Play, RefreshCw, Sparkles, Tag, Target, Timer, TrendingDown, TrendingUp,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -87,17 +87,34 @@ export function SessionList({ rows = TODAY_SESSIONS }: { rows?: SessionRow[] }) 
 export function StatTiles({ done, total, pct, accuracy = 82 }: { done: number; total: number; pct: number; accuracy?: number }) {
   return (
     <div className="grid grid-cols-2 gap-2.5">
-      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3">
-        <div className="flex items-center gap-1.5 text-[12px] text-muted-foreground"><Dumbbell className="h-3.5 w-3.5" />Sessions<span className="ml-auto font-semibold text-foreground/85">{pct}%</span></div>
-        <div className="mt-1.5 text-[20px] font-semibold tabular-nums">{done}<span className="text-[13px] font-normal text-muted-foreground"> / {total}</span></div>
-        <Bar pct={pct} className="mt-2" />
+      <div className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3">
+        <Ring pct={pct} label={`${pct}%`} size={44} />
+        <div className="min-w-0">
+          <div className="flex items-center gap-1 whitespace-nowrap text-[11.5px] text-muted-foreground"><Dumbbell className="h-3.5 w-3.5 shrink-0" />Sessions</div>
+          <div className="mt-0.5 text-[19px] font-semibold leading-tight tabular-nums">{done}<span className="text-[12px] font-normal text-muted-foreground"> / {total}</span></div>
+        </div>
       </div>
-      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3">
-        <div className="flex items-center gap-1.5 text-[12px] text-muted-foreground"><Target className="h-3.5 w-3.5" />Avg accuracy</div>
-        <div className="mt-1.5 text-[20px] font-semibold tabular-nums">{accuracy}<span className="text-[13px] font-normal text-muted-foreground"> / 100</span></div>
-        <Bar pct={accuracy} className="mt-2" />
+      <div className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3">
+        <Ring pct={accuracy} label={String(accuracy)} tone="success" size={44} />
+        <div className="min-w-0">
+          <div className="flex items-center gap-1 whitespace-nowrap text-[11.5px] text-muted-foreground"><Target className="h-3.5 w-3.5 shrink-0" />Avg accuracy</div>
+          <div className="mt-0.5 text-[19px] font-semibold leading-tight tabular-nums">{accuracy}<span className="text-[12px] font-normal text-muted-foreground"> / 100</span></div>
+        </div>
       </div>
     </div>
+  );
+}
+/* small progress ring with the figure in the middle */
+export function Ring({ pct, label, tone = "primary", size = 48 }: { pct: number; label: string; tone?: "primary" | "success"; size?: number }) {
+  const r = 19, c = 2 * Math.PI * r;
+  return (
+    <span className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }} aria-hidden>
+      <svg viewBox="0 0 48 48" className="absolute inset-0 h-full w-full -rotate-90">
+        <circle cx="24" cy="24" r={r} fill="none" stroke="rgb(255 255 255 / 0.08)" strokeWidth="5" />
+        <circle cx="24" cy="24" r={r} fill="none" stroke={`var(--color-${tone})`} strokeWidth="5" strokeLinecap="round" strokeDasharray={`${(pct / 100) * c} ${c}`} className="ps-line" />
+      </svg>
+      <span className="text-[11px] font-semibold tabular-nums">{label}</span>
+    </span>
   );
 }
 export function Bar({ pct, className }: { pct: number; className?: string }) {
@@ -157,9 +174,14 @@ export const WHY = {
 
 /* plan identity: gradient tile, name and a meta line, with an optional description and footer inside the same panel */
 export function PlanHead({ meta, desc, children }: { meta: string; desc?: string; children?: React.ReactNode }) {
+  // "Week 2 of 6 · …" → a strip of week segments (done, current, ahead)
+  const m = meta.match(/Week (\d+) of (\d+)/);
+  const week = m ? [Number(m[1]), Number(m[2])] as const : null;
   return (
-    <div className="rounded-2xl border border-white/[0.08] bg-gradient-to-br from-white/[0.045] to-transparent p-3.5">
-      <div className="flex items-center gap-3">
+    <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-br from-primary/[0.10] via-white/[0.03] to-secondary/[0.06] p-3.5">
+      <div aria-hidden className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-primary/20 blur-2xl" />
+      <Dumbbell aria-hidden className="pointer-events-none absolute -bottom-5 -right-3 h-24 w-24 rotate-[-18deg] text-white/[0.04]" />
+      <div className="relative flex items-center gap-3">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-secondary text-white shadow-[0_10px_24px_-10px] shadow-primary" aria-hidden>
           <Dumbbell className="h-[22px] w-[22px]" />
         </span>
@@ -168,8 +190,15 @@ export function PlanHead({ meta, desc, children }: { meta: string; desc?: string
           <span className="mt-0.5 block text-[12.5px] text-muted-foreground">{meta}</span>
         </span>
       </div>
-      {desc && <p className="mt-3 text-[13.5px] leading-relaxed text-foreground/80">{desc}</p>}
-      {children}
+      {week && (
+        <div className="relative mt-3 flex gap-1" aria-hidden>
+          {Array.from({ length: week[1] }, (_, i) => (
+            <span key={i} className={cn("ps-bar h-1.5 flex-1 rounded-full", i < week[0] - 1 ? "bg-gradient-to-r from-primary to-secondary" : i === week[0] - 1 ? "bg-primary/45 ring-1 ring-inset ring-primary/70" : "bg-white/[0.08]")} style={{ animationDelay: `${120 + i * 60}ms` }} />
+          ))}
+        </div>
+      )}
+      {desc && <p className="relative mt-3 text-[13.5px] leading-relaxed text-foreground/80">{desc}</p>}
+      <div className="relative">{children}</div>
     </div>
   );
 }
@@ -183,10 +212,17 @@ export function WhyPlan({ bullets, from }: { bullets: string[]; from?: string })
   return (
     <div className="rounded-2xl border border-white/[0.08] bg-gradient-to-br from-white/[0.035] to-transparent p-3.5">
       <div className="flex items-center gap-2 text-[13.5px] font-semibold"><Lightbulb className="h-4 w-4 text-primary" />Why this plan</div>
-      <ul className="mt-2 grid gap-1.5">
-        {bullets.map((b) => (
-          <li key={b} className="flex gap-2 text-[13px] leading-relaxed text-foreground/80"><span className="mt-[8px] h-1 w-1 shrink-0 rounded-full bg-primary" />{b}</li>
-        ))}
+      <ul className="mt-2.5 grid gap-2.5">
+        {bullets.map((b, i) => {
+          // the reason's kind picks its mark: pain, time at serious angles, or the exercises
+          const [Icon, tone] = /hurt/i.test(b) ? [HeartPulse, "bg-destructive/[0.12] text-destructive"] : /serious angles/i.test(b) ? [Timer, "bg-warning/[0.12] text-warning"] : [Dumbbell, "bg-primary/[0.12] text-primary"];
+          return (
+            <li key={b} className="ps-rise flex gap-2.5 text-[13px] leading-relaxed text-foreground/85" style={{ animationDelay: `${80 + i * 70}ms` }}>
+              <span className={cn("mt-px flex h-7 w-7 shrink-0 items-center justify-center rounded-lg", tone)} aria-hidden><Icon className="h-3.5 w-3.5" /></span>
+              <span className="pt-0.5">{b}</span>
+            </li>
+          );
+        })}
       </ul>
       {from && <Link to="/posture-monitor" search={{ report: "painsharp" }} className={cn(linkCls, "mt-2.5 text-[13px]")}>{from}<ChevronRight className="h-3.5 w-3.5" /></Link>}
     </div>

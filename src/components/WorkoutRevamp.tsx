@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Card, StartPlanDialog } from "@/components/PostureSummary";
+import { PoseScan } from "@/components/PoseScan";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
   Bar, FocusNote, HistoryList, PLAN, PlanHead, PlanTag, SUGGESTED_META, ReadyBar, RecheckRow, SessionList, StatTiles, UP_NEXT, UpNext, WHY, WeekGrid, WhyPlan, gradBtn, ghostBtn, linkCls,
@@ -70,6 +71,9 @@ function Fresh() {
   return (
     <section className="ps-rise relative overflow-hidden rounded-[24px] border border-primary/25 bg-gradient-to-br from-primary/[0.16] via-[#0d1626] to-secondary/[0.10] p-5 land:col-span-2 land:mx-auto land:w-full land:max-w-[560px]">
       <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-primary/25 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-48 [background-image:linear-gradient(rgb(255_255_255/0.035)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.035)_1px,transparent_1px)] [background-size:24px_24px] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
+      {/* what the first check looks like */}
+      <div className="relative -mt-1 mb-3 flex h-[150px] justify-center" aria-hidden><PoseScan /></div>
       <div className="relative">
         <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">Your workout plan</span>
         <h2 className="mt-1.5 text-[22px] font-bold leading-tight tracking-tight">It starts with one check</h2>
@@ -79,7 +83,7 @@ function Fresh() {
           <span aria-hidden className="absolute bottom-5 left-[19px] top-5 w-px bg-gradient-to-b from-primary/50 via-primary/25 to-secondary/40" />
           {steps.map(({ Icon, t, d }, i) => (
             <li key={t} className="ps-rise relative flex gap-3" style={{ animationDelay: `${150 + i * 90}ms` }}>
-              <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0f1a2c] text-primary ring-1 ring-inset ring-primary/35"><Icon className="h-[17px] w-[17px]" /></span>
+              <span className={cn("relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full", i === 0 ? "bg-gradient-to-br from-primary to-secondary text-white shadow-[0_8px_20px_-8px] shadow-primary" : "bg-[#0f1a2c] text-primary ring-1 ring-inset ring-primary/35")}><Icon className="h-[17px] w-[17px]" /></span>
               <span className="min-w-0 pt-0.5">
                 <b className="block text-[14px] font-semibold">{t}</b>
                 <span className="text-[13px] text-muted-foreground">{d}</span>
