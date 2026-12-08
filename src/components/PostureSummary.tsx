@@ -21,6 +21,13 @@ import { primaryBtn, outlineBtn } from "@/components/CheckoutBits";
  *   done     → "Open plan"            (today's routine is finished: view the plan)
  * ========================================================================================== */
 
+/* one body part in a before → now comparison (report Progress Overview, workout results) */
+export type ProgressRow = {
+  part: PartId; name: string; trend: Trend; text: string; care?: boolean; level?: [Level, Level];
+  pains?: { name: string; from: string; to: string; level?: Level; trend: Trend }[];
+  time?: { from: string; to: string; trend: Trend }; // single "Time in bad posture" line
+  joints?: { name: string; from: string; to: string; trend: Trend }[];
+};
 export type Level = "Balanced" | "Slight" | "Moderate" | "Significant";
 export type PartId = "head" | "shoulders" | "spine";
 type Trend = "Better" | "Worse" | "Same";
@@ -36,7 +43,7 @@ type Scenario = {
   progress?: {
     headline: string;
     checks?: number;
-    rows: { part: PartId; name: string; trend: Trend; text: string; care?: boolean; level?: [Level, Level]; pains?: { name: string; from: string; to: string; level: Level; trend: Trend }[]; joints?: { name: string; from: string; to: string; trend: Trend }[] }[];
+    rows: ProgressRow[];
   };
   aiTips: string[];
   habits: { k: string; v: string }[];
@@ -308,8 +315,6 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
     done: { label: "Open plan", run: () => navigate({ to: "/workout", search: { view: "program" } }) },
   }[plan.state];
 
-  const care = s.progress?.rows.filter((r) => r.care) ?? [];
-  const others = s.progress?.rows.filter((r) => !r.care) ?? [];
 
   return (
     <div className="mx-auto w-full max-w-md space-y-4 fold:max-w-none land:grid land:grid-cols-2 hinge-split land:items-start land:gap-x-6 land:gap-y-4 land:space-y-0">
@@ -400,29 +405,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
                   {s.progress.rows.map((r, i) => <span key={r.part} className={cn("ps-bar h-1.5 flex-1 rounded-full", trendBar(r.trend))} style={{ animationDelay: `${200 + i * 120}ms` }} />)}
                 </div>
               </div>
-              <div className="grid gap-2">
-                {care.map((r) => (
-                  <section key={r.part} aria-label={r.name} className="grid gap-2 rounded-xl bg-white/[0.06] p-3">
-                    <div className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}<span className="font-normal text-muted-foreground"> · needs care</span></b><TrendTag t={r.trend} /></div>
-                    <p className="text-sm leading-snug text-foreground/90">{r.text}</p>
-                    <Compare r={r} />
-                  </section>
-                ))}
-                {others.map((r) => r.level ? (
-                  <details key={r.part} className="group rounded-xl bg-white/[0.03]">
-                    <summary className="grid min-h-11 cursor-pointer list-none gap-1 rounded-xl p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 [&::-webkit-details-marker]:hidden">
-                      <span className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}</b><TrendTag t={r.trend} /><ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" /></span>
-                      <span className="text-sm leading-snug text-foreground/90">{r.text}</span>
-                    </summary>
-                    <div className="px-3 pb-2"><Compare r={r} /></div>
-                  </details>
-                ) : (
-                  <div key={r.part} className="grid gap-1 rounded-xl bg-white/[0.03] p-3">
-                    <span className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}</b><TrendTag t={r.trend} /></span>
-                    <span className="text-sm leading-snug text-foreground/90">{r.text}</span>
-                  </div>
-                ))}
-              </div>
+              <ProgressRows rows={s.progress.rows} />
             </div>
           </Card>
         )}
@@ -526,13 +509,30 @@ function Compare({ r }: { r: NonNullable<Scenario["progress"]>["rows"][number] }
             <span className="ml-auto flex items-center gap-1.5 whitespace-nowrap tabular-nums">
               <span className="text-muted-foreground/70">{pn.from}</span>
               <ArrowRight className="h-3 w-3 text-muted-foreground/50" aria-label="to" />
-              <span><b className="font-semibold text-foreground">{pn.to}</b><span className="text-muted-foreground">, {pn.level}</span></span>
+              <span><b className="font-semibold text-foreground">{pn.to}</b>{pn.level && <span className="text-muted-foreground">, {pn.level}</span>}</span>
               <Icon className={cn("ml-0.5 h-3.5 w-3.5 self-center", tone)} aria-hidden />
               <span className="sr-only">{pn.trend}</span>
             </span>
           </div>
         );
       })}
+      {/* time in bad posture for the whole area */}
+      {r.time && (() => {
+        const t = r.time; const Icon = t.trend === "Better" ? TrendingUp : t.trend === "Worse" ? TrendingDown : Minus;
+        const tone = t.trend === "Better" ? "text-success" : t.trend === "Worse" ? "text-warning" : "text-muted-foreground";
+        return (
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[13px]">
+            <span className="whitespace-nowrap text-[12.5px] text-muted-foreground">Time in bad posture</span>
+            <span className="ml-auto flex items-center gap-1.5 whitespace-nowrap tabular-nums">
+              <span className="text-muted-foreground/70">{t.from}</span>
+              <ArrowRight className="h-3 w-3 text-muted-foreground/50" aria-label="to" />
+              <b className="font-semibold text-foreground">{t.to}</b>
+              <Icon className={cn("ml-0.5 h-3.5 w-3.5 self-center", tone)} aria-hidden />
+              <span className="sr-only">{t.trend}</span>
+            </span>
+          </div>
+        );
+      })()}
       {/* joints: one shared caption, then name + before → now */}
       {r.joints && r.joints.length > 0 && (
         <div className="grid gap-2.5 pt-0.5">
@@ -681,12 +681,10 @@ export function BodyMap({ parts, className }: { parts: Record<PartId, Level>; cl
 /* "When will you do your routine?" — start date, repeat days and a daily time for a plan */
 export function StartPlanDialog({ open, onOpenChange, planName, onStart }: { open: boolean; onOpenChange: (v: boolean) => void; planName: string; onStart?: () => void }) {
   const [time, setTime] = useState("08:00");
-  const [repeat, setRepeat] = useState<Repeat>("daily");
-  const [days, setDays] = useState<boolean[]>(() => Array(7).fill(false));
   const [startDate, setStartDate] = useState<Date>(() => today0());
   const [calOpen, setCalOpen] = useState(false);
-  const repeatOn = repeat === "daily" ? Array(7).fill(true) : repeat === "weekdays" ? [1, 1, 1, 1, 1, 0, 0].map(Boolean) : days;
-  const canStart = repeatOn.some(Boolean);
+  const repeatOn: boolean[] = Array(7).fill(true); // routines run every day
+  const canStart = true;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent onOpenAutoFocus={(e) => e.preventDefault()} className="isolate max-h-[calc(100dvh-24px)] flex flex-col [&>*]:shrink-0 max-w-[420px] gap-0 overflow-y-auto overflow-x-hidden rounded-[28px] border-white/[0.08] bg-[#0e1524] p-6 shadow-[0_30px_80px_-20px_rgba(0,0,0,.8)] [&>button:last-child]:hidden">
@@ -700,7 +698,7 @@ export function StartPlanDialog({ open, onOpenChange, planName, onStart }: { ope
           </span>
         </span>
         <DialogTitle className="px-6 text-center text-[18px] font-semibold tracking-[-0.01em]">When will you do your routine?</DialogTitle>
-        <DialogDescription className="mx-auto mt-1.5 max-w-[320px] text-center text-[13px] leading-relaxed text-muted-foreground">Pick your days and a time for {planName}. We'll remind you then. You can change it any time.</DialogDescription>
+        <DialogDescription className="mx-auto mt-1.5 max-w-[320px] text-center text-[13px] leading-relaxed text-muted-foreground">Pick a time for {planName}. We'll remind you then. You can change it any time.</DialogDescription>
         {/* start date — themed calendar in a popover */}
         <span id="rs-label" className="mt-5 text-[13px] font-semibold">Start date</span>
         <Popover open={calOpen} onOpenChange={setCalOpen}>
@@ -714,28 +712,6 @@ export function StartPlanDialog({ open, onOpenChange, planName, onStart }: { ope
           </PopoverContent>
         </Popover>
 
-        {/* repeat: segmented, the day toggles only appear for Custom */}
-        <span id="rr-label" className="mt-5 text-[13px] font-semibold">Repeat</span>
-        <div role="radiogroup" aria-labelledby="rr-label" className="mt-2 grid grid-cols-3 gap-1.5 rounded-2xl bg-white/[0.03] p-1.5 ring-1 ring-inset ring-white/[0.06]">
-          {REPEATS.map(([k, label]) => (
-            <button key={k} type="button" role="radio" aria-checked={repeat === k} onClick={() => setRepeat(k)}
-              className={cn("h-10 rounded-xl text-[13.5px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
-                repeat === k ? "bg-primary/15 font-semibold text-primary shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-primary)_45%,transparent)]" : "text-foreground/75 hover:bg-white/[0.05] hover:text-foreground")}>{label}</button>
-          ))}
-        </div>
-        {repeat === "custom" && (
-          <div className="mt-2.5 grid gap-2">
-            <div role="group" aria-label="Days" className="grid grid-cols-7 gap-1.5">
-              {DAYS.map(([short, full], i) => (
-                <button key={full} type="button" aria-label={full} aria-pressed={days[i]} onClick={() => setDays((d) => d.map((v, j) => (j === i ? !v : v)))}
-                  className={cn("mx-auto grid aspect-square w-full max-w-10 place-items-center rounded-full text-[13px] font-semibold transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
-                    days[i] ? "bg-primary/15 text-primary ring-1 ring-inset ring-primary/45" : "text-muted-foreground ring-1 ring-inset ring-white/[0.08] hover:bg-white/[0.05] hover:text-foreground")}>{short}</button>
-              ))}
-            </div>
-            <span className={cn("text-center text-[12px]", canStart ? "text-muted-foreground" : "text-warning")} aria-live="polite">{canStart ? daysLabel(days) : "Pick at least one day"}</span>
-          </div>
-        )}
-
         <span id="rt-label" className="mt-5 text-[13px] font-semibold">Time</span>
         <TimeSpinner value={time} onChange={setTime} custom={false} labelledBy="rt-label" />
         <div className="sticky -bottom-6 -mx-6 -mb-6 mt-2 flex gap-3 bg-gradient-to-t from-[#0e1524] from-70% to-transparent px-6 pb-6 pt-6">
@@ -744,5 +720,36 @@ export function StartPlanDialog({ open, onOpenChange, planName, onStart }: { ope
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/* body parts compared before → now: parts that need care open, the rest collapsible */
+export function ProgressRows({ rows, careLabel = "needs care" }: { rows: ProgressRow[]; careLabel?: string }) {
+  const care = rows.filter((r) => r.care);
+  const others = rows.filter((r) => !r.care);
+  return (
+    <div className="grid gap-2">
+      {care.map((r) => (
+        <section key={r.part} aria-label={r.name} className="grid gap-2 rounded-xl bg-white/[0.06] p-3">
+          <div className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}<span className="font-normal text-muted-foreground"> · {careLabel}</span></b><TrendTag t={r.trend} /></div>
+          <p className="text-sm leading-snug text-foreground/90">{r.text}</p>
+          <Compare r={r} />
+        </section>
+      ))}
+      {others.map((r) => r.level ? (
+        <details key={r.part} className="group rounded-xl bg-white/[0.03]">
+          <summary className="grid min-h-11 cursor-pointer list-none gap-1 rounded-xl p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 [&::-webkit-details-marker]:hidden">
+            <span className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}</b><TrendTag t={r.trend} /><ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" /></span>
+            <span className="text-sm leading-snug text-foreground/90">{r.text}</span>
+          </summary>
+          <div className="px-3 pb-2"><Compare r={r} /></div>
+        </details>
+      ) : (
+        <div key={r.part} className="grid gap-1 rounded-xl bg-white/[0.03] p-3">
+          <span className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}</b><TrendTag t={r.trend} /></span>
+          <span className="text-sm leading-snug text-foreground/90">{r.text}</span>
+        </div>
+      ))}
+    </div>
   );
 }

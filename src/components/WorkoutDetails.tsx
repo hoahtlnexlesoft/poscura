@@ -8,7 +8,7 @@ import {
   Activity, ChevronLeft, ChevronRight, CircleCheck, Clock, Dumbbell, Loader, Minus, Play, RefreshCw, Target, TrendingUp, Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Card, StartPlanDialog } from "@/components/PostureSummary";
+import { Card, ProgressRows, StartPlanDialog, type ProgressRow } from "@/components/PostureSummary";
 import { Bar, PLAN, WhyPlan, linkCls } from "@/components/PlanBits";
 
 /* ---------- header shared by the detail pages ---------- */
@@ -29,10 +29,10 @@ type Row = { k: string; from: string; to: string; delta?: string; tone?: "pain" 
 type Part = { name: string; focus?: boolean; trend: Trend; note: string; rows: Row[] };
 type Result = {
   tag?: string; name: string; sub: string; active?: boolean; summary: string; sessions?: string;
-  why?: string[]; progress?: { done: number; total: number; pct: number };
+  why?: string[]; from?: string; progress?: { done: number; total: number; pct: number };
   before?: { label: string; when: string; score: number; report: string }[];
   rechecks?: { summary: string; first: string; final: string; finalDelta: string; firstWhen: string; finalWhen: string };
-  partsSub: string; parts: Part[]; accuracy: [string, number, number][]; exercises?: Exercise[];
+  partsSub: string; parts: ProgressRow[]; accuracy: [string, number, number][]; exercises?: Exercise[];
 };
 type Exercise = { name: string; kind: "Strength" | "Stretch" | "Warm-up" | "Mobility"; perDay: number; today?: [number, number] };
 
@@ -53,19 +53,12 @@ export const RESULTS: Record<string, Result> = {
     ],
     partsSub: "Workout start → mid-workout re-check",
     parts: [
-      { name: "Head & Neck", focus: true, trend: "Better", note: "Less time in bad posture and less pain than at the start.", rows: [
-        { k: "Level", from: "Significant", to: "Significant" },
-        { k: "Time in bad posture", from: "5 min", to: "2 min", delta: "−3 min" },
-        { k: "Head & neck pain", from: "8/10", to: "7/10", delta: "−1", tone: "pain" },
-      ] },
-      { name: "Shoulders & Upper Back", trend: "Better", note: "Back to Balanced, with less time in bad posture. Nice work.", rows: [
-        { k: "Level", from: "Significant", to: "Balanced" },
-        { k: "Time in bad posture", from: "2 min", to: "0 min", delta: "−2 min" },
-      ] },
-      { name: "Spine & Torso", trend: "Same", note: "Steady at Balanced.", rows: [
-        { k: "Level", from: "Balanced", to: "Balanced" },
-        { k: "Time in bad posture", from: "0 min", to: "0 min", delta: "Same" },
-      ] },
+      { part: "head", name: "Head & Neck", care: true, trend: "Better", text: "Less time in bad posture and less pain than at the start.", level: ["Significant", "Significant"],
+        time: { from: "5 min", to: "2 min", trend: "Better" }, pains: [{ name: "Head & neck pain", from: "8/10", to: "7/10", trend: "Better" }] },
+      { part: "shoulders", name: "Shoulders & Upper Back", trend: "Better", text: "Back to Balanced, with less time in bad posture. Nice work.", level: ["Significant", "Balanced"],
+        time: { from: "2 min", to: "0 min", trend: "Better" } },
+      { part: "spine", name: "Spine & Torso", trend: "Same", text: "Steady at Balanced.", level: ["Balanced", "Balanced"],
+        time: { from: "0 min", to: "0 min", trend: "Same" } },
     ],
     accuracy: [["Squeeze Blades", 71, 78], ["Chest Stretch", 68, 83], ["Isometric Neck Flexion", 71, 88], ["Neck Rotation", 69, 81], ["Chin Tucks", 71, 82]],
   },
@@ -76,16 +69,15 @@ export const RESULTS: Record<string, Result> = {
       "That check: your spine & torso spent the longest at serious angles (42 min).",
       "Most exercises ease your spine lean, and a few help your shoulders & upper back too.",
     ],
+    from: "From your check on Sep 14",
     progress: { done: 255, total: 280, pct: 91 },
     rechecks: { summary: "+13 points · 2 of 3 better", first: "61", firstWhen: "Sep 14 09:10", final: "74", finalDelta: "+13", finalWhen: "Oct 12 09:30" },
     partsSub: "Workout start → final re-check",
     parts: [
-      { name: "Spine & Torso", focus: true, trend: "Better", note: "Now Slight, with less pain than at the start. Nice work.", rows: [
-        { k: "Level", from: "Moderate", to: "Slight" },
-        { k: "Spine & torso pain", from: "6/10", to: "3/10", delta: "−3", tone: "pain" },
-      ] },
-      { name: "Shoulders & Upper Back", trend: "Better", note: "Now Slight. Nice work.", rows: [{ k: "Level", from: "Moderate", to: "Slight" }] },
-      { name: "Head & Neck", trend: "Same", note: "Steady at Slight.", rows: [{ k: "Level", from: "Slight", to: "Slight" }] },
+      { part: "spine", name: "Spine & Torso", care: true, trend: "Better", text: "Now Slight, with less pain than at the start. Nice work.", level: ["Moderate", "Slight"],
+        pains: [{ name: "Spine & torso pain", from: "6/10", to: "3/10", trend: "Better" }] },
+      { part: "shoulders", name: "Shoulders & Upper Back", trend: "Better", text: "Now Slight. Nice work.", level: ["Moderate", "Slight"] },
+      { part: "head", name: "Head & Neck", trend: "Same", text: "Steady at Slight.", level: ["Slight", "Slight"] },
     ],
     accuracy: [["Cat Cow", 62, 84], ["Squeeze Blades", 66, 80]],
     exercises: [{ name: "Cat Cow", kind: "Mobility", perDay: 7 }, { name: "Squeeze Blades", kind: "Strength", perDay: 3 }],
@@ -127,7 +119,7 @@ export function WorkoutResult({ id = "current", onBack }: { id?: string; onBack:
               <p className="mt-1 text-[13px] text-muted-foreground">{r.sessions}</p>
               <Bar pct={(488 / 546) * 100} className="mt-3" />
             </>}
-            {r.why && <div className="mt-4"><WhyPlan bullets={r.why} /></div>}
+            {r.why && <div className="mt-4"><WhyPlan bullets={r.why} from={r.from} /></div>}
             {r.progress && (
               <div className="mt-4">
                 <div className="flex items-baseline justify-between gap-2 text-[13px]">
@@ -172,7 +164,7 @@ export function WorkoutResult({ id = "current", onBack }: { id?: string; onBack:
       <div className="space-y-4">
         <Card title="Body parts" icon={Users}>
           <p className="-mt-1.5 mb-3 text-[12.5px] text-muted-foreground">{r.partsSub}</p>
-          <div className="grid gap-2.5">{r.parts.map((p, i) => <PartCard key={p.name} p={p} i={i} />)}</div>
+          <ProgressRows rows={r.parts} careLabel="plan focus" />
         </Card>
         <Accuracy rows={r.accuracy} />
         {past && r.exercises && (
@@ -181,34 +173,6 @@ export function WorkoutResult({ id = "current", onBack }: { id?: string; onBack:
           </Card>
         )}
       </div>
-    </div>
-  );
-}
-
-function PartCard({ p, i }: { p: Part; i: number }) {
-  return (
-    <div className={cn("ps-rise rounded-2xl border p-3.5", p.focus ? "border-primary/25 bg-primary/[0.05]" : "border-white/[0.07] bg-white/[0.025]")} style={{ animationDelay: `${100 + i * 70}ms` }}>
-      <div className="flex items-center gap-2">
-        <b className="min-w-0 flex-1 text-[14px] font-semibold">{p.name}{p.focus && <span className="font-normal text-muted-foreground"> · plan focus</span>}</b>
-        <TrendChip t={p.trend} />
-      </div>
-      <p className="mt-1 text-[13.5px] leading-relaxed text-foreground/85">{p.note}</p>
-      <dl className="mt-3 divide-y divide-white/[0.06] border-t border-white/[0.06]">
-        {p.rows.map((row) => {
-          const level = row.k === "Level";
-          const fromCls = level ? "text-muted-foreground" : row.tone === "pain" ? painTone(row.from) : "text-muted-foreground";
-          const toCls = level ? cn("font-semibold", LEVEL_TONE[row.to]) : row.tone === "pain" ? cn("font-semibold", painTone(row.to)) : "font-semibold text-foreground";
-          const same = row.delta === "Same";
-          return (
-            <div key={row.k} className="flex items-center gap-2 py-2 text-[13px]">
-              <dt className="min-w-0 flex-1 text-muted-foreground">{row.k}</dt>
-              <dd className="shrink-0 tabular-nums"><span className={fromCls}>{row.from}</span><span className="mx-1 text-muted-foreground">→</span><span className={toCls}>{row.to}</span></dd>
-              {row.delta && <dd className={cn("inline-flex w-[58px] shrink-0 items-center justify-end gap-1 text-[12px] font-semibold tabular-nums", same ? "text-muted-foreground" : "text-success")}>
-                {same ? <Minus className="h-3 w-3" /> : <TrendingUp className="h-3 w-3" />}{row.delta}</dd>}
-            </div>
-          );
-        })}
-      </dl>
     </div>
   );
 }
