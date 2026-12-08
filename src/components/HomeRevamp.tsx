@@ -70,8 +70,8 @@ function Fresh() {
         <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary ring-1 ring-inset ring-primary/25">
           <span className="relative flex h-1.5 w-1.5"><span className="absolute inset-0 animate-ping rounded-full bg-primary/70" /><span className="relative h-1.5 w-1.5 rounded-full bg-primary" /></span>Get started
         </span>
-        <h1 className="mt-3 max-w-[340px] [text-wrap:balance] bg-gradient-to-b from-white to-white/70 bg-clip-text text-[28px] font-bold leading-[1.15] tracking-tight text-transparent land:max-w-[420px] land:text-[34px]">Find your posture starting point</h1>
-        <p className="mt-2 max-w-[320px] [text-wrap:balance] text-[14.5px] leading-relaxed text-muted-foreground">Work as usual. We'll build your first plan from it.</p>
+        <h1 className="mt-3 max-w-[340px] [text-wrap:balance] bg-gradient-to-b from-white to-white/70 bg-clip-text text-[23px] font-bold leading-[1.2] tracking-tight text-transparent land:max-w-[380px] land:text-[25px]">Find your posture starting point</h1>
+        <p className="mt-2 max-w-[320px] [text-wrap:balance] text-[14px] leading-relaxed text-muted-foreground">Work as usual. We'll build your first plan from it.</p>
         <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "group relative mt-6 h-[52px] w-full max-w-[360px] overflow-hidden text-[15px]")}>
           <span aria-hidden className="lg-sheen pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent" />
           <Video className="h-4 w-4" />Start your first check
