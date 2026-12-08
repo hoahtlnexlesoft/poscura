@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PoseScan } from "@/components/PoseScan";
+import { FirstScanArt } from "@/components/EmptyArt";
 import { BodyMap, Card, Gauge, band, StartPlanDialog } from "@/components/PostureSummary";
 import {
   Disclaimer, FocusNote, ImprovementTiles, PLAN, PlanHead, PlanTag, SUGGESTED_META, ReadyBar, SessionList, StatTiles, UP_NEXT, UpNext, gradBtn, ghostBtn, linkCls,
@@ -48,55 +49,28 @@ export function HomeRevamp({ state: initial = "today" }: { state?: HomeState }) 
 /* ---------- first login ---------- */
 function Fresh() {
   const navigate = useNavigate();
-  const gets = [
-    { Icon: GaugeIcon, t: "Your posture score", d: "Where your head, shoulders and spine need care.", g: "from-[#3b82f6] to-[#1d4ed8]" },
-    { Icon: Dumbbell, t: "A plan made for you", d: "Short daily exercises for your weakest area.", g: "from-[#8b5cf6] to-[#5b21b6]" },
-    { Icon: TrendingUp, t: "Progress you can see", d: "See what improves with every check.", g: "from-[#10b981] to-[#047857]" },
-  ];
   return (
     <div className="mx-auto w-full max-w-md space-y-4 fold:max-w-none land:grid land:grid-cols-2 hinge-split land:items-start land:gap-x-6 land:space-y-0">
-      {/* hero, no frame: the pose scan floats in a soft glow with the two promises pinned to it, then the headline and CTA */}
-      <section className="ps-rise relative flex flex-col items-center pb-2 text-center land:sticky land:top-4 land:row-span-2 land:min-h-[calc(100dvh-170px)] land:justify-center">
-        <div className="relative flex h-[clamp(180px,30dvh,260px)] w-full max-w-[360px] items-center justify-center land:h-[min(44dvh,340px)]">
-          <div aria-hidden className="lg-breathe pointer-events-none absolute left-1/2 top-1/2 h-[260px] w-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.20] blur-[70px] land:h-[340px] land:w-[340px]" />
-          <div aria-hidden className="pointer-events-none absolute bottom-2 left-1/2 h-24 w-[70%] -translate-x-1/2 rounded-full bg-secondary/[0.10] blur-[50px]" />
-          <PoseScan />
-          {[["Just your camera", "left-0 top-[18%] -rotate-[4deg]"], ["No equipment", "right-0 bottom-[16%] rotate-[3deg]"]].map(([c, pos], i) => (
-            <span key={c} className={cn("ps-rise absolute inline-flex items-center gap-1.5 rounded-full bg-[#0f1a2c]/80 px-3 py-1.5 text-[12.5px] font-medium shadow-[0_10px_30px_-12px_rgba(0,0,0,.8)] ring-1 ring-inset ring-white/10 backdrop-blur-md", pos)} style={{ animationDelay: `${250 + i * 120}ms` }}>
-              <CircleCheck className="h-3.5 w-3.5 text-success" />{c}
-            </span>
-          ))}
+      {/* one welcome card: headline, the scan illustration, one way in */}
+      <section className="ps-rise relative overflow-hidden rounded-[24px] border border-white/[0.08] bg-gradient-to-br from-primary/[0.14] via-[#0b1322] to-secondary/[0.10] p-5 land:row-span-2">
+        <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-primary/20 blur-3xl" />
+        <div className="relative">
+          <h1 className="text-[24px] font-bold leading-tight tracking-tight">Ready for better posture?</h1>
+          <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">Start with your first scan to unlock personalized insights and improvement plans.</p>
+          <div className="relative mx-auto my-6 grid h-[200px] w-[200px] place-items-center overflow-hidden rounded-full bg-[radial-gradient(circle_at_50%_40%,#e8f3ff,#cfe4fb)] shadow-[0_20px_50px_-20px_rgba(31,139,255,.55)] land:h-[230px] land:w-[230px]">
+            <FirstScanArt className="w-[176px] translate-y-3 land:w-[204px]" />
+          </div>
+          <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "h-12 w-full text-[15px]")}><Video className="h-4 w-4" />Start your first check</button>
         </div>
-        <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary ring-1 ring-inset ring-primary/25">
-          <span className="relative flex h-1.5 w-1.5"><span className="absolute inset-0 animate-ping rounded-full bg-primary/70" /><span className="relative h-1.5 w-1.5 rounded-full bg-primary" /></span>Get started
-        </span>
-        <h1 className="mt-3 max-w-[340px] [text-wrap:balance] bg-gradient-to-b from-white to-white/70 bg-clip-text text-[23px] font-bold leading-[1.2] tracking-tight text-transparent land:max-w-[380px] land:text-[25px]">Find your posture starting point</h1>
-        <p className="mt-2 max-w-[320px] [text-wrap:balance] text-[14px] leading-relaxed text-muted-foreground">Work as usual. We'll build your first plan from it.</p>
-        <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "group relative mt-6 h-[52px] w-full max-w-[360px] overflow-hidden text-[15px]")}>
-          <span aria-hidden className="lg-sheen pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent" />
-          <Video className="h-4 w-4" />Start your first check
-        </button>
       </section>
 
-      <Card title="What you'll get" icon={Sparkles}>
-        <ul className="grid gap-3.5">
-          {gets.map(({ Icon, t, d, g }, i) => (
-            <li key={t} className="ps-rise flex gap-3.5" style={{ animationDelay: `${120 + i * 80}ms` }}>
-              <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-gradient-to-br text-white shadow-[inset_0_1px_0_rgba(255,255,255,.25),0_8px_18px_-10px_rgba(0,0,0,.9)]", g)}><Icon className="h-[19px] w-[19px]" strokeWidth={2.2} /></span>
-              <span className="min-w-0">
-                <b className="block text-[14px] font-semibold">{t}</b>
-                <span className="text-[13px] leading-relaxed text-muted-foreground">{d}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-        <Disclaimer className="mt-4" />
-      </Card>
-
-      <Card title="How you feel" icon={HeartPulse}>
-        <p className="text-[13.5px] text-muted-foreground">Already in pain? Tell us where, so your plan starts there.</p>
-        <LogButton className="mt-3" />
-      </Card>
+      <div className="space-y-4">
+        <Card title="How you feel" icon={HeartPulse}>
+          <p className="text-[13.5px] text-muted-foreground">Already in pain? Tell us where, so your plan starts there.</p>
+          <LogButton className="mt-3" />
+        </Card>
+        <Disclaimer />
+      </div>
     </div>
   );
 }
