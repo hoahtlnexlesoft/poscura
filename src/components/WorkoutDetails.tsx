@@ -8,7 +8,7 @@ import {
   Activity, CalendarDays, ChevronLeft, ChevronRight, CircleCheck, Clock, Dumbbell, Loader, Minus, Play, RefreshCw, Target, TrendingUp, Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Card, ProgressRows, StartPlanDialog, type ProgressRow } from "@/components/PostureSummary";
+import { Card, ProgressRows, StartPlanDialog, TrendStrip, type ProgressRow } from "@/components/PostureSummary";
 import { Bar, PLAN, Ring, WhyPlan, linkCls } from "@/components/PlanBits";
 
 /* ---------- header shared by the detail pages ---------- */
@@ -163,7 +163,8 @@ export function WorkoutResult({ id = "current", onBack }: { id?: string; onBack:
 
       <div className="space-y-4">
         <Card title="Body parts" icon={Users}>
-          <p className="-mt-1.5 mb-3 text-[12.5px] text-muted-foreground">{r.partsSub}</p>
+          <p className="-mt-1.5 mb-2.5 text-[12.5px] text-muted-foreground">{r.partsSub}</p>
+          <div className="mb-3"><TrendStrip rows={r.parts} /></div>
           <ProgressRows rows={r.parts} careLabel="plan focus" />
         </Card>
         <Accuracy rows={r.accuracy} />

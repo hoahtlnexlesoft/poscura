@@ -400,10 +400,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
             <div className="grid gap-3">
               <div className="grid gap-2">
                 <div className="grid gap-0.5"><b className="text-base font-semibold">{s.progress.headline}</b><span className="text-sm text-muted-foreground">Compared with your last 30 days ({s.progress.checks ?? 7} checks).</span></div>
-                {/* one segment per body part, coloured by its trend */}
-                <div className="flex gap-1" aria-hidden>
-                  {s.progress.rows.map((r, i) => <span key={r.part} className={cn("ps-bar h-1.5 flex-1 rounded-full", trendBar(r.trend))} style={{ animationDelay: `${200 + i * 120}ms` }} />)}
-                </div>
+                <TrendStrip rows={s.progress.rows} />
               </div>
               <ProgressRows rows={s.progress.rows} />
             </div>
@@ -750,6 +747,15 @@ export function ProgressRows({ rows, careLabel = "needs care" }: { rows: Progres
           <span className="text-sm leading-snug text-foreground/90">{r.text}</span>
         </div>
       ))}
+    </div>
+  );
+}
+
+/* one segment per body part, coloured by its trend */
+export function TrendStrip({ rows }: { rows: ProgressRow[] }) {
+  return (
+    <div className="flex gap-1" aria-hidden>
+      {rows.map((r, i) => <span key={r.part} className={cn("ps-bar h-1.5 flex-1 rounded-full", trendBar(r.trend))} style={{ animationDelay: `${200 + i * 120}ms` }} />)}
     </div>
   );
 }
