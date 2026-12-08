@@ -5,11 +5,11 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
-  Activity, ChevronLeft, ChevronRight, CircleCheck, Clock, Dumbbell, Loader, Minus, Play, RefreshCw, Target, TrendingUp, Users,
+  Activity, CalendarDays, ChevronLeft, ChevronRight, CircleCheck, Clock, Dumbbell, Loader, Minus, Play, RefreshCw, Target, TrendingUp, Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Card, ProgressRows, StartPlanDialog, type ProgressRow } from "@/components/PostureSummary";
-import { Bar, PLAN, WhyPlan, linkCls } from "@/components/PlanBits";
+import { Bar, PLAN, Ring, WhyPlan, linkCls } from "@/components/PlanBits";
 
 /* ---------- header shared by the detail pages ---------- */
 function Head({ title, onBack }: { title: string; onBack: () => void }) {
@@ -235,21 +235,40 @@ function ExerciseList({ items }: { items: Exercise[] }) {
 /* ---------- Workout's Exercise ---------- */
 export function WorkoutExercises({ onBack }: { onBack: () => void }) {
   const [askTime, setAskTime] = useState(false);
-  const stats = [["546", "sessions"], ["5", "exercises"], ["6", "weeks"]];
+  const stats = [["546", "sessions", Activity], ["5", "exercises", Dumbbell], ["6", "weeks", CalendarDays]] as const;
+  // today's progress across the list below (no new copy — the ring just sums the "Today x/y" figures)
+  const done = CURRENT_EX.reduce((n, e) => n + (e.today?.[0] ?? 0), 0), total = CURRENT_EX.reduce((n, e) => n + (e.today?.[1] ?? 0), 0);
+  const pct = total ? Math.round((done / total) * 100) : 0;
   return (
     <div className={wrap}>
       <Head title="Workout's Exercise" onBack={onBack} />
-      <section className="ps-rise relative overflow-hidden rounded-[24px] border border-primary/20 bg-gradient-to-br from-primary/[0.14] via-[#0d1626] to-secondary/[0.08] p-5 land:self-start">
-        <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-primary/20 blur-3xl" />
+      <section className="ps-rise relative overflow-hidden rounded-[26px] border border-white/[0.08] bg-[#0d1524] p-5 shadow-[0_24px_60px_-28px_rgba(0,0,0,.9),inset_0_1px_0_rgba(255,255,255,.05)] land:self-start">
+        {/* soft light from the top-right, fine grid texture fading out */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_100%_0%,color-mix(in_oklab,var(--color-primary)_22%,transparent),transparent_60%)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:linear-gradient(rgba(255,255,255,.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.04)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(80%_70%_at_100%_0%,#000,transparent)]" />
         <div className="relative">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">{PLAN.name}</span>
-          <h2 className="mt-1 text-[24px] font-bold leading-tight tracking-tight">Your exercises</h2>
-          <p className="mt-1 text-[13.5px] text-muted-foreground">Daily routine · starts at 08:00 · <button onClick={() => setAskTime(true)} className="font-semibold text-primary transition hover:text-primary/80">Change</button></p>
-          <div className="mt-4 grid grid-cols-3 divide-x divide-white/[0.08] rounded-2xl border border-white/[0.08] bg-black/20 py-3">
-            {stats.map(([v, l]) => (
-              <div key={l} className="text-center">
-                <div className="text-[22px] font-semibold leading-tight tabular-nums">{v}</div>
-                <div className="text-[12px] text-muted-foreground">{l}</div>
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary"><span className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_8px_var(--color-primary)]" aria-hidden />{PLAN.name}</span>
+              <h2 className="mt-1.5 text-[24px] font-bold leading-tight tracking-tight">Your exercises</h2>
+            </div>
+            <span className="relative -mr-1 -mt-1 rounded-full bg-black/25 p-1 ring-1 ring-white/[0.06]" role="img" aria-label={`Today ${done} of ${total}`}>
+              <Ring pct={pct} label={`${done}/${total}`} size={58} tone={pct === 100 ? "success" : "primary"} />
+            </span>
+          </div>
+          <div className="mt-3 flex items-center gap-2">
+            <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-white/[0.05] px-3 py-1.5 text-[12.5px] text-foreground/80 ring-1 ring-inset ring-white/[0.07]">
+              <Clock className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
+              <span className="truncate">Daily routine · starts at <b className="font-semibold text-foreground tabular-nums">08:00</b></span>
+            </span>
+            <button onClick={() => setAskTime(true)} className="shrink-0 rounded-full px-2.5 py-1.5 text-[12.5px] font-semibold text-primary transition hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">Change</button>
+          </div>
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            {stats.map(([v, l, Icon]) => (
+              <div key={l} className="rounded-2xl bg-white/[0.035] p-3 ring-1 ring-inset ring-white/[0.06]">
+                <span className="grid h-7 w-7 place-items-center rounded-lg bg-primary/12 text-primary ring-1 ring-inset ring-primary/20" aria-hidden><Icon className="h-3.5 w-3.5" /></span>
+                <div className="mt-2.5 text-[22px] font-semibold leading-none tabular-nums">{v}</div>
+                <div className="mt-1 text-[12px] text-muted-foreground">{l}</div>
               </div>
             ))}
           </div>
