@@ -69,14 +69,16 @@ function Fresh() {
     { Icon: TrendingUp, t: "3. See it improve", d: "Re-checks show what's changed." },
   ];
   return (
-    <section className="ps-rise relative overflow-hidden rounded-[24px] border border-primary/25 bg-gradient-to-br from-primary/[0.16] via-[#0d1626] to-secondary/[0.10] p-5 land:col-span-2 land:mx-auto land:w-full land:max-w-[560px]">
-      <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-primary/25 blur-3xl" />
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-48 [background-image:linear-gradient(rgb(255_255_255/0.035)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.035)_1px,transparent_1px)] [background-size:24px_24px] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
+    <section className="ps-rise relative land:col-span-2 hinge-split land:items-center">
+      {/* no frame: illustration on top (phones) or on the left pane (open foldables, desktop), the steps beside/below */}
       {/* what the first check looks like */}
-      <div className="relative -mt-1 mb-3 flex h-[150px] justify-center" aria-hidden><PoseScan /></div>
+      <div className="relative mb-4 flex h-[clamp(160px,26dvh,220px)] items-center justify-center land:m-0 land:h-[min(56dvh,400px)]" aria-hidden>
+        <div className="pointer-events-none absolute left-1/2 top-1/2 h-[240px] w-[240px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.16] blur-[70px] land:h-[340px] land:w-[340px] land:blur-[90px]" />
+        <PoseScan />
+      </div>
       <div className="relative">
         <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">Your workout plan</span>
-        <h2 className="mt-1.5 text-[22px] font-bold leading-tight tracking-tight">It starts with one check</h2>
+        <h2 className="mt-1.5 text-[22px] font-bold leading-tight tracking-tight land:text-[26px]">It starts with one check</h2>
         <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">Poscura builds your plan from how you actually sit, so the exercises fit you, not everyone.</p>
         {/* steps on a connecting line */}
         <ol className="relative mt-4 grid gap-3.5">
