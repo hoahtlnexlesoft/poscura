@@ -303,30 +303,52 @@ export function WeekGrid({ week }: { week: number }) {
     if (w === week) return "progress";
     return (d * 3 + t + w) % 7 === 0 ? "missed" : "done";
   };
+  const [sel, setSel] = useState(0);
+  const DOT: Record<Slot, string> = { done: "bg-success", progress: "bg-primary", missed: "bg-destructive", upcoming: "bg-white/20" };
+  const ICON: Record<Slot, React.ReactNode> = {
+    done: <Check className="h-3.5 w-3.5" strokeWidth={3} />, progress: <Play className="ml-px h-3 w-3 fill-current" />,
+    missed: <span className="h-1.5 w-1.5 rounded-full bg-current" />, upcoming: <span className="h-1.5 w-1.5 rounded-full bg-current" />,
+  };
   return (
-    <div className="grid gap-3">
+    <div className="grid gap-3.5">
       <div className="flex items-center justify-between">
-        <button onClick={() => setW((x) => Math.max(1, x - 1))} disabled={w <= 1} aria-label="Previous week" className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground disabled:opacity-30"><ChevronLeft className="h-4 w-4" /></button>
+        <button onClick={() => { setW((x) => Math.max(1, x - 1)); setSel(0); }} disabled={w <= 1} aria-label="Previous week" className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground disabled:opacity-30"><ChevronLeft className="h-4 w-4" /></button>
         <div className="text-center">
           <div className="text-[14px] font-semibold">Week {w} of 6</div>
           <div className="text-[12px] text-muted-foreground">{start.getDate()} {MON[start.getMonth()]} – {end.getDate()} {MON[end.getMonth()]}</div>
         </div>
-        <button onClick={() => setW((x) => Math.min(6, x + 1))} disabled={w >= 6} aria-label="Next week" className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground disabled:opacity-30"><ChevronRight className="h-4 w-4" /></button>
+        <button onClick={() => { setW((x) => Math.min(6, x + 1)); setSel(0); }} disabled={w >= 6} aria-label="Next week" className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground disabled:opacity-30"><ChevronRight className="h-4 w-4" /></button>
       </div>
-      <div className="grid grid-cols-7 gap-1">
+
+      {/* day strip: date + one dot per session, tap a day to see its times */}
+      <div role="tablist" aria-label="Days" className="grid grid-cols-7 gap-1 rounded-2xl bg-white/[0.025] p-1 ring-1 ring-inset ring-white/[0.06]">
         {WEEK_DAYS.map((d, i) => {
-          const today = w === week && i === 0;
+          const today = w === week && i === 0, on = sel === i;
           return (
-            <div key={d} className={cn("grid justify-items-center gap-1.5 rounded-2xl py-2", today && "bg-primary/[0.08] ring-1 ring-inset ring-primary/40")}>
-              <span className={cn("text-[10.5px] font-semibold uppercase", today ? "text-primary" : "text-muted-foreground")}>{d}</span>
-              <span className={cn("text-[16px] font-semibold tabular-nums", today && "text-primary")}>{day(i).getDate()}</span>
-              {TIMES.map((t, j) => (
-                <span key={t} className={cn("w-full max-w-[46px] rounded-lg py-1 text-center text-[10.5px] tabular-nums ring-1 ring-inset", SLOT[slot(i, j)])}>{t}</span>
-              ))}
-            </div>
+            <button key={d} role="tab" aria-selected={on} onClick={() => setSel(i)}
+              className={cn("grid justify-items-center gap-1 rounded-xl py-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
+                on ? "bg-gradient-to-b from-primary/25 to-primary/[0.08] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-primary)_45%,transparent)]" : "hover:bg-white/[0.04]")}>
+              <span className={cn("text-[10.5px] font-semibold uppercase tracking-wide", on || today ? "text-primary" : "text-muted-foreground")}>{d}</span>
+              <span className={cn("text-[16px] font-semibold tabular-nums", on ? "text-foreground" : today ? "text-primary" : "text-foreground/85")}>{day(i).getDate()}</span>
+              <span className="flex gap-[3px]" aria-hidden>{TIMES.map((t, j) => <span key={t} className={cn("h-1.5 w-1.5 rounded-full", DOT[slot(i, j)])} />)}</span>
+            </button>
           );
         })}
       </div>
+
+      {/* the selected day's sessions */}
+      <ul key={`${w}-${sel}`} className="grid grid-cols-3 gap-2">
+        {TIMES.map((t, j) => {
+          const st = slot(sel, j);
+          return (
+            <li key={t} className={cn("ps-rise flex items-center gap-2 rounded-xl px-2.5 py-2.5 ring-1 ring-inset", SLOT[st])} style={{ animationDelay: `${j * 50}ms` }}>
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-current/15" aria-hidden><span className="flex items-center justify-center">{ICON[st]}</span></span>
+              <span className="text-[13.5px] font-semibold tabular-nums">{t}</span>
+            </li>
+          );
+        })}
+      </ul>
+
       <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11.5px] text-muted-foreground">
         {([["bg-success", "Done"], ["bg-primary", "In progress"], ["bg-destructive", "Missed"], ["bg-white/30", "Upcoming"]] as const).map(([c, l]) => (
           <span key={l} className="inline-flex items-center gap-1.5"><span className={cn("h-2 w-2 rounded-full", c)} />{l}</span>
