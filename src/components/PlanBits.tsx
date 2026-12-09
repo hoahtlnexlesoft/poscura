@@ -234,10 +234,6 @@ export function WhyPlan({ bullets, from, collapsible = false }: { bullets: strin
         <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}
           className="flex w-full items-center gap-2.5 rounded-xl p-2 text-left transition hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
           {head}
-          {/* the reasons' marks, stacked — fade out when the list itself is showing */}
-          <span className={cn("flex -space-x-1.5 transition-opacity", open && "opacity-0")} aria-hidden>
-            {bullets.map((b) => { const [Icon, tone, ring] = whyMark(b); return <span key={b} className={cn("grid h-6 w-6 place-items-center rounded-full bg-[#121a2b] ring-2", ring)}><span className={cn("grid h-full w-full place-items-center rounded-full", tone)}><Icon className="h-3 w-3" /></span></span>; })}
-          </span>
           <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-300", open && "rotate-180")} aria-hidden />
         </button>
       ) : <div className="flex items-center gap-2 text-[13.5px] font-semibold"><Lightbulb className="h-4 w-4 text-primary" />Why this plan</div>}
@@ -323,7 +319,7 @@ export function WeekGrid({ week }: { week: number }) {
         <button onClick={() => { setW((x) => Math.min(6, x + 1)); setSel(0); }} disabled={w >= 6} aria-label="Next week" className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground disabled:opacity-30"><ChevronRight className="h-4 w-4" /></button>
       </div>
 
-      {/* day strip: date + one dot per session, tap a day to see its times */}
+      {/* day strip: date + a session bar, tap a day to see its times */}
       <div role="tablist" aria-label="Days" className="grid grid-cols-7 gap-1 rounded-2xl bg-white/[0.025] p-1 ring-1 ring-inset ring-white/[0.06]">
         {WEEK_DAYS.map((d, i) => {
           const today = w === week && i === TODAY, on = sel === i;
@@ -333,7 +329,8 @@ export function WeekGrid({ week }: { week: number }) {
                 on ? "bg-gradient-to-b from-primary/25 to-primary/[0.08] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-primary)_45%,transparent)]" : "hover:bg-white/[0.04]")}>
               <span className={cn("text-[10.5px] font-semibold uppercase tracking-wide", on || today ? "text-primary" : "text-muted-foreground")}>{d}</span>
               <span className={cn("text-[16px] font-semibold tabular-nums", on ? "text-foreground" : today ? "text-primary" : "text-foreground/85")}>{day(i).getDate()}</span>
-              <span className="flex gap-[3px]" aria-hidden>{TIMES.map((t, j) => <span key={t} className={cn("h-1.5 w-1.5 rounded-full", DOT[slot(i, j)])} />)}</span>
+              {/* the day's sessions as one short bar (any count, up to 8 a day): a segment per session, coloured by its state */}
+              <span className="flex h-1.5 w-7 gap-px overflow-hidden rounded-full" aria-hidden>{TIMES.map((t, j) => <span key={t} className={cn("h-full flex-1", DOT[slot(i, j)])} />)}</span>
             </button>
           );
         })}
