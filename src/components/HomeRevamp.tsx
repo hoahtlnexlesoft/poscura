@@ -11,8 +11,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { PoseScan } from "@/components/PoseScan";
-import { BODY, BodyMap, Card, Gauge, band, StartPlanDialog } from "@/components/PostureSummary";
+import { BodyMap, Card, Gauge, band, StartPlanDialog } from "@/components/PostureSummary";
 import {
   Disclaimer, FocusNote, ImprovementTiles, PLAN, PlanHead, PlanTag, SUGGESTED_META, ReadyBar, SessionList, StatTiles, UP_NEXT, UpNext, gradBtn, ghostBtn, linkCls,
 } from "@/components/PlanBits";
@@ -53,11 +52,6 @@ function Fresh() {
     <div className="mx-auto w-full max-w-md space-y-4 fold:max-w-none land:grid land:grid-cols-2 hinge-split land:items-start land:gap-x-6 land:space-y-0">
       {/* hero, no frame: the pose scan floats in a soft glow with the two promises pinned to it, then the headline and CTA */}
       <section className="ps-rise relative flex flex-col items-center pb-2 text-center land:sticky land:top-4 land:row-span-2 land:min-h-[calc(100dvh-170px)] land:justify-center">
-        <div className="relative flex h-[clamp(180px,30dvh,260px)] w-full max-w-[360px] items-center justify-center land:h-[min(44dvh,340px)]">
-          <div aria-hidden className="lg-breathe pointer-events-none absolute left-1/2 top-1/2 h-[260px] w-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.20] blur-[70px] land:h-[340px] land:w-[340px]" />
-          <div aria-hidden className="pointer-events-none absolute bottom-2 left-1/2 h-24 w-[70%] -translate-x-1/2 rounded-full bg-secondary/[0.10] blur-[50px]" />
-          <PoseScan />
-        </div>
         <h1 className="mt-4 max-w-[340px] [text-wrap:balance] bg-gradient-to-b from-white to-white/70 bg-clip-text text-[23px] font-bold leading-[1.2] tracking-tight text-transparent land:max-w-[380px] land:text-[25px]">Ready for better posture?</h1>
         <p className="mt-2 max-w-[320px] [text-wrap:balance] text-[14px] leading-relaxed text-muted-foreground">Start with your first scan to unlock personalized insights and improvement plans.</p>
         <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "group relative mt-6 h-[52px] w-full max-w-[360px] overflow-hidden text-[15px]")}>
@@ -71,7 +65,6 @@ function Fresh() {
         <section className="ps-rise relative overflow-hidden rounded-[24px] border border-white/[0.07] bg-gradient-to-b from-white/[0.045] to-white/[0.015] p-5" style={{ animationDelay: "120ms" }}>
           <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-destructive/[0.10] blur-3xl" />
           <div className="relative flex items-center gap-5">
-            <PainFigure />
             <div className="min-w-0 flex-1">
               <span className="flex items-center gap-1.5 text-[13px] font-semibold text-primary"><HeartPulse className="h-4 w-4" />How you feel</span>
               <p className="mt-1.5 text-[15px] leading-snug text-foreground/90 [text-wrap:balance]">Already in pain? Tell us where, so your plan starts there.</p>
@@ -244,22 +237,6 @@ function Assessment() {
   );
 }
 
-/* small body silhouette with soft pulsing spots where pain is often logged */
-function PainFigure() {
-  const spots: [number, number, number][] = [[165, 128, 0], [124, 158, 600], [165, 262, 1200]];
-  return (
-    <svg viewBox="67 2 200 366" className="h-[120px] w-[66px] shrink-0 overflow-visible" aria-hidden>
-      <defs><linearGradient id="pf-body" x1="0" y1="0" x2="0" y2="1"><stop stopColor="rgb(255 255 255 / 0.22)" /><stop offset="1" stopColor="rgb(255 255 255 / 0.06)" /></linearGradient></defs>
-      <path d={BODY} fill="url(#pf-body)" stroke="rgb(255 255 255 / 0.12)" />
-      {spots.map(([x, y, d]) => (
-        <g key={`${x}${y}`}>
-          <circle cx={x} cy={y} r="22" fill="var(--color-destructive)" opacity=".35" className="ps-pulse" style={{ animationDelay: `${d}ms` }} />
-          <circle cx={x} cy={y} r="8" fill="var(--color-destructive)" />
-        </g>
-      ))}
-    </svg>
-  );
-}
 
 /* "See all logs": the last 7 days count; older logs fold away (as in the revamp) */
 const LOG_GROUPS = [
