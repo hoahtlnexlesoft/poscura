@@ -111,7 +111,8 @@
     if (f) {
       var w = f.contentWindow, file = (w.location.pathname.split('/').pop() || 'index.html');
       var route = (w.location.hash || '#/').slice(1).split('?')[0] || '/';
-      return { doc: f.contentDocument, win: w, frame: f, key: 'app:' + route };
+      // key groups by page; full keeps the search too (e.g. /workout?exercises=true) so a click lands on the exact screen
+      return { doc: f.contentDocument, win: w, frame: f, key: 'app:' + route, full: (w.location.hash || '#/').slice(1) || '/' };
     }
     return { doc: document, win: window, frame: null, key: 'site:' + topRoute() };
   }
@@ -418,7 +419,7 @@
     var ex = S.threads.filter(function (t) { return t.kind === 'edit' && t.page === c.key && t.selector === sel; })[0];
     var before = readText(el), nodes = Array.prototype.slice.call(el.childNodes);
     var islands = nodes.filter(function (n) { return n.nodeType === 1 && n.tagName !== 'BR'; });
-    S.tedit = { el: el, id: ex ? ex.id : null, page: c.key, selector: sel, from: ex ? ex.from : normT(before), before: before, nodes: nodes, islands: islands, rx: 0, ry: 1, ax: r.left + win.scrollX, ay: r.bottom + win.scrollY,
+    S.tedit = { el: el, id: ex ? ex.id : null, page: c.key, route: c.full, selector: sel, from: ex ? ex.from : normT(before), before: before, nodes: nodes, islands: islands, rx: 0, ry: 1, ax: r.left + win.scrollX, ay: r.bottom + win.scrollY,
       ol: el.style.outline, olo: el.style.outlineOffset };
     el.__rvLive = true; clearHover();
     islands.forEach(function (n) { n.setAttribute('contenteditable', 'false'); });
@@ -471,7 +472,7 @@
     writeText(el, now);
     if (d.id) { t = Object.assign({}, findT(d.id), { to: now, text: label, at: Date.now(), author: S.name, resolved: false }); el.__rvEid = t.id; saveAll(S.threads.map(function (x) { return x.id === t.id ? t : x; })); }
     else {
-      t = { id: uid(), kind: 'edit', page: d.page, selector: d.selector, rx: 0, ry: 0, ax: d.ax, ay: d.ay, author: S.name, from: normT(d.from), to: now, text: label, at: Date.now(), resolved: false, replies: [], device: devInfo() };
+      t = { id: uid(), kind: 'edit', page: d.page, route: d.route, selector: d.selector, rx: 0, ry: 0, ax: d.ax, ay: d.ay, author: S.name, from: normT(d.from), to: now, text: label, at: Date.now(), resolved: false, replies: [], device: devInfo() };
       el.__rvEid = t.id; saveAll(S.threads.concat([t]));
     }
     if (APPLIED.indexOf(el) < 0) APPLIED.push(el);
@@ -617,7 +618,7 @@
     if (S.tedit && (t === S.tedit.el || S.tedit.el.contains(t))) return;   // moving the caret inside the text being edited
     if (S.mode === 'edit') { var tt = textTarget(t); if (!tt) { if (S.tedit) endTextEdit(true); return toast('Click on a piece of text'); } return startTextEdit(tt); }
     var doc = t.ownerDocument, win = doc.defaultView, r = t.getBoundingClientRect();
-    S.draft = { page: ctx().key, selector: selectorFor(t), rx: r.width ? (e.clientX - r.left) / r.width : .5, ry: r.height ? (e.clientY - r.top) / r.height : .5, ax: e.clientX + win.scrollX, ay: e.clientY + win.scrollY };
+    S.draft = { page: ctx().key, route: ctx().full, selector: selectorFor(t), rx: r.width ? (e.clientX - r.left) / r.width : .5, ry: r.height ? (e.clientY - r.top) / r.height : .5, ax: e.clientX + win.scrollX, ay: e.clientY + win.scrollY };
     S.draftText = ''; S.draftImages = []; S.nameInput = S.name || ''; setMode(false);
     setTimeout(function () { var el = root.querySelector(S.name ? '#rvText' : '#rvName'); if (el) el.focus(); }, 30);
   }
@@ -643,7 +644,7 @@
     var n = S.name; if (!n) { n = S.nameInput.trim(); if (!n) return; S.name = n; lsSet(NAME_KEY, n); }
     var sig = 'new|' + authorKey(n) + '|' + S.draftText.trim() + '|' + S.draftImages.length, last = lastSend.split('@@');
     if (last[0] === sig && Date.now() - Number(last[1]) < 1500) return; lastSend = sig + '@@' + Date.now();
-    var d = S.draft, t = { id: uid(), page: d.page, selector: d.selector, rx: d.rx, ry: d.ry, ax: d.ax, ay: d.ay, author: n, text: S.draftText.trim(), at: Date.now(), resolved: false, replies: [], device: devInfo() };
+    var d = S.draft, t = { id: uid(), page: d.page, route: d.route, selector: d.selector, rx: d.rx, ry: d.ry, ax: d.ax, ay: d.ay, author: n, text: S.draftText.trim(), at: Date.now(), resolved: false, replies: [], device: devInfo() };
     if (S.draftImages.length) t.images = S.draftImages.slice();
     askNotify();
     S.draft = null; S.draftImages = []; S.draftText = ''; S.active = t.id; S.pop = t.id; S.popMenu = S.popEmoji = false;
@@ -671,8 +672,9 @@
   function goTo(id) {
     var t = S.threads.filter(function (x) { return x.id === id; })[0]; if (!t) return;
     S.active = id; S.reveal = id; markSeen(id); S.expanded = {}; S.expanded[id] = true; S.menu = null;
-    if (ctx().key === t.page) return focusThread(id);
-    if (t.page.indexOf('app:') === 0) { if (window.poscuraGo) window.poscuraGo(t.page.slice(4)); }
+    var c0 = ctx(), same = t.route ? c0.full === t.route : c0.key === t.page;
+    if (same) return focusThread(id);
+    if (t.page.indexOf('app:') === 0) { if (window.poscuraGo) window.poscuraGo(t.route || t.page.slice(4)); }
     else if (t.page.indexOf('site:') === 0) { return focusThread(id); }
     else {
       var f = t.page.slice(8), file = f.split('#')[0], hash = f.indexOf('#') >= 0 ? f.slice(f.indexOf('#')) : '';
@@ -682,7 +684,7 @@
       else location.hash = '#' + route;
     }
     var tries = 0, iv = setInterval(function () {
-      tries++; var c = ctx(), ready = c.key === t.page && c.doc.readyState === 'complete';
+      tries++; var c = ctx(), ready = (t.route ? c.full === t.route : c.key === t.page) && c.doc.readyState === 'complete';
       if (ready || tries > 40) { clearInterval(iv); if (ready) setTimeout(function () { focusThread(id); }, 500); }
     }, 200);
     renderAll();
