@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
-  ChevronDown, Check, ChevronLeft, ChevronRight, Dumbbell, HeartPulse, Lightbulb, Play, RefreshCw, Sparkles, Tag, Target, Timer, TrendingDown, TrendingUp,
+  ChevronDown, Check, ChevronLeft, ChevronRight, Dumbbell, HeartPulse, Leaf, Lightbulb, Play, RefreshCw, Sparkles, Tag, Target, Timer, TrendingDown, TrendingUp,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -286,7 +286,7 @@ const SLOT: Record<Slot, string> = {
 };
 const WEEK_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 // sessions per day vary (demo: Mon–Sun); today has 13, as in "Today · 8 of 13 sessions". Hourly from 08:00
-const PER_DAY = [6, 13, 3, 8, 4, 2, 5];
+const PER_DAY = [6, 13, 3, 8, 4, 0, 5]; // Sat: rest day, no sessions
 const timesOf = (d: number) => Array.from({ length: PER_DAY[d] }, (_, i) => `${String(8 + i).padStart(2, "0")}:00`);
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -343,6 +343,7 @@ export function WeekGrid({ week }: { week: number }) {
               {/* one dot per session, 4 to a row (2 rows max); a day with more than 8 shows 7 dots and +N */}
               {(() => {
                 const n = PER_DAY[i], shown = n > 8 ? 7 : n;
+                if (!n) return <span className="flex h-[13px] items-start justify-center text-success/70" aria-hidden><Leaf className="h-3 w-3" /></span>;
                 return (
                   <span className="relative flex h-[13px] w-[29px] flex-wrap content-start justify-center gap-[3px]" aria-hidden>
                     {Array.from({ length: shown }, (_, j) => <span key={j} className={cn("h-[5px] w-[5px] shrink-0 rounded-full", DOT[slot(i, j)])} />)}
@@ -355,6 +356,12 @@ export function WeekGrid({ week }: { week: number }) {
         })}
       </div>
 
+      {TIMES.length === 0 ? (
+        <div key={`${w}-${sel}`} className="ps-rise flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-success/[0.12] text-success" aria-hidden><Leaf className="h-4 w-4" /></span>
+          <b className="text-[14px] font-semibold">Rest day</b>
+        </div>
+      ) : (<>
       {/* the selected day's sessions: one row that scrolls sideways (any number a day) */}
       <ul ref={rowRef} key={`${w}-${sel}`} className="-mx-1 flex snap-x snap-mandatory gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,transparent,#000_12px,#000_calc(100%-24px),transparent)]">
         {TIMES.map((t, j) => {
@@ -374,6 +381,7 @@ export function WeekGrid({ week }: { week: number }) {
           <span key={l} className="inline-flex items-center gap-1.5"><span className={cn("h-2 w-2 rounded-full", c)} />{l}<b className="font-semibold tabular-nums text-foreground/80">{count(k)}</b></span>
         ))}
       </div>
+      </>)}
     </div>
   );
 }
