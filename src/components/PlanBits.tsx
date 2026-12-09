@@ -234,6 +234,10 @@ export function WhyPlan({ bullets, from, collapsible = false }: { bullets: strin
         <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}
           className="flex w-full items-center gap-2.5 rounded-xl p-2 text-left transition hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
           {head}
+          {/* the reasons' marks, stacked — fade out when the list itself is showing */}
+          <span className={cn("flex -space-x-1.5 transition-opacity", open && "opacity-0")} aria-hidden>
+            {bullets.map((b) => { const [Icon, tone, ring] = whyMark(b); return <span key={b} className={cn("grid h-6 w-6 place-items-center rounded-full bg-[#121a2b] ring-2", ring)}><span className={cn("grid h-full w-full place-items-center rounded-full", tone)}><Icon className="h-3 w-3" /></span></span>; })}
+          </span>
           <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-300", open && "rotate-180")} aria-hidden />
         </button>
       ) : <div className="flex items-center gap-2 text-[13.5px] font-semibold"><Lightbulb className="h-4 w-4 text-primary" />Why this plan</div>}
