@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { FirstScanArt } from "@/components/EmptyArt";
+import seatedScan from "@/assets/seated-scan.png";
 import { BODY, BodyMap, Card, Gauge, band, StartPlanDialog } from "@/components/PostureSummary";
 import {
   Disclaimer, FocusNote, ImprovementTiles, PLAN, PlanHead, PlanTag, SUGGESTED_META, ReadyBar, SessionList, StatTiles, UP_NEXT, UpNext, gradBtn, ghostBtn, linkCls,
@@ -57,8 +57,9 @@ function Fresh() {
         <div className="relative">
           <h1 className="text-[24px] font-bold leading-tight tracking-tight">Ready for better posture?</h1>
           <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">Start with your first scan to unlock personalized insights and improvement plans.</p>
-          <div className="relative mx-auto my-6 grid h-[200px] w-[200px] place-items-center overflow-hidden rounded-full bg-[radial-gradient(circle_at_50%_40%,#e8f3ff,#cfe4fb)] shadow-[0_20px_50px_-20px_rgba(31,139,255,.55)] land:h-[230px] land:w-[230px]">
-            <FirstScanArt className="w-[176px] translate-y-3 land:w-[204px]" />
+          <div className="relative mx-auto my-6 h-[212px] w-[212px] land:h-[244px] land:w-[244px]">
+            <div aria-hidden className="pointer-events-none absolute -inset-6 rounded-full bg-primary/25 blur-3xl" />
+            <img src={seatedScan} alt="" draggable={false} className="relative h-full w-full select-none rounded-full ring-1 ring-white/60 shadow-[0_24px_50px_-22px_rgba(31,139,255,.7)]" />
           </div>
           <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "h-12 w-full text-[15px]")}><Video className="h-4 w-4" />Start your first check</button>
         </div>
