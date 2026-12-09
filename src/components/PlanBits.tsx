@@ -1,6 +1,6 @@
 /* Pieces shared by the revamped Home and Workout pages: today's sessions, plan stats, the suggested plan,
  * the week grid and the workout history. All copy comes from the approved revamp screens. */
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ChevronDown, Check, ChevronLeft, ChevronRight, Dumbbell, HeartPulse, Lightbulb, Play, RefreshCw, Sparkles, Tag, Target, Timer, TrendingDown, TrendingUp,
@@ -285,7 +285,8 @@ const SLOT: Record<Slot, string> = {
   upcoming: "bg-white/[0.03] text-muted-foreground ring-white/[0.08]",
 };
 const WEEK_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const TIMES = ["08:00", "10:00", "12:00"];
+// every day from 08:00, hourly — 13 sessions a day, as in "Today · 8 of 13 sessions"
+const TIMES = Array.from({ length: 13 }, (_, i) => `${String(8 + i).padStart(2, "0")}:00`);
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** current week n of 6, today = Monday 7 Dec (as in the revamp) */
@@ -298,11 +299,20 @@ export function WeekGrid({ week }: { week: number }) {
   const TODAY = 1; // Tue 8 Dec
   const slot = (d: number, t: number): Slot => {
     if (w > week || (w === week && d > TODAY)) return "upcoming";
-    if (w === week && d === TODAY) return t === 0 ? "done" : t === 1 ? "progress" : "upcoming";
-    if (w === week) return t === 1 ? "missed" : "done";
-    return (d * 3 + t + w) % 5 === 0 ? "missed" : "done";
+    if (w === week && d === TODAY) return t === 5 ? "missed" : t < 8 ? "done" : t === 8 ? "progress" : "upcoming";
+    return (d * 5 + t * 3 + w) % 7 === 0 ? "missed" : "done";
   };
   const [sel, setSel] = useState(TODAY);
+  const ORDER: Slot[] = ["done", "progress", "missed", "upcoming"];
+  const count = (k: Slot) => TIMES.filter((_, j) => slot(sel, j) === k).length;
+  // the selected day's chips scroll sideways; start at the session in progress (or the first one not done)
+  const rowRef = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const el = rowRef.current; if (!el) return;
+    const i = Math.max(0, TIMES.findIndex((_, j) => slot(sel, j) !== "done") - 1);
+    const li = el.children[i] as HTMLElement | undefined;
+    el.scrollTo({ left: li ? li.offsetLeft - el.offsetLeft : 0, behavior: "smooth" });
+  }, [w, sel]); // eslint-disable-line react-hooks/exhaustive-deps
   const DOT: Record<Slot, string> = { done: "bg-success", progress: "bg-primary", missed: "bg-destructive", upcoming: "bg-white/20" };
   const ICON: Record<Slot, React.ReactNode> = {
     done: <Check className="h-3.5 w-3.5" strokeWidth={3} />, progress: <Play className="ml-px h-3 w-3 fill-current" />,
@@ -329,19 +339,21 @@ export function WeekGrid({ week }: { week: number }) {
                 on ? "bg-gradient-to-b from-primary/25 to-primary/[0.08] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-primary)_45%,transparent)]" : "hover:bg-white/[0.04]")}>
               <span className={cn("text-[10.5px] font-semibold uppercase tracking-wide", on || today ? "text-primary" : "text-muted-foreground")}>{d}</span>
               <span className={cn("text-[16px] font-semibold tabular-nums", on ? "text-foreground" : today ? "text-primary" : "text-foreground/85")}>{day(i).getDate()}</span>
-              {/* the day's sessions as one short bar (any count, up to 8 a day): a segment per session, coloured by its state */}
-              <span className="flex h-1.5 w-7 gap-px overflow-hidden rounded-full" aria-hidden>{TIMES.map((t, j) => <span key={t} className={cn("h-full flex-1", DOT[slot(i, j)])} />)}</span>
+              {/* the day at a glance: one bar split by share of sessions done / in progress / missed / upcoming — works for any number of sessions */}
+              <span className="flex h-1.5 w-8 overflow-hidden rounded-full bg-white/[0.08]" aria-hidden>
+                {ORDER.map((k) => { const n = TIMES.filter((_, j) => slot(i, j) === k).length; return n ? <span key={k} className={cn("h-full", DOT[k])} style={{ width: `${(n / TIMES.length) * 100}%` }} /> : null; })}
+              </span>
             </button>
           );
         })}
       </div>
 
-      {/* the selected day's sessions */}
-      <ul key={`${w}-${sel}`} className="grid grid-cols-3 gap-2">
+      {/* the selected day's sessions: one row that scrolls sideways (any number a day) */}
+      <ul ref={rowRef} key={`${w}-${sel}`} className="-mx-1 flex snap-x snap-mandatory gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,transparent,#000_12px,#000_calc(100%-24px),transparent)]">
         {TIMES.map((t, j) => {
           const st = slot(sel, j);
           return (
-            <li key={t} className={cn("ps-rise flex items-center gap-2 rounded-xl px-2.5 py-2.5 ring-1 ring-inset", SLOT[st])} style={{ animationDelay: `${j * 50}ms` }}>
+            <li key={t} className={cn("ps-rise flex shrink-0 snap-start items-center gap-2 rounded-xl px-2.5 py-2 ring-1 ring-inset", SLOT[st])} style={{ animationDelay: `${Math.min(j, 6) * 40}ms` }}>
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-current/15" aria-hidden><span className="flex items-center justify-center">{ICON[st]}</span></span>
               <span className="text-[13.5px] font-semibold tabular-nums">{t}</span>
             </li>
@@ -349,9 +361,10 @@ export function WeekGrid({ week }: { week: number }) {
         })}
       </ul>
 
+      {/* legend doubles as the selected day's tally */}
       <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11.5px] text-muted-foreground">
-        {([["bg-success", "Done"], ["bg-primary", "In progress"], ["bg-destructive", "Missed"], ["bg-white/30", "Upcoming"]] as const).map(([c, l]) => (
-          <span key={l} className="inline-flex items-center gap-1.5"><span className={cn("h-2 w-2 rounded-full", c)} />{l}</span>
+        {([["done", "bg-success", "Done"], ["progress", "bg-primary", "In progress"], ["missed", "bg-destructive", "Missed"], ["upcoming", "bg-white/30", "Upcoming"]] as const).map(([k, c, l]) => (
+          <span key={l} className="inline-flex items-center gap-1.5"><span className={cn("h-2 w-2 rounded-full", c)} />{l}<b className="font-semibold tabular-nums text-foreground/80">{count(k)}</b></span>
         ))}
       </div>
     </div>
