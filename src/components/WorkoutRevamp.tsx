@@ -68,26 +68,27 @@ function Fresh() {
     { Icon: TrendingUp, t: "3. See it improve", d: "Re-checks show what's changed." },
   ];
   return (
-    <section className="ps-rise relative overflow-hidden rounded-[24px] border border-white/[0.08] bg-gradient-to-br from-primary/[0.14] via-[#0b1322] to-secondary/[0.08] p-5 land:col-span-2 land:mx-auto land:w-full land:max-w-[560px] land:self-center land:p-7">
-      {/* one card, as in the revamp: plan intro, three steps, one way in */}
-      <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-primary/20 blur-3xl" />
-      <div className="relative">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Your workout plan</span>
-        <h2 className="mt-1.5 text-[22px] font-bold leading-tight tracking-tight land:text-[24px]">It starts with one check</h2>
-        <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">Poscura builds your plan from how you actually sit, so the exercises fit you, not everyone.</p>
-        <ol className="mt-5 grid gap-4">
-          {steps.map(({ Icon, t, d }, i) => (
-            <li key={t} className="ps-rise flex items-start gap-3" style={{ animationDelay: `${150 + i * 90}ms` }}>
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-white/[0.06] text-foreground/85 ring-1 ring-inset ring-white/[0.08]"><Icon className="h-4 w-4" /></span>
-              <span className="min-w-0">
-                <b className="block text-[14px] font-semibold leading-snug">{t}</b>
-                <span className="text-[13px] leading-snug text-muted-foreground">{d}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
-        <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "mt-6 h-12 w-full text-[15px]")}><Video className="h-4 w-4" />Start your first check</button>
+    <section className="ps-rise relative overflow-hidden rounded-[24px] border border-white/[0.08] bg-gradient-to-br from-primary/[0.14] via-[#0b1322] to-secondary/[0.08] p-5 land:col-span-2 land:grid land:min-h-[calc(100dvh-230px)] land:grid-cols-2 land:grid-rows-[1fr_auto_1fr] land:gap-x-6 land:overflow-visible land:rounded-none land:border-0 land:bg-none land:p-0 hinge-split">
+      {/* phones: one card (intro, steps, button). Open foldables / desktop: intro + button on the left pane, steps on the right pane, nothing across the hinge */}
+      <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-primary/20 blur-3xl land:hidden" />
+      <div className="relative land:row-start-2 land:self-center">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground land:text-primary">Your workout plan</span>
+        <h2 className="mt-1.5 text-[22px] font-bold leading-tight tracking-tight land:mt-2 land:text-[28px]">It starts with one check</h2>
+        <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground land:mt-2 land:max-w-[400px] land:text-[15px]">Poscura builds your plan from how you actually sit, so the exercises fit you, not everyone.</p>
+        <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "mt-7 hidden h-12 w-full max-w-[400px] text-[15px] land:inline-flex")}><Video className="h-4 w-4" />Start your first check</button>
       </div>
+      <ol className="relative mt-5 grid gap-4 land:row-span-3 land:row-start-1 land:col-start-2 land:mt-0 land:self-center land:gap-0 land:overflow-hidden land:rounded-[24px] land:border land:border-white/[0.07] land:bg-gradient-to-b land:from-white/[0.045] land:to-white/[0.015]">
+        {steps.map(({ Icon, t, d }, i) => (
+          <li key={t} className="ps-rise flex items-start gap-3 land:items-center land:gap-4 land:px-5 land:py-5 land:[&:not(:last-child)]:border-b land:[&:not(:last-child)]:border-white/[0.06]" style={{ animationDelay: `${150 + i * 90}ms` }}>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-white/[0.06] text-foreground/85 ring-1 ring-inset ring-white/[0.08] land:h-11 land:w-11 land:rounded-[13px] land:bg-primary/[0.12] land:text-primary land:ring-primary/25"><Icon className="h-4 w-4 land:h-[18px] land:w-[18px]" /></span>
+            <span className="min-w-0">
+              <b className="block text-[14px] font-semibold leading-snug land:text-[15px]">{t}</b>
+              <span className="text-[13px] leading-snug text-muted-foreground">{d}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "relative mt-6 h-12 w-full text-[15px] land:hidden")}><Video className="h-4 w-4" />Start your first check</button>
     </section>
   );
 }
