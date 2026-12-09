@@ -285,8 +285,9 @@ const SLOT: Record<Slot, string> = {
   upcoming: "bg-white/[0.03] text-muted-foreground ring-white/[0.08]",
 };
 const WEEK_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-// every day from 08:00, hourly — 13 sessions a day, as in "Today · 8 of 13 sessions"
-const TIMES = Array.from({ length: 13 }, (_, i) => `${String(8 + i).padStart(2, "0")}:00`);
+// sessions per day vary (demo: Mon–Sun); today has 13, as in "Today · 8 of 13 sessions". Hourly from 08:00
+const PER_DAY = [6, 13, 3, 8, 4, 2, 5];
+const timesOf = (d: number) => Array.from({ length: PER_DAY[d] }, (_, i) => `${String(8 + i).padStart(2, "0")}:00`);
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** current week n of 6, today = Monday 7 Dec (as in the revamp) */
@@ -303,6 +304,7 @@ export function WeekGrid({ week }: { week: number }) {
     return (d * 5 + t * 3 + w) % 7 === 0 ? "missed" : "done";
   };
   const [sel, setSel] = useState(TODAY);
+  const TIMES = timesOf(sel);
   const count = (k: Slot) => TIMES.filter((_, j) => slot(sel, j) === k).length;
   // the selected day's chips scroll sideways; start at the session in progress (or the first one not done)
   const rowRef = useRef<HTMLUListElement>(null);
@@ -338,11 +340,16 @@ export function WeekGrid({ week }: { week: number }) {
                 on ? "bg-gradient-to-b from-primary/25 to-primary/[0.08] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-primary)_45%,transparent)]" : "hover:bg-white/[0.04]")}>
               <span className={cn("text-[10.5px] font-semibold uppercase tracking-wide", on || today ? "text-primary" : "text-muted-foreground")}>{d}</span>
               <span className={cn("text-[16px] font-semibold tabular-nums", on ? "text-foreground" : today ? "text-primary" : "text-foreground/85")}>{day(i).getDate()}</span>
-              {/* one dot per session, wrapping 5 to a row so any number fits (a 13-session day = 3 short rows); past 15, the rest as +N */}
-              <span className="grid min-h-[16px] grid-cols-5 content-start gap-[3px]" aria-hidden>
-                {TIMES.slice(0, TIMES.length > 15 ? 14 : 15).map((t, j) => <span key={t} className={cn("h-[5px] w-[5px] rounded-full", DOT[slot(i, j)])} />)}
-                {TIMES.length > 15 && <span className="col-span-1 -mt-[3px] text-[8px] font-semibold leading-none text-muted-foreground">+{TIMES.length - 14}</span>}
-              </span>
+              {/* one dot per session, 4 to a row (2 rows max); a day with more than 8 shows 7 dots and +N */}
+              {(() => {
+                const n = PER_DAY[i], shown = n > 8 ? 7 : n;
+                return (
+                  <span className="relative flex h-[13px] w-[29px] flex-wrap content-start justify-center gap-[3px]" aria-hidden>
+                    {Array.from({ length: shown }, (_, j) => <span key={j} className={cn("h-[5px] w-[5px] shrink-0 rounded-full", DOT[slot(i, j)])} />)}
+                    {n > 8 && <span className="flex h-[5px] w-[5px] shrink-0 items-center justify-center overflow-visible text-[8px] font-bold leading-none text-muted-foreground">+</span>}
+                  </span>
+                );
+              })()}
             </button>
           );
         })}
