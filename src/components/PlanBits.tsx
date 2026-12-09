@@ -303,7 +303,6 @@ export function WeekGrid({ week }: { week: number }) {
     return (d * 5 + t * 3 + w) % 7 === 0 ? "missed" : "done";
   };
   const [sel, setSel] = useState(TODAY);
-  const ORDER: Slot[] = ["done", "progress", "missed", "upcoming"];
   const count = (k: Slot) => TIMES.filter((_, j) => slot(sel, j) === k).length;
   // the selected day's chips scroll sideways; start at the session in progress (or the first one not done)
   const rowRef = useRef<HTMLUListElement>(null);
@@ -339,9 +338,10 @@ export function WeekGrid({ week }: { week: number }) {
                 on ? "bg-gradient-to-b from-primary/25 to-primary/[0.08] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-primary)_45%,transparent)]" : "hover:bg-white/[0.04]")}>
               <span className={cn("text-[10.5px] font-semibold uppercase tracking-wide", on || today ? "text-primary" : "text-muted-foreground")}>{d}</span>
               <span className={cn("text-[16px] font-semibold tabular-nums", on ? "text-foreground" : today ? "text-primary" : "text-foreground/85")}>{day(i).getDate()}</span>
-              {/* the day at a glance: one bar split by share of sessions done / in progress / missed / upcoming — works for any number of sessions */}
-              <span className="flex h-1.5 w-8 overflow-hidden rounded-full bg-white/[0.08]" aria-hidden>
-                {ORDER.map((k) => { const n = TIMES.filter((_, j) => slot(i, j) === k).length; return n ? <span key={k} className={cn("h-full", DOT[k])} style={{ width: `${(n / TIMES.length) * 100}%` }} /> : null; })}
+              {/* one dot per session, wrapping 5 to a row so any number fits (a 13-session day = 3 short rows); past 15, the rest as +N */}
+              <span className="grid min-h-[16px] grid-cols-5 content-start gap-[3px]" aria-hidden>
+                {TIMES.slice(0, TIMES.length > 15 ? 14 : 15).map((t, j) => <span key={t} className={cn("h-[5px] w-[5px] rounded-full", DOT[slot(i, j)])} />)}
+                {TIMES.length > 15 && <span className="col-span-1 -mt-[3px] text-[8px] font-semibold leading-none text-muted-foreground">+{TIMES.length - 14}</span>}
               </span>
             </button>
           );
