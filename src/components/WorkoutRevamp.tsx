@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Card, StartPlanDialog } from "@/components/PostureSummary";
-import { PoseScan } from "@/components/PoseScan";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
   Bar, FocusNote, HistoryList, PLAN, PlanHead, PlanTag, ReadyBar, RecheckRow, SessionList, StatTiles, UP_NEXT, UpNext, WHY, WeekGrid, WhyPlan, gradBtn, ghostBtn, linkCls,
@@ -69,31 +68,25 @@ function Fresh() {
     { Icon: TrendingUp, t: "3. See it improve", d: "Re-checks show what's changed." },
   ];
   return (
-    <section className="ps-rise relative land:col-span-2 hinge-split land:items-center">
-      {/* no frame: illustration on top (phones) or on the left pane (open foldables, desktop), the steps beside/below */}
-      {/* what the first check looks like */}
-      <div className="relative mb-4 flex h-[clamp(160px,26dvh,220px)] items-center justify-center land:m-0 land:h-[min(56dvh,400px)]" aria-hidden>
-        <div className="pointer-events-none absolute left-1/2 top-1/2 h-[240px] w-[240px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.16] blur-[70px] land:h-[340px] land:w-[340px] land:blur-[90px]" />
-        <PoseScan />
-      </div>
+    <section className="ps-rise relative overflow-hidden rounded-[24px] border border-white/[0.08] bg-gradient-to-br from-primary/[0.14] via-[#0b1322] to-secondary/[0.08] p-5 land:col-span-2 land:mx-auto land:w-full land:max-w-[560px] land:self-center land:p-7">
+      {/* one card, as in the revamp: plan intro, three steps, one way in */}
+      <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-primary/20 blur-3xl" />
       <div className="relative">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">Your workout plan</span>
-        <h2 className="mt-1.5 text-[22px] font-bold leading-tight tracking-tight land:text-[26px]">It starts with one check</h2>
+        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Your workout plan</span>
+        <h2 className="mt-1.5 text-[22px] font-bold leading-tight tracking-tight land:text-[24px]">It starts with one check</h2>
         <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">Poscura builds your plan from how you actually sit, so the exercises fit you, not everyone.</p>
-        {/* steps on a connecting line */}
-        <ol className="relative mt-4 grid gap-3.5">
-          <span aria-hidden className="absolute bottom-5 left-[19px] top-5 w-px bg-gradient-to-b from-primary/50 via-primary/25 to-secondary/40" />
+        <ol className="mt-5 grid gap-4">
           {steps.map(({ Icon, t, d }, i) => (
-            <li key={t} className="ps-rise relative flex gap-3" style={{ animationDelay: `${150 + i * 90}ms` }}>
-              <span className={cn("relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full", i === 0 ? "bg-gradient-to-br from-primary to-secondary text-white shadow-[0_8px_20px_-8px] shadow-primary" : "bg-[#0f1a2c] text-primary ring-1 ring-inset ring-primary/35")}><Icon className="h-[17px] w-[17px]" /></span>
-              <span className="min-w-0 pt-0.5">
-                <b className="block text-[14px] font-semibold">{t}</b>
-                <span className="text-[13px] text-muted-foreground">{d}</span>
+            <li key={t} className="ps-rise flex items-start gap-3" style={{ animationDelay: `${150 + i * 90}ms` }}>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-white/[0.06] text-foreground/85 ring-1 ring-inset ring-white/[0.08]"><Icon className="h-4 w-4" /></span>
+              <span className="min-w-0">
+                <b className="block text-[14px] font-semibold leading-snug">{t}</b>
+                <span className="text-[13px] leading-snug text-muted-foreground">{d}</span>
               </span>
             </li>
           ))}
         </ol>
-        <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "mt-5 h-12 w-full text-[15px]")}><Video className="h-4 w-4" />Start your first check</button>
+        <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "mt-6 h-12 w-full text-[15px]")}><Video className="h-4 w-4" />Start your first check</button>
       </div>
     </section>
   );
