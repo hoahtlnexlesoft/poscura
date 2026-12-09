@@ -78,23 +78,23 @@ function Fresh() {
 
 /* ---------- highlights ---------- */
 function Highlights() {
-  // two glanceable tiles: which area, where it stands, one short note
+  // full rule-based text on each highlight (as written by the rules), key values tinted
   const tiles = [
-    { tone: "success", Icon: TrendingUp, label: "Improvement", part: "Shoulders & upper back", chip: <><CircleCheck className="h-3.5 w-3.5" />Balanced</>, note: "Better than usual" },
-    { tone: "warning", Icon: TriangleAlert, label: "Needs care", part: "Head & neck", chip: <><HeartPulse className="h-3.5 w-3.5" />Pain 7/10</>, note: "Most care needed" },
+    { tone: "success", Icon: TrendingUp, label: "Improvement",
+      text: <>Your shoulders &amp; upper back are back to <span className="font-semibold text-success">Balanced</span>, better than usual. Keep those habits going.</> },
+    { tone: "warning", Icon: TriangleAlert, label: "Needs care",
+      text: <>Your head &amp; neck need the most care in your latest check. You logged head &amp; neck pain at <span className="font-semibold text-destructive">7/10</span>.</> },
   ] as const;
   return (
     <Card title="Posture Highlights" icon={Activity} aside={<span className="text-muted-foreground">Today, 11:00</span>}>
-      <div className="grid grid-cols-2 gap-2.5">
-        {tiles.map(({ tone, Icon, label, part, chip, note }, i) => {
+      <div className="grid gap-2.5 fold:grid-cols-2">
+        {tiles.map(({ tone, Icon, label, text }, i) => {
           const ok = tone === "success";
           return (
             <div key={label} className={cn("ps-rise relative overflow-hidden rounded-2xl p-3.5 ring-1 ring-inset", ok ? "bg-gradient-to-br from-success/[0.14] to-success/[0.03] ring-success/25" : "bg-gradient-to-br from-warning/[0.14] to-warning/[0.03] ring-warning/25")} style={{ animationDelay: `${100 + i * 90}ms` }}>
               <Icon aria-hidden className={cn("pointer-events-none absolute -bottom-3 -right-2 h-16 w-16 opacity-[0.08]", ok ? "text-success" : "text-warning")} />
               <span className={cn("flex items-center gap-1.5 text-[12px] font-semibold", ok ? "text-success" : "text-warning")}><Icon className="h-3.5 w-3.5" />{label}</span>
-              <b className="mt-2 block text-[15px] font-semibold leading-snug">{part}</b>
-              <span className={cn("mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-semibold", ok ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive")}>{chip}</span>
-              <span className="mt-1.5 block text-[12px] text-muted-foreground">{note}</span>
+              <p className="relative mt-1.5 text-[13.5px] leading-relaxed text-foreground/90">{text}</p>
             </div>
           );
         })}
