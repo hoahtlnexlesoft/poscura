@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Card, ProgressRows, StartPlanDialog, TrendStrip, type ProgressRow } from "@/components/PostureSummary";
-import { Bar, PLAN, Ring, WhyPlan, linkCls } from "@/components/PlanBits";
+import { Bar, PLAN, WhyPlan, linkCls } from "@/components/PlanBits";
 
 /* ---------- header shared by the detail pages ---------- */
 function Head({ title, onBack }: { title: string; onBack: () => void }) {
@@ -237,9 +237,6 @@ function ExerciseList({ items }: { items: Exercise[] }) {
 export function WorkoutExercises({ onBack }: { onBack: () => void }) {
   const [askTime, setAskTime] = useState(false);
   const stats = [["546", "sessions", Activity], ["5", "exercises", Dumbbell], ["6", "weeks", CalendarDays]] as const;
-  // today's progress across the list below (no new copy — the ring just sums the "Today x/y" figures)
-  const done = CURRENT_EX.reduce((n, e) => n + (e.today?.[0] ?? 0), 0), total = CURRENT_EX.reduce((n, e) => n + (e.today?.[1] ?? 0), 0);
-  const pct = total ? Math.round((done / total) * 100) : 0;
   return (
     <div className={wrap}>
       <Head title="Workout's Exercise" onBack={onBack} />
@@ -253,9 +250,6 @@ export function WorkoutExercises({ onBack }: { onBack: () => void }) {
               <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary"><span className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_8px_var(--color-primary)]" aria-hidden />{PLAN.name}</span>
               <h2 className="mt-1.5 text-[24px] font-bold leading-tight tracking-tight">Your exercises</h2>
             </div>
-            <span className="relative -mr-1 -mt-1 rounded-full bg-black/25 p-1 ring-1 ring-white/[0.06]" role="img" aria-label={`Today ${done} of ${total}`}>
-              <Ring pct={pct} label={`${done}/${total}`} size={58} tone={pct === 100 ? "success" : "primary"} />
-            </span>
           </div>
           <div className="mt-3 flex items-center gap-2">
             <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-white/[0.05] px-3 py-1.5 text-[12.5px] text-foreground/80 ring-1 ring-inset ring-white/[0.07]">
