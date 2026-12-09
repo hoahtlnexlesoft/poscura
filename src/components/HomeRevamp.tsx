@@ -52,8 +52,10 @@ function Fresh() {
   return (
     <div className="mx-auto w-full max-w-md space-y-4 fold:max-w-none land:grid land:grid-cols-2 hinge-split land:items-start land:gap-x-6 land:space-y-0">
       {/* one welcome card: headline, the scan illustration, one way in. Open foldables / desktop: the card fills the left pane */}
-      <section className="ps-rise relative overflow-hidden rounded-[28px] border border-white/[0.06] bg-[linear-gradient(165deg,rgba(47,123,255,0.11)_0%,rgba(13,21,37,0.75)_42%,rgba(10,16,28,0.4)_100%)] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] land:row-span-2 land:flex land:min-h-[calc(100dvh-180px)] land:flex-col land:p-7">
+      <section className="ps-rise relative overflow-hidden rounded-[28px] border border-white/[0.08] bg-gradient-to-br from-primary/[0.16] via-[#0b1322] to-secondary/[0.10] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] land:row-span-2 land:flex land:min-h-[calc(100dvh-180px)] land:flex-col land:p-7">
         <div aria-hidden className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-primary/20 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-secondary/[0.10] blur-3xl" />
         <div className="relative">
           <h1 className="text-[24px] font-bold leading-tight tracking-tight land:text-[26px]">Ready for better posture?</h1>
           <p className="mt-1.5 max-w-[420px] text-[14px] leading-relaxed text-muted-foreground">Start with your first scan to unlock personalized insights and improvement plans.</p>
