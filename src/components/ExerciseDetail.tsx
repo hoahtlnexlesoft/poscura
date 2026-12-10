@@ -271,7 +271,7 @@ export function ExerciseDetail({ exerciseName, badge, onClose, onPrev, onNext, p
                 <span className="text-muted-foreground">Program progress</span>
                 <span className="tabular-nums"><b className="font-semibold">2</b><span className="text-muted-foreground"> of 40</span></span>
               </div>
-              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+              <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/[0.06]">
                 <div className="h-full rounded-full bg-gradient-to-r from-primary to-secondary" style={{ width: "5%" }} />
               </div>
             </div>
@@ -469,7 +469,7 @@ function StepAccuracy({ exerciseName }: { exerciseName: string }) {
                   <span className="text-[14px] font-semibold leading-snug">{it.title}</span>
                   <span className={cn("shrink-0 text-[13px] font-semibold tabular-nums", b.text)}>{it.score}</span>
                 </div>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
+                <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/[0.07]">
                   <div className={cn("h-full rounded-full transition-[width] duration-700", b.bar)} style={{ width: `${it.score}%` }} />
                 </div>
                 <div className={cn("mt-2 text-[12.5px] font-semibold", b.text)}>{b.label}</div>
