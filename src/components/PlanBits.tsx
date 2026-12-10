@@ -39,14 +39,15 @@ const dot: Record<SessionStatus, string> = { "In progress": "bg-primary", "Not s
 export function UpNext({ name, time }: { name: string; time: string }) {
   const navigate = useNavigate();
   return (
-    <div className="relative flex items-center gap-3 overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/[0.14] via-primary/[0.06] to-secondary/[0.06] p-3.5 pl-4">
-      <div aria-hidden className="pointer-events-none absolute -left-10 -top-10 h-28 w-28 rounded-full bg-primary/20 blur-2xl" />
-      <div className="relative min-w-0 flex-1">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary/90">Up next</span>
-        <div className="mt-0.5 truncate text-[15px] font-semibold">{name}<span className="font-normal text-muted-foreground"> · {time}</span></div>
+    <div className="relative flex items-center gap-2.5 overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/[0.14] via-primary/[0.06] to-secondary/[0.06] py-2 pl-3.5 pr-2">
+      <div aria-hidden className="pointer-events-none absolute -left-10 -top-10 h-24 w-24 rounded-full bg-primary/20 blur-2xl" />
+      {/* compact: small label over exercise · time, Continue on the right */}
+      <div className="relative min-w-0 flex-1 leading-tight">
+        <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-primary/90">Up next</span>
+        <div className="truncate text-[14px] font-semibold">{name}<span className="font-normal text-muted-foreground"> · {time}</span></div>
       </div>
-      <button onClick={() => navigate({ to: "/workout", search: { session: name } })} className={cn(gradBtn, "relative h-10 shrink-0 px-4 text-[14px]")}>
-        <Play className="h-3.5 w-3.5 fill-current" />Continue
+      <button onClick={() => navigate({ to: "/workout", search: { session: name } })} className={cn(gradBtn, "relative h-9 shrink-0 px-3.5 text-[13.5px]")}>
+        <Play className="h-3 w-3 fill-current" />Continue
       </button>
     </div>
   );
