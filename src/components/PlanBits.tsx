@@ -1,6 +1,6 @@
 /* Pieces shared by the revamped Home and Workout pages: today's sessions, plan stats, the suggested plan,
  * the week grid and the workout history. All copy comes from the approved revamp screens. */
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ChevronDown, Check, ChevronLeft, ChevronRight, Dumbbell, HeartPulse, Leaf, Lightbulb, Play, RefreshCw, Sparkles, Tag, Target, Timer, TrendingDown, TrendingUp,
@@ -24,7 +24,7 @@ export function Disclaimer({ className, quiet }: { className?: string; quiet?: b
 }
 
 /* ---------- today's sessions ---------- */
-export type SessionStatus = "In progress" | "Not started" | "Done";
+export type SessionStatus = "In progress" | "Not started" | "Done" | "Missed";
 export type SessionRow = { name: string; time?: string; status: SessionStatus; done: number; total: number };
 export const TODAY_SESSIONS: SessionRow[] = [
   { name: "Isometric Neck Flexion", time: "15:00", status: "In progress", done: 2, total: 3 },
@@ -34,7 +34,7 @@ export const TODAY_SESSIONS: SessionRow[] = [
   { name: "Chest Stretch", status: "Done", done: 2, total: 2 },
 ];
 export const UP_NEXT = { name: "Chin Tucks", time: "08:00" };
-const dot: Record<SessionStatus, string> = { "In progress": "bg-primary", "Not started": "bg-warning", Done: "bg-success" };
+const dot: Record<SessionStatus, string> = { "In progress": "bg-primary", "Not started": "bg-warning", Done: "bg-success", Missed: "bg-destructive" };
 
 export function UpNext({ name, time }: { name: string; time: string }) {
   const navigate = useNavigate();
@@ -52,7 +52,7 @@ export function UpNext({ name, time }: { name: string; time: string }) {
   );
 }
 
-export function SessionList({ rows = TODAY_SESSIONS }: { rows?: SessionRow[] }) {
+export function SessionList({ rows = TODAY_SESSIONS, readOnly = false }: { rows?: SessionRow[]; readOnly?: boolean }) {
   const navigate = useNavigate();
   return (
     <ul className="grid gap-2">
@@ -62,14 +62,14 @@ export function SessionList({ rows = TODAY_SESSIONS }: { rows?: SessionRow[] }) 
           <li key={r.name} className="ps-rise" style={{ animationDelay: `${80 + i * 50}ms` }}>
             <div className={cn("group flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-2.5 pr-3 transition hover:border-white/[0.14] hover:bg-white/[0.04]", done && "opacity-80 hover:opacity-100")}>
               <span className={cn("flex h-11 w-14 shrink-0 items-center justify-center rounded-xl text-[14px] font-semibold tabular-nums",
-                done ? "bg-success/[0.10] text-success" : "bg-primary/[0.10] text-primary")}>
+                done ? "bg-success/[0.10] text-success" : r.status === "Missed" ? "bg-destructive/[0.10] text-destructive" : "bg-primary/[0.10] text-primary")}>
                 {done ? <span className="flex h-5 w-5 items-center justify-center rounded-full ring-[1.5px] ring-current"><Check className="h-3 w-3" strokeWidth={3} /></span> : r.time}
               </span>
               <button onClick={() => navigate({ to: "/workout", search: { exercise: r.name } })} className="min-w-0 flex-1 text-left focus-visible:outline-none">
                 <span className="block truncate text-[14px] font-semibold transition-colors group-hover:text-foreground">{r.name}</span>
                 <span className="mt-0.5 flex items-center gap-1.5 text-[12px] text-muted-foreground"><span className={cn("h-1.5 w-1.5 rounded-full", dot[r.status])} />{r.status} · Session {r.done}/{r.total}</span>
               </button>
-              {!done && (
+              {!done && !readOnly && (
                 <button onClick={() => navigate({ to: "/workout", search: { session: r.name } })} aria-label={`Start ${r.name}`}
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-[1.5px] border-primary/70 text-primary transition hover:bg-primary hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
                   <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
@@ -282,15 +282,10 @@ export function RecheckRow({ children }: { children: React.ReactNode }) {
 
 /* ---------- week grid ---------- */
 type Slot = "done" | "progress" | "missed" | "upcoming";
-const SLOT: Record<Slot, string> = {
-  done: "bg-success/[0.12] text-success ring-success/30",
-  progress: "bg-primary/[0.14] text-primary ring-primary/45",
-  missed: "bg-destructive/[0.10] text-destructive ring-destructive/30",
-  upcoming: "bg-white/[0.03] text-muted-foreground ring-white/[0.08]",
-};
 const WEEK_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 // sessions per day vary (demo: Mon–Sun); today has 13, as in "Today · 8 of 13 sessions". Hourly from 08:00
-const PER_DAY = [6, 13, 3, 8, 4, 0, 5]; // Sat: rest day, no sessions
+const PER_DAY = [6, 13, 3, 8, 4, 0, 5];
+const DAY_EXERCISES = ["Chin Tucks", "Isometric Neck Flexion", "Neck Rotation", "Squeeze Blades", "Chest Stretch"]; // Sat: rest day, no sessions
 const timesOfN = (n: number) => Array.from({ length: n }, (_, i) => `${String(8 + i).padStart(2, "0")}:00`);
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -313,19 +308,7 @@ export function WeekGrid({ week, today: todayView, todayRest = false }: { week: 
   const isToday = w === week && sel === TODAY;
   const TIMES = timesOfN(perDay(sel));
   const count = (k: Slot) => TIMES.filter((_, j) => slot(sel, j) === k).length;
-  // the selected day's chips scroll sideways; start at the session in progress (or the first one not done)
-  const rowRef = useRef<HTMLUListElement>(null);
-  useEffect(() => {
-    const el = rowRef.current; if (!el) return;
-    const i = Math.max(0, TIMES.findIndex((_, j) => slot(sel, j) !== "done") - 1);
-    const li = el.children[i] as HTMLElement | undefined;
-    el.scrollTo({ left: li ? li.offsetLeft - el.offsetLeft : 0, behavior: "smooth" });
-  }, [w, sel]); // eslint-disable-line react-hooks/exhaustive-deps
   const DOT: Record<Slot, string> = { done: "bg-success", progress: "bg-primary", missed: "bg-destructive", upcoming: "bg-white/20" };
-  const ICON: Record<Slot, React.ReactNode> = {
-    done: <Check className="h-3.5 w-3.5" strokeWidth={3} />, progress: <Play className="ml-px h-3 w-3 fill-current" />,
-    missed: <span className="h-1.5 w-1.5 rounded-full bg-current" />, upcoming: <span className="h-1.5 w-1.5 rounded-full bg-current" />,
-  };
   return (
     <div className="grid gap-3.5">
       <div className="flex items-center justify-between">
@@ -364,39 +347,32 @@ export function WeekGrid({ week, today: todayView, todayRest = false }: { week: 
       </div>
 
       {isToday && todayView ? <div key="today" className="ps-rise">{todayView}</div> : (<>
-      {/* the chosen day — past or ahead — in the same words as the Today view */}
-      {TIMES.length > 0 && (
-        <div key={`h-${w}-${sel}`} className="ps-rise">
-          <div className="text-[13px]"><b className="font-semibold">{w === week && sel === TODAY ? "Today" : `${WEEK_DAYS[sel]} ${day(sel).getDate()} ${MON[day(sel).getMonth()]}`} · {count("done")} of {TIMES.length} sessions</b></div>
-          <Bar pct={(count("done") / TIMES.length) * 100} className="mt-2" />
-        </div>
-      )}
+      {/* any other day, past or ahead: laid out exactly like Today (summary + bar + the exercise list), without start buttons */}
       {TIMES.length === 0 ? (
         <div key={`${w}-${sel}`} className="ps-rise flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-success/[0.12] text-success" aria-hidden><Leaf className="h-4 w-4" /></span>
           <b className="text-[14px] font-semibold">Rest day</b>
         </div>
-      ) : (<>
-      {/* the selected day's sessions: one row that scrolls sideways (any number a day) */}
-      <ul ref={rowRef} key={`${w}-${sel}`} className="-mx-1 flex snap-x snap-mandatory gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,transparent,#000_12px,#000_calc(100%-24px),transparent)]">
-        {TIMES.map((t, j) => {
-          const st = slot(sel, j);
-          return (
-            <li key={t} className={cn("ps-rise flex shrink-0 snap-start items-center gap-2 rounded-xl px-2.5 py-2 ring-1 ring-inset", SLOT[st])} style={{ animationDelay: `${Math.min(j, 6) * 40}ms` }}>
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-current/15" aria-hidden><span className="flex items-center justify-center">{ICON[st]}</span></span>
-              <span className="text-[13.5px] font-semibold tabular-nums">{t}</span>
-            </li>
-          );
-        })}
-      </ul>
-
-      {/* legend doubles as the selected day's tally */}
-      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11.5px] text-muted-foreground">
-        {([["done", "bg-success", "Done"], ["progress", "bg-primary", "In progress"], ["missed", "bg-destructive", "Missed"], ["upcoming", "bg-white/30", "Upcoming"]] as const).map(([k, c, l]) => (
-          <span key={l} className="inline-flex items-center gap-1.5"><span className={cn("h-2 w-2 rounded-full", c)} />{l}<b className="font-semibold tabular-nums text-foreground/80">{count(k)}</b></span>
-        ))}
-      </div>
-      </>)}
+      ) : (() => {
+        // the day's sessions go round the plan's exercises in order; each exercise's state comes from its sessions
+        const rows: SessionRow[] = DAY_EXERCISES.map((name, k) => {
+          const mine = TIMES.map((t, j) => ({ t, st: slot(sel, j) })).filter((_, j) => j % DAY_EXERCISES.length === k);
+          const done = mine.filter((x) => x.st === "done").length, total = mine.length;
+          const past = w < week || (w === week && sel < TODAY);
+          const status: SessionStatus = total && done === total ? "Done" : past ? "Missed" : done || mine.some((x) => x.st === "progress") ? "In progress" : "Not started";
+          return { name, time: mine[0]?.t, status, done, total };
+        }).filter((r) => r.total > 0);
+        const exDone = rows.filter((r) => r.status === "Done").length;
+        return (
+          <div key={`${w}-${sel}`} className="ps-rise grid gap-2.5">
+            <div>
+              <div className="text-[13px]"><b className="font-semibold">{WEEK_DAYS[sel]} {day(sel).getDate()} {MON[day(sel).getMonth()]} · {count("done")} of {TIMES.length} sessions</b><span className="text-muted-foreground"> · {exDone} of {rows.length} exercises done</span></div>
+              <Bar pct={(count("done") / TIMES.length) * 100} className="mt-2" />
+            </div>
+            <SessionList rows={rows} readOnly />
+          </div>
+        );
+      })()}
       </>)}
     </div>
   );
