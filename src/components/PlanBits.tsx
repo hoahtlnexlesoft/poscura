@@ -308,7 +308,6 @@ export function WeekGrid({ week, today: todayView, todayRest = false }: { week: 
   const isToday = w === week && sel === TODAY;
   const TIMES = timesOfN(perDay(sel));
   const count = (k: Slot) => TIMES.filter((_, j) => slot(sel, j) === k).length;
-  const DOT: Record<Slot, string> = { done: "bg-success", progress: "bg-primary", missed: "bg-destructive", upcoming: "bg-white/20" };
   return (
     <div className="grid gap-3.5">
       <div className="flex items-center justify-between">
@@ -330,17 +329,8 @@ export function WeekGrid({ week, today: todayView, todayRest = false }: { week: 
                 on ? "bg-gradient-to-b from-primary/25 to-primary/[0.08] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-primary)_45%,transparent)]" : "hover:bg-white/[0.04]")}>
               <span className={cn("text-[10.5px] font-semibold uppercase tracking-wide", on || today ? "text-primary" : "text-muted-foreground")}>{d}</span>
               <span className={cn("text-[16px] font-semibold tabular-nums", on ? "text-foreground" : today ? "text-primary" : "text-foreground/85")}>{day(i).getDate()}</span>
-              {/* one dot per session, 4 to a row (2 rows max); a day with more than 8 shows 7 dots and +N */}
-              {(() => {
-                const n = perDay(i), shown = n > 8 ? 7 : n;
-                if (!n) return <span className="flex h-[13px] items-start justify-center text-success/70" aria-hidden><Leaf className="h-3 w-3" /></span>;
-                return (
-                  <span className="relative flex h-[13px] w-[29px] flex-wrap content-start justify-center gap-[3px]" aria-hidden>
-                    {Array.from({ length: shown }, (_, j) => <span key={j} className={cn("h-[5px] w-[5px] shrink-0 rounded-full", DOT[slot(i, j)])} />)}
-                    {n > 8 && <span className="flex h-[5px] w-[5px] shrink-0 items-center justify-center overflow-visible text-[8px] font-bold leading-none text-muted-foreground">+</span>}
-                  </span>
-                );
-              })()}
+              {/* rest days keep a small leaf; no session dots */}
+              {perDay(i) === 0 && <span className="flex h-3 items-center justify-center text-success/70" aria-hidden><Leaf className="h-3 w-3" /></span>}
             </button>
           );
         })}
