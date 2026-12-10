@@ -87,7 +87,7 @@ function Highlights() {
       text: <>Your head &amp; neck need the most care in your latest check. You logged head &amp; neck pain at <span className="font-semibold text-destructive">7/10</span>.</> },
   ] as const;
   return (
-    <Card title="Posture Highlights" icon={Activity} aside={<span className="text-muted-foreground">Today, 11:00</span>}>
+    <Card title="Posture Highlights" icon={Activity}>
       <div className="grid gap-2.5 fold:grid-cols-2">
         {tiles.map(({ tone, Icon, label, text }, i) => {
           const ok = tone === "success";
