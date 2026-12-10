@@ -62,13 +62,19 @@ function Fresh() {
           <h1 className="text-[24px] font-bold leading-tight tracking-tight land:text-[26px]">Ready for better posture?</h1>
           <p className="mt-1.5 max-w-[420px] text-[14px] leading-relaxed text-muted-foreground">Start with your first scan to unlock personalized insights and improvement plans.</p>
         </div>
-        <div className="relative my-7 grid place-items-center land:my-6 land:flex-1">
-          {/* same visual as poscura.ca: the app watching a real desk worker, joints traced, network lines around */}
-          <div className="relative w-full max-w-[460px]">
-            <div aria-hidden className="pointer-events-none absolute inset-6 rounded-full bg-primary/[0.16] blur-3xl" />
-            <img src={SITE_HERO} alt="" draggable={false} onError={(e) => { const i = e.currentTarget; if (i.src !== seatedScan) { i.src = seatedScan; i.className = "relative mx-auto h-[200px] w-[200px] select-none rounded-full"; } }}
-              className="relative aspect-[1416/640] w-full select-none object-cover [mask-image:radial-gradient(ellipse_72%_78%_at_50%_50%,#000_58%,transparent_100%)]" />
-          </div>
+        {/* poscura.ca hero, re-framed for the card: bleeds to the card edges, crops the side photos so the phone
+            in the middle reads large, fills the free height on foldables / desktop, and fades into the card at its edges */}
+        <div className="relative -mx-5 my-5 land:-mx-7 land:my-4 land:min-h-[280px] land:flex-1">
+          <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[70%] w-[46%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/25 blur-3xl" />
+          <img src={SITE_HERO} alt="" draggable={false}
+            onError={(e) => { const i = e.currentTarget; if (i.src !== seatedScan) { i.src = seatedScan; i.style.cssText = ""; i.className = "relative mx-auto h-[200px] w-[200px] select-none rounded-full land:absolute land:inset-0 land:m-auto"; } }}
+            style={{
+              WebkitMaskImage: "linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%),linear-gradient(180deg,transparent 0,#000 8%,#000 82%,transparent 100%)",
+              WebkitMaskComposite: "source-in",
+              maskImage: "linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%),linear-gradient(180deg,transparent 0,#000 8%,#000 82%,transparent 100%)",
+              maskComposite: "intersect",
+            }}
+            className="relative block aspect-[4/3] w-full select-none object-cover object-[50%_42%] land:absolute land:inset-0 land:aspect-auto land:h-full" />
         </div>
         <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "relative h-12 w-full text-[15px]")}><Video className="h-4 w-4" />Start monitoring</button>
       </section>
