@@ -755,7 +755,7 @@ export function ProgressRows({ rows, careLabel = "needs care" }: { rows: Progres
 export function TrendStrip({ rows }: { rows: ProgressRow[] }) {
   return (
     <div className="flex gap-1" aria-hidden>
-      {rows.map((r, i) => <span key={r.part} className={cn("ps-bar h-1.5 flex-1 rounded-full", trendBar(r.trend))} style={{ animationDelay: `${200 + i * 120}ms` }} />)}
+      {rows.map((r, i) => <span key={r.part} className={cn("ps-bar h-1 flex-1 rounded-full", trendBar(r.trend))} style={{ animationDelay: `${200 + i * 120}ms` }} />)}
     </div>
   );
 }
