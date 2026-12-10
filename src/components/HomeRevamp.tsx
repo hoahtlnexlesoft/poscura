@@ -10,10 +10,8 @@ import {
   TrendingUp, TriangleAlert, Video,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SiteHero } from "@/components/SiteHero";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import seatedScan from "@/assets/seated-scan.png";
-// the hero visual from poscura.ca, so the first screen matches the website (falls back to the seated scan if it cannot load)
-const SITE_HERO = "https://poscura.ca/assets/core/hero.png";
 import { BODY, BodyMap, Card, Gauge, band, StartPlanDialog } from "@/components/PostureSummary";
 import {
   Disclaimer, FocusNote, ImprovementTiles, PLAN, PlanHead, PlanTag, SUGGESTED_META, ReadyBar, SessionList, StatTiles, UP_NEXT, UpNext, gradBtn, ghostBtn, linkCls,
@@ -64,18 +62,7 @@ function Fresh() {
         </div>
         {/* poscura.ca hero, re-framed for the card: bleeds to the card edges, crops the side photos so the phone
             in the middle reads large, fills the free height on foldables / desktop, and fades into the card at its edges */}
-        <div className="relative -mx-5 my-5 land:-mx-7 land:my-4 land:min-h-[280px] land:flex-1">
-          <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[70%] w-[46%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/25 blur-3xl" />
-          <img src={SITE_HERO} alt="" draggable={false}
-            onError={(e) => { const i = e.currentTarget; if (i.src !== seatedScan) { i.src = seatedScan; i.style.cssText = ""; i.className = "relative mx-auto h-[200px] w-[200px] select-none rounded-full land:absolute land:inset-0 land:m-auto"; } }}
-            style={{
-              WebkitMaskImage: "linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%),linear-gradient(180deg,transparent 0,#000 8%,#000 82%,transparent 100%)",
-              WebkitMaskComposite: "source-in",
-              maskImage: "linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%),linear-gradient(180deg,transparent 0,#000 8%,#000 82%,transparent 100%)",
-              maskComposite: "intersect",
-            }}
-            className="relative block aspect-[4/3] w-full select-none object-cover object-[50%_42%] land:absolute land:inset-0 land:aspect-auto land:h-full" />
-        </div>
+        <SiteHero className="-mx-5 my-5 aspect-[4/3] land:-mx-7 land:my-4 land:aspect-auto land:min-h-[280px] land:flex-1" />
         <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "relative h-12 w-full text-[15px]")}><Video className="h-4 w-4" />Start monitoring</button>
       </section>
 

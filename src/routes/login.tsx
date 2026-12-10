@@ -6,7 +6,7 @@ import logo from "@/assets/poscura-logo.png";
 import { signIn } from "@/lib/auth-store";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { PoseScan } from "@/components/PoseScan";
+import { SiteHero } from "@/components/SiteHero";
 
 export const Route = createFileRoute("/login")({ component: LoginPage });
 
@@ -57,7 +57,7 @@ function LoginPage() {
           <img src={logo} alt="" className="h-8 w-8" />
           <span className="text-[15px] font-semibold tracking-[0.22em]">POSCURA</span>
         </div>
-        <div className="relative flex min-h-0 flex-1 items-center justify-center px-10 py-6"><div className="h-[min(62dvh,460px)]"><PoseScan /></div></div>
+        <div className="relative flex min-h-0 flex-1 items-center py-6"><SiteHero className="aspect-square max-h-[min(66dvh,560px)] w-full" /></div>
         <p className="relative max-w-[440px] px-10 pb-9 text-[12px] leading-relaxed text-muted-foreground">
           For wellness and habit awareness only. Based on <span className="text-foreground/80">MediaPipe Pose</span> and <span className="text-foreground/80">Digital Photogrammetry</span> research.
         </p>
@@ -67,7 +67,7 @@ function LoginPage() {
         {/* phones: pose scan + title above the form */}
         <div className="ps-rise relative flex flex-col land:hidden">
           <div aria-hidden className="pointer-events-none absolute left-1/2 top-[38%] h-[260px] w-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.16] blur-[70px]" />
-          <div className="relative flex h-[clamp(150px,27dvh,240px)] items-center justify-center pt-1"><PoseScan /></div>
+          <SiteHero className="-mx-4 h-[clamp(170px,30dvh,260px)]" />
           <div className="relative pt-3 text-center">
             <h1 className="text-[24px] font-bold leading-tight tracking-tight">{signin ? "Welcome To Poscura" : "Create account"}</h1>
             <p className="mt-0.5 text-[13px] text-muted-foreground">{signin ? "Continue your posture journey" : "Start your posture journey"}</p>
