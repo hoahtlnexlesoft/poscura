@@ -364,12 +364,10 @@ export function WeekGrid({ week, today: todayView, todayRest = false, onAway }: 
       {isToday && todayView ? <div key="today" className="ps-rise">{todayView}</div> : (<>
       {/* any other day, past or ahead: laid out exactly like Today (summary + bar + the exercise list), without start buttons */}
       {TIMES.length === 0 ? (
-        <div key={`${w}-${sel}`} className="ps-rise relative grid place-items-center gap-3 overflow-hidden rounded-2xl bg-[radial-gradient(60%_80%_at_50%_30%,color-mix(in_oklab,var(--color-success)_10%,transparent),transparent_70%)] py-7">
-          {/* calm, centred: a leaf in soft rings */}
-          <span className="relative flex h-16 w-16 items-center justify-center" aria-hidden>
-            <span className="absolute inset-0 rounded-full bg-success/[0.06] ring-1 ring-inset ring-success/15" />
-            <span className="absolute inset-2.5 rounded-full bg-success/[0.12] ring-1 ring-inset ring-success/25" />
-            <Leaf className="relative h-6 w-6 text-success" />
+        <div key={`${w}-${sel}`} className="ps-rise flex items-center justify-center gap-3 rounded-2xl bg-[radial-gradient(50%_120%_at_50%_50%,color-mix(in_oklab,var(--color-success)_9%,transparent),transparent_75%)] py-3.5">
+          {/* calm and compact: a leaf in a soft ring beside the label */}
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-success/[0.12] ring-1 ring-inset ring-success/25" aria-hidden>
+            <Leaf className="h-[18px] w-[18px] text-success" />
           </span>
           <b className="text-[15px] font-semibold tracking-tight">Rest day</b>
         </div>
