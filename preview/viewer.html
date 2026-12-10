@@ -564,7 +564,13 @@
   // tab routes without a demo param show their default state
   var ALIAS = { "/": "/?demo=today", "/workout": "/workout?demo=today", "/?new=1": "/?demo=fresh", "/?empty=1": "/?demo=none", "/workout?new=1": "/workout?demo=fresh", "/workout?empty=1": "/workout?demo=none" };
   function markActive(path) {
-    var want = norm(path); if (ALIAS[want]) want = norm(ALIAS[want]);
+    var want = norm(path);
+    // Dashboard and Workout share a demo stage in the app (03c↔05c, 03d↔05e, 03e↔05f): a bare tab shows the remembered one
+    if (want === "/" || want === "/workout") {
+      var st = null; try { st = frame && frame.contentWindow.sessionStorage.getItem("poscura.demoStage"); } catch (e) {}
+      if (st) want = norm(want + "?demo=" + (want === "/" && st === "rest" ? "today" : st));
+    }
+    if (ALIAS[want]) want = norm(ALIAS[want]);
     var btns = Array.prototype.slice.call(document.querySelectorAll("#screens button"));
     var hit = btns.filter(function (b) { return norm(b.dataset.path) === want; })[0];
     if (!hit) {

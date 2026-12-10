@@ -93,7 +93,7 @@ export function StatTiles({ done, total, pct, accuracy = 82 }: { done: number; t
         <div className="flex flex-col items-start gap-2 @[150px]:flex-row @[150px]:items-center @[150px]:gap-2">
         <Ring pct={pct} label={`${pct}%`} size={40} />
         <div className="min-w-0">
-          <div className="flex items-center gap-1 whitespace-nowrap text-[11.5px] text-muted-foreground"><Dumbbell className="h-3.5 w-3.5 shrink-0" />Sessions</div>
+          <div className="flex items-center gap-1 whitespace-nowrap text-[11.5px] text-muted-foreground">Sessions</div>
           <div className="mt-0.5 text-[19px] font-semibold leading-tight tabular-nums">{done}<span className="text-[12px] font-normal text-muted-foreground"> / {total}</span></div>
         </div>
         </div>
@@ -103,7 +103,7 @@ export function StatTiles({ done, total, pct, accuracy = 82 }: { done: number; t
         <div className="flex flex-col items-start gap-2 @[150px]:flex-row @[150px]:items-center @[150px]:gap-2">
         <Ring pct={accuracy} label={String(accuracy)} tone="success" size={40} />
         <div className="min-w-0">
-          <div className="flex items-center gap-1 whitespace-nowrap text-[11.5px] text-muted-foreground"><Target className="h-3.5 w-3.5 shrink-0" />Avg accuracy</div>
+          <div className="flex items-center gap-1 whitespace-nowrap text-[11.5px] text-muted-foreground">Avg accuracy</div>
           <div className="mt-0.5 text-[19px] font-semibold leading-tight tabular-nums">{accuracy}<span className="text-[12px] font-normal text-muted-foreground"> / 100</span></div>
         </div>
         </div>

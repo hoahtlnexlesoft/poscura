@@ -5,6 +5,7 @@ import { useDesk } from "@/desktop/useDesk";
 import { DeskDashboard, NoWorkouts } from "@/desktop/DeskDashboard";
 import { FirstScan } from "@/components/FirstScan";
 import { ScoreGauge } from "@/components/ScoreGauge";
+import { demoStage, rememberStage } from "@/lib/demoStage";
 import { HomeRevamp } from "@/components/HomeRevamp";
 import bodyTorso from "@/assets/body-torso.png";
 import { NEXT_WORKOUT, PROGRESS_ORDER, TODAYS_WORKOUTS, TODAY_TIME } from "@/lib/todays-workouts";
@@ -22,7 +23,9 @@ function Dashboard() {
   const desk = useDesk();
   const { empty, new: fresh, demo } = Route.useSearch();
   // revamped home: first login / plan suggested / plan running
-  const state = demo ?? (fresh ? "fresh" : empty ? "none" : "today");
+  // demo stage is shared with Workout (03c ↔ 05c, 03d ↔ 05e, 03e ↔ 05f): remember it, and reuse it when none is given
+  const state = demo ?? (fresh ? "fresh" : empty ? "none" : demoStage("home") ?? "today");
+  rememberStage(state);
   return <HomeRevamp key={state} state={state} />;
   // eslint-disable-next-line no-unreachable
   if (fresh && !desk) return <FirstScan />;

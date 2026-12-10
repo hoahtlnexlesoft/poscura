@@ -3,6 +3,7 @@ import { z } from "zod";
 import { useDesk } from "@/desktop/useDesk";
 import { DeskWorkoutHome } from "@/desktop/DeskWorkout";
 import { useEffect, useState } from "react";
+import { demoStage, rememberStage } from "@/lib/demoStage";
 import { Play, Calendar, Dumbbell, Clock, CheckCircle2, XCircle, AlertTriangle, Eye, ChevronRight } from "lucide-react";
 import { WorkoutSession } from "@/components/WorkoutSession";
 import { ExerciseIntro } from "@/components/ExerciseIntro";
@@ -131,7 +132,8 @@ function WorkoutPage() {
   if (view.kind === "list" && results) return <WorkoutResult id={results} onBack={() => window.history.length > 1 ? window.history.back() : navigate({ to: "/workout" })} />;
   if (view.kind === "list" && exercises) return <WorkoutExercises onBack={() => window.history.length > 1 ? window.history.back() : navigate({ to: "/workout" })} />;
   // revamped workout home: no check / suggested / today / rest day / mid re-check / final re-check
-  const wstate = demo ?? (fresh ? "fresh" : empty ? "none" : "today");
+  const wstate = demo ?? (fresh ? "fresh" : empty ? "none" : demoStage("workout") ?? "today");
+  rememberStage(wstate);
   if (view.kind === "list") return <WorkoutRevamp key={wstate} state={wstate} />;
   // never scanned: no plan yet, monitoring creates it
   if (fresh) return desk ? <Page><PageHead title="Workout" subtitle="Personalized workout plans" /><NoWorkoutPlan /></Page> : (
