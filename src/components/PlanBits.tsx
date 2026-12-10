@@ -320,17 +320,17 @@ export function WeekGrid({ week, today: todayView, todayRest = false }: { week: 
       </div>
 
       {/* day strip: date + a session bar, tap a day to see its times */}
-      <div role="tablist" aria-label="Days" className="grid grid-cols-7 gap-1 rounded-2xl bg-white/[0.025] p-1 ring-1 ring-inset ring-white/[0.06]">
+      <div role="tablist" aria-label="Days" className="grid grid-cols-7 gap-0.5 rounded-xl bg-white/[0.025] p-0.5 ring-1 ring-inset ring-white/[0.06]">
         {WEEK_DAYS.map((d, i) => {
           const today = w === week && i === TODAY, on = sel === i;
           return (
             <button key={d} role="tab" aria-selected={on} onClick={() => setSel(i)}
-              className={cn("grid justify-items-center gap-1 rounded-xl py-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
+              className={cn("relative grid justify-items-center rounded-[10px] py-1.5 leading-none transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
                 on ? "bg-gradient-to-b from-primary/25 to-primary/[0.08] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-primary)_45%,transparent)]" : "hover:bg-white/[0.04]")}>
-              <span className={cn("text-[10.5px] font-semibold uppercase tracking-wide", on || today ? "text-primary" : "text-muted-foreground")}>{d}</span>
-              <span className={cn("text-[16px] font-semibold tabular-nums", on ? "text-foreground" : today ? "text-primary" : "text-foreground/85")}>{day(i).getDate()}</span>
+              <span className={cn("text-[10px] font-semibold uppercase tracking-wide", on || today ? "text-primary" : "text-muted-foreground")}>{d}</span>
+              <span className={cn("mt-1 text-[15px] font-semibold tabular-nums", on ? "text-foreground" : today ? "text-primary" : "text-foreground/85")}>{day(i).getDate()}</span>
               {/* rest days keep a small leaf; no session dots */}
-              {perDay(i) === 0 && <span className="flex h-3 items-center justify-center text-success/70" aria-hidden><Leaf className="h-3 w-3" /></span>}
+              {perDay(i) === 0 && <Leaf className="absolute bottom-1 right-1 h-2.5 w-2.5 text-success/70" aria-hidden />}
             </button>
           );
         })}
