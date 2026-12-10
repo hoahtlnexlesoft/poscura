@@ -12,6 +12,8 @@ import {
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import seatedScan from "@/assets/seated-scan.png";
+// the hero visual from poscura.ca, so the first screen matches the website (falls back to the seated scan if it cannot load)
+const SITE_HERO = "https://poscura.ca/assets/core/hero.png";
 import { BODY, BodyMap, Card, Gauge, band, StartPlanDialog } from "@/components/PostureSummary";
 import {
   Disclaimer, FocusNote, ImprovementTiles, PLAN, PlanHead, PlanTag, SUGGESTED_META, ReadyBar, SessionList, StatTiles, UP_NEXT, UpNext, gradBtn, ghostBtn, linkCls,
@@ -61,12 +63,14 @@ function Fresh() {
           <p className="mt-1.5 max-w-[420px] text-[14px] leading-relaxed text-muted-foreground">Start with your first scan to unlock personalized insights and improvement plans.</p>
         </div>
         <div className="relative my-7 grid place-items-center land:my-6 land:flex-1">
-          <div className="relative h-[200px] w-[200px] land:h-[min(34dvh,260px)] land:w-[min(34dvh,260px)]">
-            <div aria-hidden className="pointer-events-none absolute -inset-3 rounded-full bg-primary/[0.14] blur-2xl" />
-            <img src={seatedScan} alt="" draggable={false} className="relative h-full w-full select-none rounded-full ring-[6px] ring-white/[0.04] shadow-[0_18px_40px_-24px_rgba(31,139,255,.55)]" />
+          {/* same visual as poscura.ca: the app watching a real desk worker, joints traced, network lines around */}
+          <div className="relative w-full max-w-[460px]">
+            <div aria-hidden className="pointer-events-none absolute inset-6 rounded-full bg-primary/[0.16] blur-3xl" />
+            <img src={SITE_HERO} alt="" draggable={false} onError={(e) => { const i = e.currentTarget; if (i.src !== seatedScan) { i.src = seatedScan; i.className = "relative mx-auto h-[200px] w-[200px] select-none rounded-full"; } }}
+              className="relative aspect-[1416/640] w-full select-none object-cover [mask-image:radial-gradient(ellipse_72%_78%_at_50%_50%,#000_58%,transparent_100%)]" />
           </div>
         </div>
-        <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "relative h-12 w-full text-[15px]")}><Video className="h-4 w-4" />Start your first check</button>
+        <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "relative h-12 w-full text-[15px]")}><Video className="h-4 w-4" />Start monitoring</button>
       </section>
 
       <div className="space-y-4 land:flex land:min-h-[calc(100dvh-180px)] land:flex-col land:justify-center">
@@ -191,7 +195,7 @@ function HowYouFeel() {
       <div className="mt-3.5 rounded-2xl border border-white/[0.07] bg-white/[0.03] p-3.5">
         <span className="text-[12px] text-muted-foreground">Pain you logged · today 08:50</span>
         <p className="mt-1 text-[13.5px] leading-relaxed text-foreground/90">Run a check to see how your posture affects your head &amp; neck.</p>
-        <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "mt-3 h-10 px-5 text-[14px]")}>Start check</button>
+        <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "mt-3 h-10 px-5 text-[14px]")}>Start monitoring</button>
       </div>
       <LogButton className="mt-2.5" />
     </Card>

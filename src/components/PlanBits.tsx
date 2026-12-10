@@ -360,6 +360,13 @@ export function WeekGrid({ week }: { week: number }) {
         })}
       </div>
 
+      {/* the chosen day — past, today or ahead — in the same words as the Today tab */}
+      {TIMES.length > 0 && (
+        <div key={`h-${w}-${sel}`} className="ps-rise">
+          <div className="text-[13px]"><b className="font-semibold">{w === week && sel === TODAY ? "Today" : `${WEEK_DAYS[sel]} ${day(sel).getDate()} ${MON[day(sel).getMonth()]}`} · {count("done")} of {TIMES.length} sessions</b></div>
+          <Bar pct={(count("done") / TIMES.length) * 100} className="mt-2" />
+        </div>
+      )}
       {TIMES.length === 0 ? (
         <div key={`${w}-${sel}`} className="ps-rise flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-success/[0.12] text-success" aria-hidden><Leaf className="h-4 w-4" /></span>
