@@ -9,14 +9,14 @@ import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Activity, CalendarCheck, ChevronDown, ChevronRight, CircleCheck, Dumbbell, Gauge as GaugeIcon, HeartPulse, ListChecks, Plus, Sparkles,
-  RefreshCw, TrendingUp, TriangleAlert, Video,
+  RefreshCw, TrendingUp, TriangleAlert, Video, Target,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SiteHero } from "@/components/SiteHero";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { BODY, BodyMap, Card, Gauge, band, StartPlanDialog } from "@/components/PostureSummary";
 import {
-  Disclaimer, FocusNote, ImprovementTiles, PLAN, PlanHead, PlanTag, SUGGESTED_META, ReadyBar, SessionList, StatTiles, UP_NEXT, UpNext, gradBtn, ghostBtn, linkCls,
+  Disclaimer, PLAN, Ring, PlanHead, PlanTag, SUGGESTED_META, ReadyBar, SessionList, UP_NEXT, UpNext, gradBtn, ghostBtn, linkCls,
 } from "@/components/PlanBits";
 
 export type HomeState = "fresh" | "none" | "today" | "mid" | "final";
@@ -235,21 +235,21 @@ function Assessment({ stage }: { stage: "today" | "mid" | "final" }) {
   return (
     <Card title="Workout Assessment" icon={ListChecks}>
       <p className="-mt-1.5 mb-3 text-[13.5px] text-muted-foreground">{PLAN.name}</p>
-      <div className="mb-2 flex items-center justify-between text-[11.5px]">
-        <span className="font-semibold uppercase tracking-[0.12em] text-muted-foreground">Workout progress</span>
-        <span className="text-muted-foreground">Started Nov 03, 2026</span>
+      <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[11.5px]">
+        <span className="whitespace-nowrap font-semibold uppercase tracking-[0.12em] text-muted-foreground">Workout progress</span>
+        <span className="whitespace-nowrap text-muted-foreground/80">Started Nov 03, 2026</span>
       </div>
-      <StatTiles done={g.done} total={546} pct={g.pct} />
-      <div className="mt-4 border-t border-border pt-3.5">
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <span className="text-[11.5px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Posture improvement · Head &amp; Neck</span>
+      <ProgressRow done={g.done} total={546} pct={g.pct} />
+      <div className="mt-4 border-t border-white/[0.06] pt-4">
+        <div className="mb-2.5 flex items-start justify-between gap-2">
+          <span className="text-[11.5px] font-semibold uppercase leading-snug tracking-[0.12em] text-muted-foreground">Posture improvement · Head &amp; Neck</span>
           {stage === "final" && <button onClick={() => navigate({ to: "/workout", search: { results: "current" } })} className={cn(linkCls, "shrink-0 text-[13px]")}>See result<ChevronRight className="h-3.5 w-3.5" /></button>}
         </div>
-        {stage === "today" && <FocusNote>Good progress: 172 sessions done. Keep going, and your mid re-check in week 3 shows the first change.</FocusNote>}
-        {stage === "mid" && <FocusNote>Your workouts are already working on your head &amp; neck.</FocusNote>}
+        {stage === "today" && <Takeaway>Good progress: 172 sessions done. Keep going, and your mid re-check in week 3 shows the first change.</Takeaway>}
+        {stage === "mid" && <Takeaway>Your workouts are already working on your head &amp; neck.</Takeaway>}
         {stage === "final" && (<>
-          <FocusNote>Less time in bad posture and less pain than at the start.</FocusNote>
-          <div className="mt-2.5"><ImprovementTiles tiles={[...FINAL_TILES]} /></div>
+          <Takeaway>Less time in bad posture and less pain than at the start.</Takeaway>
+          <ImprovementStrip />
         </>)}
         {stage !== "today" && <RecheckDue text={stage === "mid" ? "Halfway! See what's changed." : "Almost done! See how far you've come."} />}
       </div>
@@ -257,13 +257,58 @@ function Assessment({ stage }: { stage: "today" | "mid" | "final" }) {
   );
 }
 
+/* progress: two figures on one row, split by a hairline (no boxes inside the card) */
+function ProgressRow({ done, total, pct, accuracy = 82 }: { done: number; total: number; pct: number; accuracy?: number }) {
+  const cell = (ring: React.ReactNode, Icon: typeof Dumbbell, label: string, v: number, of: number) => (
+    <div className="flex min-w-0 flex-col items-start gap-2 @[360px]:flex-row @[360px]:items-center @[360px]:gap-3">
+      {ring}
+      <div className="min-w-0">
+        <div className="flex items-center gap-1 whitespace-nowrap text-[11.5px] text-muted-foreground"><Icon className="h-3 w-3 shrink-0" />{label}</div>
+        <div className="mt-0.5 whitespace-nowrap text-[20px] font-semibold leading-tight tabular-nums">{v}<span className="text-[12px] font-normal text-muted-foreground"> / {of}</span></div>
+      </div>
+    </div>
+  );
+  return (
+    <div className="@container"><div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-2xl bg-white/[0.025] px-4 py-3.5 ring-1 ring-inset ring-white/[0.05] @[360px]:gap-4">
+      {cell(<Ring pct={pct} label={`${pct}%`} size={44} />, Dumbbell, "Sessions", done, total)}
+      <span aria-hidden className="h-full min-h-9 w-px bg-white/[0.08]" />
+      {cell(<Ring pct={accuracy} label={String(accuracy)} tone="success" size={44} />, Target, "Avg accuracy", accuracy, 100)}
+    </div></div>
+  );
+}
+
+/* one-line takeaway, no box */
+function Takeaway({ children }: { children: React.ReactNode }) {
+  return <p className="flex gap-2 text-[13.5px] leading-relaxed text-foreground/90"><Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-success" /><span>{children}</span></p>;
+}
+
+/* end-of-plan figures: one panel, three columns split by hairlines, a small green arrow instead of a "Better" chip each */
+function ImprovementStrip() {
+  return (
+    <div className="mt-3 grid grid-cols-3 divide-x divide-white/[0.06] rounded-2xl bg-success/[0.05] py-3 ring-1 ring-inset ring-success/15">
+      {FINAL_TILES.map((t) => (
+        <div key={t.k} className="flex min-w-0 flex-col justify-between px-2.5">
+          <div className="flex items-start justify-between gap-1 text-[11.5px] leading-tight text-muted-foreground">
+            <span>{t.k}</span>
+            <TrendingUp className="h-3.5 w-3.5 shrink-0 text-success" aria-hidden /><span className="sr-only">{t.t}</span>
+          </div>
+          <div className="mt-1.5 whitespace-nowrap leading-none">
+            <span className="text-[17px] font-semibold tabular-nums">{t.v}</span>
+            {t.u && <span className="text-[11px] text-muted-foreground tabular-nums">{t.u.replace(" / ", "/")}</span>}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /* re-check reminder: mid-program and end-of-program */
 function RecheckDue({ text }: { text: string }) {
   const navigate = useNavigate();
   return (
-    <div className="ps-rise mt-2.5 overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/[0.10] to-primary/[0.03] p-3">
-      <div className="flex items-center gap-2 text-[13.5px] font-semibold text-primary"><RefreshCw className="h-4 w-4 shrink-0" />{text}</div>
-      <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "mt-3 h-11 w-full text-[14.5px]")}><Video className="h-4 w-4" />Start monitoring</button>
+    <div className="ps-rise mt-4">
+      <div className="flex items-center gap-2 text-[13px] font-medium text-foreground/85"><RefreshCw className="h-3.5 w-3.5 shrink-0 text-primary" />{text}</div>
+      <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "mt-2.5 h-11 w-full text-[14.5px]")}><Video className="h-4 w-4" />Start monitoring</button>
     </div>
   );
 }
