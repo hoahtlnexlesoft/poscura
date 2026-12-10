@@ -68,7 +68,12 @@ function LoginPage() {
         <div className="ps-rise relative flex flex-col land:hidden">
           <div aria-hidden className="pointer-events-none absolute left-1/2 top-[38%] h-[260px] w-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.16] blur-[70px]" />
           <SiteHero className="-mx-4 h-[clamp(170px,30dvh,260px)]" />
-          <div className="relative pt-3 text-center">
+          {/* brand lockup tucked under the hero, like the brand pane on wide screens */}
+          <div className="relative -mt-3 flex items-center justify-center gap-2">
+            <img src={logo} alt="" className="h-7 w-7 drop-shadow-[0_4px_12px_rgba(59,130,246,0.45)]" />
+            <span className="text-[13px] font-semibold tracking-[0.22em]">POSCURA</span>
+          </div>
+          <div className="relative pt-4 text-center">
             <h1 className="text-[24px] font-bold leading-tight tracking-tight">{signin ? "Welcome To Poscura" : "Create account"}</h1>
             <p className="mt-0.5 text-[13px] text-muted-foreground">{signin ? "Continue your posture journey" : "Start your posture journey"}</p>
           </div>
