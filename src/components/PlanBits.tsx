@@ -291,11 +291,12 @@ const SLOT: Record<Slot, string> = {
 const WEEK_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 // sessions per day vary (demo: Mon–Sun); today has 13, as in "Today · 8 of 13 sessions". Hourly from 08:00
 const PER_DAY = [6, 13, 3, 8, 4, 0, 5]; // Sat: rest day, no sessions
-const timesOf = (d: number) => Array.from({ length: PER_DAY[d] }, (_, i) => `${String(8 + i).padStart(2, "0")}:00`);
+const timesOfN = (n: number) => Array.from({ length: n }, (_, i) => `${String(8 + i).padStart(2, "0")}:00`);
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** current week n of 6, today = Monday 7 Dec (as in the revamp) */
-export function WeekGrid({ week }: { week: number }) {
+/** Day picker for the sessions card: today by default (shows `today`, the full Today view); tap any other day, past or ahead, to see its sessions. */
+export function WeekGrid({ week, today: todayView, todayRest = false }: { week: number; today?: React.ReactNode; todayRest?: boolean }) {
   const [w, setW] = useState(week);
   const start = new Date(2026, 11, 7 + (w - week) * 7);
   const day = (i: number) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
@@ -307,8 +308,10 @@ export function WeekGrid({ week }: { week: number }) {
     if (w === week && d === TODAY) return t === 5 ? "missed" : t < 8 ? "done" : t === 8 ? "progress" : "upcoming";
     return (d * 5 + t * 3 + w) % 7 === 0 ? "missed" : "done";
   };
+  const perDay = (d: number) => (todayRest && w === week && d === TODAY ? 0 : PER_DAY[d]);
   const [sel, setSel] = useState(TODAY);
-  const TIMES = timesOf(sel);
+  const isToday = w === week && sel === TODAY;
+  const TIMES = timesOfN(perDay(sel));
   const count = (k: Slot) => TIMES.filter((_, j) => slot(sel, j) === k).length;
   // the selected day's chips scroll sideways; start at the session in progress (or the first one not done)
   const rowRef = useRef<HTMLUListElement>(null);
@@ -326,12 +329,12 @@ export function WeekGrid({ week }: { week: number }) {
   return (
     <div className="grid gap-3.5">
       <div className="flex items-center justify-between">
-        <button onClick={() => { setW((x) => Math.max(1, x - 1)); setSel(0); }} disabled={w <= 1} aria-label="Previous week" className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground disabled:opacity-30"><ChevronLeft className="h-4 w-4" /></button>
+        <button onClick={() => { const nw = Math.max(1, w - 1); setW(nw); setSel(nw === week ? TODAY : 0); }} disabled={w <= 1} aria-label="Previous week" className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground disabled:opacity-30"><ChevronLeft className="h-4 w-4" /></button>
         <div className="text-center">
           <div className="text-[14px] font-semibold">Week {w} of 6</div>
           <div className="text-[12px] text-muted-foreground">{start.getDate()} {MON[start.getMonth()]} – {end.getDate()} {MON[end.getMonth()]}</div>
         </div>
-        <button onClick={() => { setW((x) => Math.min(6, x + 1)); setSel(0); }} disabled={w >= 6} aria-label="Next week" className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground disabled:opacity-30"><ChevronRight className="h-4 w-4" /></button>
+        <button onClick={() => { const nw = Math.min(6, w + 1); setW(nw); setSel(nw === week ? TODAY : 0); }} disabled={w >= 6} aria-label="Next week" className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground disabled:opacity-30"><ChevronRight className="h-4 w-4" /></button>
       </div>
 
       {/* day strip: date + a session bar, tap a day to see its times */}
@@ -346,7 +349,7 @@ export function WeekGrid({ week }: { week: number }) {
               <span className={cn("text-[16px] font-semibold tabular-nums", on ? "text-foreground" : today ? "text-primary" : "text-foreground/85")}>{day(i).getDate()}</span>
               {/* one dot per session, 4 to a row (2 rows max); a day with more than 8 shows 7 dots and +N */}
               {(() => {
-                const n = PER_DAY[i], shown = n > 8 ? 7 : n;
+                const n = perDay(i), shown = n > 8 ? 7 : n;
                 if (!n) return <span className="flex h-[13px] items-start justify-center text-success/70" aria-hidden><Leaf className="h-3 w-3" /></span>;
                 return (
                   <span className="relative flex h-[13px] w-[29px] flex-wrap content-start justify-center gap-[3px]" aria-hidden>
@@ -360,7 +363,8 @@ export function WeekGrid({ week }: { week: number }) {
         })}
       </div>
 
-      {/* the chosen day — past, today or ahead — in the same words as the Today tab */}
+      {isToday && todayView ? <div key="today" className="ps-rise">{todayView}</div> : (<>
+      {/* the chosen day — past or ahead — in the same words as the Today view */}
       {TIMES.length > 0 && (
         <div key={`h-${w}-${sel}`} className="ps-rise">
           <div className="text-[13px]"><b className="font-semibold">{w === week && sel === TODAY ? "Today" : `${WEEK_DAYS[sel]} ${day(sel).getDate()} ${MON[day(sel).getMonth()]}`} · {count("done")} of {TIMES.length} sessions</b></div>
@@ -392,6 +396,7 @@ export function WeekGrid({ week }: { week: number }) {
           <span key={l} className="inline-flex items-center gap-1.5"><span className={cn("h-2 w-2 rounded-full", c)} />{l}<b className="font-semibold tabular-nums text-foreground/80">{count(k)}</b></span>
         ))}
       </div>
+      </>)}
       </>)}
     </div>
   );

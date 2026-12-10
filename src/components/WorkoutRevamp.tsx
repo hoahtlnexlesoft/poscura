@@ -151,37 +151,29 @@ function Current({ r, onReschedule, onCancel }: { r: Running; onReschedule: () =
 
 /* ---------- today / week ---------- */
 function Sessions({ r, onChange }: { r: Running; onChange: () => void }) {
-  const [tab, setTab] = useState<"today" | "week">("today");
-  return (
-    <Card title={tab === "today" ? "Today's sessions" : "This week"} icon={CalendarCheck}>
-      <div className="-mt-1 mb-3 flex items-center gap-3">
-        <p className="min-w-0 flex-1 text-[12.5px] text-muted-foreground">Every day from 08:00 · <button onClick={onChange} className="font-semibold text-primary transition hover:text-primary/80">Change</button></p>
-        <div role="tablist" className="flex shrink-0 rounded-full bg-white/[0.04] p-1 ring-1 ring-inset ring-white/[0.07]">
-          {(["today", "week"] as const).map((t) => (
-            <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-              className={cn("h-7 rounded-full px-3.5 text-[12.5px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
-                tab === t ? "bg-white/[0.10] text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>{t === "today" ? "Today" : "Week"}</button>
-          ))}
-        </div>
+  // today by default; pick any other day in the strip to see it
+  const today = r.rest ? (
+    <div className="flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3.5">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-success/[0.12] text-success"><Leaf className="h-5 w-5" /></span>
+      <span className="min-w-0">
+        <b className="block text-[14px] font-semibold">Rest day · no workouts today</b>
+        <span className="text-[12.5px] text-muted-foreground">Next session tomorrow at 08:00.</span>
+      </span>
+    </div>
+  ) : (
+    <div className="grid gap-2.5">
+      <div>
+        <div className="text-[13px]"><b className="font-semibold">Today · 8 of 13 sessions</b><span className="text-muted-foreground"> · 2 of 5 exercises done</span></div>
+        <Bar pct={(8 / 13) * 100} className="mt-2" />
       </div>
-      {tab === "week" ? <WeekGrid week={r.week} /> : r.rest ? (
-        <div className="flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3.5">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-success/[0.12] text-success"><Leaf className="h-5 w-5" /></span>
-          <span className="min-w-0">
-            <b className="block text-[14px] font-semibold">Rest day · no workouts today</b>
-            <span className="text-[12.5px] text-muted-foreground">Next session tomorrow at 08:00.</span>
-          </span>
-        </div>
-      ) : (
-        <div className="grid gap-2.5">
-          <div>
-            <div className="text-[13px]"><b className="font-semibold">Today · 8 of 13 sessions</b><span className="text-muted-foreground"> · 2 of 5 exercises done</span></div>
-            <Bar pct={(8 / 13) * 100} className="mt-2" />
-          </div>
-          <UpNext {...UP_NEXT} />
-          <SessionList />
-        </div>
-      )}
+      <UpNext {...UP_NEXT} />
+      <SessionList />
+    </div>
+  );
+  return (
+    <Card title="Today's sessions" icon={CalendarCheck}>
+      <p className="-mt-1 mb-3 text-[12.5px] text-muted-foreground">Every day from 08:00 · <button onClick={onChange} className="font-semibold text-primary transition hover:text-primary/80">Change</button></p>
+      <WeekGrid week={r.week} today={today} todayRest={!!r.rest} />
     </Card>
   );
 }
