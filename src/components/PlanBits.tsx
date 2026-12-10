@@ -312,6 +312,7 @@ const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct
 
 /** current week n of 6, today = Monday 7 Dec (as in the revamp) */
 /** Day picker for the sessions card: today by default (shows `today`, the full Today view); tap any other day, past or ahead, to see its sessions. */
+const navBtn = "flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground ring-1 ring-inset ring-white/[0.08] transition hover:bg-white/[0.06] hover:text-foreground disabled:opacity-30 disabled:hover:bg-transparent";
 export function WeekGrid({ week, today: todayView, todayRest = false, onAway }: { week: number; today?: React.ReactNode; todayRest?: boolean; onAway?: (backToToday: (() => void) | null) => void }) {
   const [w, setW] = useState(week);
   const start = new Date(2026, 11, 7 + (w - week) * 7);
@@ -333,32 +334,43 @@ export function WeekGrid({ week, today: todayView, todayRest = false, onAway }: 
   const count = (k: Slot) => TIMES.filter((_, j) => slot(sel, j) === k).length;
   return (
     <div className="grid gap-3.5">
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center">
-        <button onClick={() => { const nw = Math.max(1, w - 1); setW(nw); setSel(nw === week ? TODAY : 0); }} disabled={w <= 1} aria-label="Previous week" className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground disabled:opacity-30"><ChevronLeft className="h-4 w-4" /></button>
-        <div className="text-center">
-          <div className="text-[14px] font-semibold">Week {w} of 6</div>
-          <div className="text-[12px] text-muted-foreground">{start.getDate()} {MON[start.getMonth()]} – {end.getDate()} {MON[end.getMonth()]}</div>
-        </div>
-        <div className="flex items-center justify-end">
-          <button onClick={() => { const nw = Math.min(6, w + 1); setW(nw); setSel(nw === week ? TODAY : 0); }} disabled={w >= 6} aria-label="Next week" className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground disabled:opacity-30"><ChevronRight className="h-4 w-4" /></button>
-        </div>
+      {/* nav: prev / next + which week on the left, Today on the right */}
+      <div className="flex items-center gap-1.5">
+        <button onClick={() => { const nw = Math.max(1, w - 1); setW(nw); setSel(nw === week ? TODAY : 0); }} disabled={w <= 1} aria-label="Previous week" className={navBtn}><ChevronLeft className="h-4 w-4" /></button>
+        <button onClick={() => { const nw = Math.min(6, w + 1); setW(nw); setSel(nw === week ? TODAY : 0); }} disabled={w >= 6} aria-label="Next week" className={navBtn}><ChevronRight className="h-4 w-4" /></button>
+        <span className="ml-1.5 min-w-0 truncate text-[12.5px] text-muted-foreground"><b className="font-semibold text-foreground/90">Week {w} of 6</b> · {start.getDate()}–{end.getDate()} {MON[end.getMonth()]}</span>
+        <button onClick={() => { setW(week); setSel(TODAY); }} disabled={isToday}
+          className="ml-auto h-7 shrink-0 rounded-full px-3 text-[12px] font-semibold text-primary ring-1 ring-inset ring-primary/40 transition hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 disabled:opacity-50 disabled:hover:bg-transparent">Today</button>
       </div>
 
-      {/* day strip: date + a session bar, tap a day to see its times */}
-      <div role="tablist" aria-label="Days" className="grid grid-cols-7 gap-0.5 rounded-xl bg-white/[0.025] p-0.5 ring-1 ring-inset ring-white/[0.06]">
-        {WEEK_DAYS.map((d, i) => {
-          const today = w === week && i === TODAY, on = sel === i;
-          return (
-            <button key={d} role="tab" aria-selected={on} onClick={() => setSel(i)}
-              className={cn("relative grid justify-items-center rounded-[10px] py-1.5 leading-none transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
-                on ? "bg-gradient-to-b from-primary/25 to-primary/[0.08] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-primary)_45%,transparent)]" : "hover:bg-white/[0.04]")}>
-              <span className={cn("text-[10px] font-semibold uppercase tracking-wide", on || today ? "text-primary" : "text-muted-foreground")}>{d}</span>
-              <span className={cn("mt-1 text-[15px] font-semibold tabular-nums", on ? "text-foreground" : today ? "text-primary" : "text-foreground/85")}>{day(i).getDate()}</span>
-              {/* rest days keep a small leaf; no session dots */}
-              {perDay(i) === 0 && <Leaf className="absolute bottom-1 right-1 h-2.5 w-2.5 text-success/70" aria-hidden />}
-            </button>
-          );
-        })}
+      {/* days: one tile each — day, date, and a status dot (all done / some done / planned); rest days show a leaf */}
+      <div>
+        <div role="tablist" aria-label="Days" className="grid grid-cols-7 gap-1.5">
+          {WEEK_DAYS.map((d, i) => {
+            const today = w === week && i === TODAY, on = sel === i;
+            const n = perDay(i);
+            const sl = Array.from({ length: n }, (_, j) => slot(i, j));
+            const st = n === 0 ? "rest" : sl.every((x) => x === "upcoming") ? "planned" : sl.every((x) => x === "done") ? "all" : "some";
+            return (
+              <button key={d} role="tab" aria-selected={on} onClick={() => setSel(i)}
+                aria-label={`${d} ${day(i).getDate()}, ${st === "rest" ? "rest day" : st === "all" ? "all done" : st === "some" ? "some done" : "planned"}`}
+                className={cn("grid justify-items-center gap-1.5 rounded-xl py-2.5 leading-none ring-1 ring-inset transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
+                  on ? "bg-primary/[0.14] ring-primary/70 shadow-[0_6px_18px_-10px_var(--color-primary)]" : "bg-white/[0.02] ring-white/[0.07] hover:bg-white/[0.05]")}>
+                <span className={cn("text-[11px] font-medium", on ? "text-primary" : today ? "text-primary/80" : "text-muted-foreground")}>{d}</span>
+                <span className={cn("text-[15px] font-semibold tabular-nums", on ? "text-foreground" : "text-foreground/85")}>{day(i).getDate()}</span>
+                <span className="flex h-2.5 items-center justify-center" aria-hidden>
+                  {st === "rest" ? <Leaf className="h-2.5 w-2.5 text-success/80" />
+                    : <span className={cn("h-1.5 w-1.5 rounded-full", st === "all" ? "bg-success" : st === "some" ? "bg-warning" : "ring-1 ring-inset ring-muted-foreground/70")} />}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[11px] text-muted-foreground" aria-hidden>
+          <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-success" />All done</span>
+          <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-warning" />Some done</span>
+          <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full ring-1 ring-inset ring-muted-foreground/70" />Planned</span>
+        </div>
       </div>
 
       {isToday && todayView ? <div key="today" className="ps-rise">{todayView}</div> : (<>

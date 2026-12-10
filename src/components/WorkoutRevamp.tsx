@@ -170,7 +170,7 @@ function Sessions({ r, onChange }: { r: Running; onChange: () => void }) {
   return (
     <Card title="Today's sessions" icon={CalendarCheck}
       aside={back ? <button onClick={back} className="ps-rise h-6 rounded-full bg-primary/[0.10] px-2.5 text-[11px] font-semibold leading-none text-primary ring-1 ring-inset ring-primary/25 transition hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">Today</button> : undefined}>
-      <WeekGrid week={r.week} today={today} todayRest={!!r.rest} onAway={(f) => setBack(() => f)} />
+      <WeekGrid week={r.week} today={today} todayRest={!!r.rest} />
       {/* the schedule, as a quiet footer: set once, changed rarely */}
       <p className="mt-4 flex items-center justify-center gap-1.5 border-t border-white/[0.06] pt-3.5 text-[12.5px] text-muted-foreground">
         <Clock className="h-3.5 w-3.5" aria-hidden />Every day from 08:00 · <button onClick={onChange} className="font-semibold text-primary transition hover:text-primary/80">Change</button>
