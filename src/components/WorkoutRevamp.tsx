@@ -22,16 +22,16 @@ export type WorkoutState = "fresh" | "none" | "today" | "rest" | "mid" | "final"
 
 type Running = {
   sub: string; week: number; done: number; pct: number; focus: string;
-  recheck?: { title: string; text: string; cta: string }; next?: string; rest?: boolean;
+  recheck?: { title: string; text?: string; cta: string }; next?: string; rest?: boolean;
 };
 const RUN: Record<Exclude<WorkoutState, "fresh" | "none">, Running> = {
   today: { sub: "Week 2 of 6 · about 28 days to go", week: 2, done: 172, pct: 32, focus: "Less pain and better posture overall. Watch your time in bad posture (32 min).", next: "Next re-check: mid, week 3" },
   rest: { sub: "Week 3 of 6 · about 21 days to go", week: 3, done: 237, pct: 43, focus: "Less pain and better posture overall. Watch your time in bad posture (32 min).", rest: true,
-    recheck: { title: "You're halfway. See what's changing", text: "5 minutes shows what your first 3 weeks did.", cta: "Start mid re-check" } },
+    recheck: { title: "Halfway! See what's changed.", cta: "Start monitoring" } },
   mid: { sub: "Week 3 of 6 · about 21 days to go", week: 3, done: 254, pct: 47, focus: "Less pain and better posture overall. Watch your time in bad posture (32 min).",
-    recheck: { title: "You're halfway. See what's changing", text: "5 minutes shows what your first 3 weeks did.", cta: "Start mid re-check" } },
+    recheck: { title: "Halfway! See what's changed.", cta: "Start monitoring" } },
   final: { sub: "Week 6 of 6 · final week", week: 6, done: 488, pct: 89, focus: "Less time in bad posture and less pain than at the start.",
-    recheck: { title: "See what 6 weeks changed", text: "5 minutes shows your real result and builds your next plan.", cta: "Start final re-check" } },
+    recheck: { title: "Almost done! See how far you've come.", cta: "Start monitoring" } },
 };
 
 export function WorkoutRevamp({ state: initial = "today" }: { state?: WorkoutState }) {
@@ -140,9 +140,9 @@ function Current({ r, onReschedule, onCancel }: { r: Running; onReschedule: () =
       {r.recheck ? (
         <div className="relative mt-3 overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/[0.12] to-secondary/[0.06] p-3.5">
           <div aria-hidden className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-primary/20 blur-2xl" />
-          <b className="relative flex items-center gap-2 text-[14px] font-semibold text-primary"><RefreshCw className="h-4 w-4" />{r.recheck.title}</b>
-          <p className="relative mt-1 text-[13.5px] text-foreground/85">{r.recheck.text}</p>
-          <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "relative mt-3 h-11 w-full text-[14px]")}>{r.recheck.cta}</button>
+          <b className="relative flex items-start gap-2 text-[14px] font-semibold leading-snug text-primary"><RefreshCw className="mt-0.5 h-4 w-4 shrink-0" />{r.recheck.title}</b>
+          {r.recheck.text && <p className="relative mt-1 text-[13.5px] text-foreground/85">{r.recheck.text}</p>}
+          <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "relative mt-3 h-11 w-full text-[14px]")}><Video className="h-4 w-4" />{r.recheck.cta}</button>
         </div>
       ) : r.next && <div className="mt-3"><RecheckRow>{r.next}</RecheckRow></div>}
     </Card>
