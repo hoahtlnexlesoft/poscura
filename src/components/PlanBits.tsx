@@ -127,12 +127,13 @@ export function Bar({ pct, className }: { pct: number; className?: string }) {
 }
 
 /* pain / bad posture / score, each with its trend */
-export function ImprovementTiles() {
-  const tiles = [
-    { k: "Pain", v: "7", u: " / 10", t: "Better" },
-    { k: "Bad posture", v: "32 min", u: "", t: "Worse" },
-    { k: "Posture score", v: "73", u: " / 100", t: "Better" },
-  ] as const;
+type Tile = { k: string; v: string; u: string; t: "Better" | "Worse" };
+const DEFAULT_TILES: Tile[] = [
+  { k: "Pain", v: "7", u: " / 10", t: "Better" },
+  { k: "Bad posture", v: "32 min", u: "", t: "Worse" },
+  { k: "Posture score", v: "73", u: " / 100", t: "Better" },
+];
+export function ImprovementTiles({ tiles = DEFAULT_TILES }: { tiles?: Tile[] }) {
   return (
     <div className="grid grid-cols-3 gap-2">
       {tiles.map((x) => {

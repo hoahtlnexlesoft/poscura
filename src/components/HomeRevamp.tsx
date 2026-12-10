@@ -1,13 +1,15 @@
 /* Home (Dashboard), as in the approved revamp:
  *   fresh → first login: get started, what you'll get, how you feel
  *   none  → a plan is suggested but not started (no schedule yet)
- *   today → a plan is running: workout assessment + today's sessions
+ *   today → a plan is running: workout assessment + today's sessions (re-check not due yet)
+ *   mid   → halfway through the plan: reminder to run the mid-program check
+ *   final → near the end: results so far + reminder to run the end-of-program check
  * Copy is verbatim from the revamp. */
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Activity, CalendarCheck, ChevronDown, ChevronRight, CircleCheck, Dumbbell, Gauge as GaugeIcon, HeartPulse, ListChecks, Plus, Sparkles,
-  TrendingUp, TriangleAlert, Video,
+  RefreshCw, TrendingUp, TriangleAlert, Video,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SiteHero } from "@/components/SiteHero";
@@ -17,7 +19,7 @@ import {
   Disclaimer, FocusNote, ImprovementTiles, PLAN, PlanHead, PlanTag, SUGGESTED_META, ReadyBar, SessionList, StatTiles, UP_NEXT, UpNext, gradBtn, ghostBtn, linkCls,
 } from "@/components/PlanBits";
 
-export type HomeState = "fresh" | "none" | "today";
+export type HomeState = "fresh" | "none" | "today" | "mid" | "final";
 
 export function HomeRevamp({ state: initial = "today" }: { state?: HomeState }) {
   const [state, setState] = useState<HomeState>(initial);
@@ -32,7 +34,7 @@ export function HomeRevamp({ state: initial = "today" }: { state?: HomeState }) 
       <div className="space-y-4">
         <HowYouFeel />
         {state === "none" ? <Suggested onStart={() => setAskTime(true)} /> : (<>
-          <Assessment />
+          <Assessment stage={state === "mid" || state === "final" ? state : "today"} />
           <Card title="Today's sessions" icon={CalendarCheck}>
             <div className="grid gap-2.5">
               <UpNext {...UP_NEXT} />
@@ -216,8 +218,20 @@ function Suggested({ onStart }: { onStart: () => void }) {
 }
 
 /* ---------- plan running ---------- */
-function Assessment() {
+const STAGE = {
+  today: { done: 172, pct: 32 },
+  mid: { done: 254, pct: 47 },
+  final: { done: 488, pct: 89 },
+} as const;
+const FINAL_TILES = [
+  { k: "Pain", v: "7", u: " / 10", t: "Better" },
+  { k: "Bad posture", v: "2 min", u: "", t: "Better" },
+  { k: "Posture score", v: "65", u: " / 100", t: "Better" },
+] as const;
+
+function Assessment({ stage }: { stage: "today" | "mid" | "final" }) {
   const navigate = useNavigate();
+  const g = STAGE[stage];
   return (
     <Card title="Workout Assessment" icon={ListChecks}>
       <p className="-mt-1.5 mb-3 text-[13.5px] text-muted-foreground">{PLAN.name}</p>
@@ -225,14 +239,32 @@ function Assessment() {
         <span className="font-semibold uppercase tracking-[0.12em] text-muted-foreground">Workout progress</span>
         <span className="text-muted-foreground">Started Nov 03, 2026</span>
       </div>
-      <StatTiles done={172} total={546} pct={32} />
+      <StatTiles done={g.done} total={546} pct={g.pct} />
       <div className="mt-4 border-t border-border pt-3.5">
-        <div className="mb-2 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Posture improvement · Head &amp; Neck</div>
-        <FocusNote>Less pain and better posture overall. Watch your time in bad posture (32 min).</FocusNote>
-        <div className="mt-2.5"><ImprovementTiles /></div>
-        <button onClick={() => navigate({ to: "/workout", search: { results: "current" } })} className={cn(ghostBtn, "group mt-3 h-11 w-full text-[14px]")}>See workout's result<ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></button>
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <span className="text-[11.5px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Posture improvement · Head &amp; Neck</span>
+          {stage === "final" && <button onClick={() => navigate({ to: "/workout", search: { results: "current" } })} className={cn(linkCls, "shrink-0 text-[13px]")}>See result<ChevronRight className="h-3.5 w-3.5" /></button>}
+        </div>
+        {stage === "today" && <FocusNote>Good progress: 172 sessions done. Keep going, and your mid re-check in week 3 shows the first change.</FocusNote>}
+        {stage === "mid" && <FocusNote>Your workouts are already working on your head &amp; neck.</FocusNote>}
+        {stage === "final" && (<>
+          <FocusNote>Less time in bad posture and less pain than at the start.</FocusNote>
+          <div className="mt-2.5"><ImprovementTiles tiles={[...FINAL_TILES]} /></div>
+        </>)}
+        {stage !== "today" && <RecheckDue text={stage === "mid" ? "Halfway! See what's changed." : "Almost done! See how far you've come."} />}
       </div>
     </Card>
+  );
+}
+
+/* re-check reminder: mid-program and end-of-program */
+function RecheckDue({ text }: { text: string }) {
+  const navigate = useNavigate();
+  return (
+    <div className="ps-rise mt-2.5 overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/[0.10] to-primary/[0.03] p-3">
+      <div className="flex items-center gap-2 text-[13.5px] font-semibold text-primary"><RefreshCw className="h-4 w-4 shrink-0" />{text}</div>
+      <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "mt-3 h-11 w-full text-[14.5px]")}><Video className="h-4 w-4" />Start monitoring</button>
+    </div>
   );
 }
 
