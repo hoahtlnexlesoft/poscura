@@ -64,14 +64,15 @@ function LoginPage() {
       </aside>
 
       <div className="relative mx-auto grid min-h-[calc(100dvh-2rem)] w-full max-w-[420px] content-center gap-7 py-4 land:min-h-0 land:max-w-[440px] land:gap-8 land:px-10 land:py-10">
-        {/* phones: pose scan + title above the form */}
+        {/* phones: logo + title above the form */}
         <div className="ps-rise relative flex flex-col land:hidden">
           <div aria-hidden className="pointer-events-none absolute left-1/2 top-[38%] h-[260px] w-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.16] blur-[70px]" />
-          <SiteHero className="-mx-4 h-[clamp(170px,30dvh,260px)]" />
-          {/* brand lockup tucked under the hero, like the brand pane on wide screens */}
-          <div className="relative -mt-3 flex items-center justify-center gap-2">
-            <img src={logo} alt="" className="h-7 w-7 drop-shadow-[0_4px_12px_rgba(59,130,246,0.45)]" />
-            <span className="text-[13px] font-semibold tracking-[0.22em]">POSCURA</span>
+          {/* brand mark: the logo leads the screen, soft glow behind it */}
+          <div className="relative flex flex-col items-center pt-[clamp(8px,4dvh,40px)]">
+            <span className="relative grid h-[76px] w-[76px] place-items-center rounded-[24px] bg-white/[0.04] ring-1 ring-inset ring-white/[0.08] shadow-[0_18px_40px_-16px_var(--color-primary)]">
+              <img src={logo} alt="" className="h-12 w-12" />
+            </span>
+            <span className="mt-3 text-[12px] font-semibold tracking-[0.3em] text-foreground/80">POSCURA</span>
           </div>
           <div className="relative pt-4 text-center">
             <h1 className="text-[24px] font-bold leading-tight tracking-tight">{signin ? "Welcome To Poscura" : "Create account"}</h1>
