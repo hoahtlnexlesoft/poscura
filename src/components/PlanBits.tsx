@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ChevronDown, Check, ChevronLeft, ChevronRight, Dumbbell, HeartPulse, Leaf, Lightbulb, Play, RefreshCw, Sparkles, Tag, Target, Timer, TrendingDown, TrendingUp,
+  Video,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -284,6 +285,18 @@ export function ReadyBar({ onStart }: { onStart: () => void }) {
   );
 }
 
+/** Re-check due (mid / final): one line + Start monitoring, in a soft blue card. Same on Dashboard and Workout. */
+export function RecheckCard({ title, text, cta = "Start monitoring", className }: { title: string; text?: string; cta?: string; className?: string }) {
+  const navigate = useNavigate();
+  return (
+    <div className={cn("relative overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/[0.12] to-secondary/[0.06] p-3.5", className)}>
+      <div aria-hidden className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-primary/20 blur-2xl" />
+      <b className="relative flex items-start gap-2 text-[14px] font-semibold leading-snug text-primary"><RefreshCw className="mt-0.5 h-4 w-4 shrink-0" />{title}</b>
+      {text && <p className="relative mt-1 text-[13.5px] text-foreground/85">{text}</p>}
+      <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "relative mt-3 h-11 w-full text-[14px]")}><Video className="h-4 w-4" />{cta}</button>
+    </div>
+  );
+}
 export function RecheckRow({ children }: { children: React.ReactNode }) {
   return <div className="flex items-center gap-2 px-1 text-[13px] text-muted-foreground"><RefreshCw className="h-3.5 w-3.5 text-primary" />{children}</div>;
 }

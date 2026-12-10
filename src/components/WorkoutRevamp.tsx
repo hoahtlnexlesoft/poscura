@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { Card, StartPlanDialog } from "@/components/PostureSummary";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
-  Bar, FocusNote, HistoryList, PLAN, PlanHead, PlanTag, ReadyBar, RecheckRow, SessionList, StatTiles, UP_NEXT, UpNext, WHY, WeekGrid, WhyPlan, gradBtn, ghostBtn, linkCls,
+  Bar, FocusNote, HistoryList, PLAN, PlanHead, PlanTag, ReadyBar, RecheckCard, RecheckRow, SessionList, StatTiles, UP_NEXT, UpNext, WHY, WeekGrid, WhyPlan, gradBtn, ghostBtn, linkCls,
 } from "@/components/PlanBits";
 
 export type WorkoutState = "fresh" | "none" | "today" | "rest" | "mid" | "final";
@@ -138,12 +138,7 @@ function Current({ r, onReschedule, onCancel }: { r: Running; onReschedule: () =
         {r.focus}
       </FocusNote>
       {r.recheck ? (
-        <div className="relative mt-3 overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/[0.12] to-secondary/[0.06] p-3.5">
-          <div aria-hidden className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-primary/20 blur-2xl" />
-          <b className="relative flex items-start gap-2 text-[14px] font-semibold leading-snug text-primary"><RefreshCw className="mt-0.5 h-4 w-4 shrink-0" />{r.recheck.title}</b>
-          {r.recheck.text && <p className="relative mt-1 text-[13.5px] text-foreground/85">{r.recheck.text}</p>}
-          <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "relative mt-3 h-11 w-full text-[14px]")}><Video className="h-4 w-4" />{r.recheck.cta}</button>
-        </div>
+        <RecheckCard className="mt-3" title={r.recheck.title} text={r.recheck.text} cta={r.recheck.cta} />
       ) : r.next && <div className="mt-3"><RecheckRow>{r.next}</RecheckRow></div>}
     </Card>
   );

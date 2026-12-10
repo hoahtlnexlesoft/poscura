@@ -16,7 +16,7 @@ import { SiteHero } from "@/components/SiteHero";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { BODY, BodyMap, Card, Gauge, band, StartPlanDialog } from "@/components/PostureSummary";
 import {
-  Disclaimer, PLAN, Ring, PlanHead, PlanTag, SUGGESTED_META, ReadyBar, SessionList, UP_NEXT, UpNext, gradBtn, ghostBtn, linkCls,
+  Disclaimer, PLAN, Ring, PlanHead, PlanTag, SUGGESTED_META, ReadyBar, RecheckCard, SessionList, UP_NEXT, UpNext, gradBtn, ghostBtn, linkCls,
 } from "@/components/PlanBits";
 
 export type HomeState = "fresh" | "none" | "today" | "mid" | "final";
@@ -304,13 +304,7 @@ function ImprovementStrip() {
 
 /* re-check reminder: mid-program and end-of-program */
 function RecheckDue({ text }: { text: string }) {
-  const navigate = useNavigate();
-  return (
-    <div className="ps-rise mt-4">
-      <div className="flex items-center gap-2 text-[13px] font-medium text-foreground/85"><RefreshCw className="h-3.5 w-3.5 shrink-0 text-primary" />{text}</div>
-      <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "mt-2.5 h-11 w-full text-[14.5px]")}><Video className="h-4 w-4" />Start monitoring</button>
-    </div>
-  );
+  return <RecheckCard className="ps-rise mt-4" title={text} />;
 }
 
 
