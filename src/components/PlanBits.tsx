@@ -88,18 +88,24 @@ export function SessionList({ rows = TODAY_SESSIONS, readOnly = false }: { rows?
 export function StatTiles({ done, total, pct, accuracy = 82 }: { done: number; total: number; pct: number; accuracy?: number }) {
   return (
     <div className="grid grid-cols-2 gap-2.5">
-      <div className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3">
-        <Ring pct={pct} label={`${pct}%`} size={44} />
+      <div className="@container min-w-0 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3">
+        {/* side by side when the tile has room, ring above the figures when it is narrow (folded phones, split panes) */}
+        <div className="flex flex-col items-start gap-2 @[150px]:flex-row @[150px]:items-center @[150px]:gap-2">
+        <Ring pct={pct} label={`${pct}%`} size={40} />
         <div className="min-w-0">
           <div className="flex items-center gap-1 whitespace-nowrap text-[11.5px] text-muted-foreground"><Dumbbell className="h-3.5 w-3.5 shrink-0" />Sessions</div>
           <div className="mt-0.5 text-[19px] font-semibold leading-tight tabular-nums">{done}<span className="text-[12px] font-normal text-muted-foreground"> / {total}</span></div>
         </div>
+        </div>
       </div>
-      <div className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3">
-        <Ring pct={accuracy} label={String(accuracy)} tone="success" size={44} />
+      <div className="@container min-w-0 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3">
+        {/* side by side when the tile has room, ring above the figures when it is narrow (folded phones, split panes) */}
+        <div className="flex flex-col items-start gap-2 @[150px]:flex-row @[150px]:items-center @[150px]:gap-2">
+        <Ring pct={accuracy} label={String(accuracy)} tone="success" size={40} />
         <div className="min-w-0">
           <div className="flex items-center gap-1 whitespace-nowrap text-[11.5px] text-muted-foreground"><Target className="h-3.5 w-3.5 shrink-0" />Avg accuracy</div>
           <div className="mt-0.5 text-[19px] font-semibold leading-tight tabular-nums">{accuracy}<span className="text-[12px] font-normal text-muted-foreground"> / 100</span></div>
+        </div>
         </div>
       </div>
     </div>
