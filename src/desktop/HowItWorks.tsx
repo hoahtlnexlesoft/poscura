@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, Check, RefreshCw, AlertTriangle, TrendingUp, Play, Square, Dumbbell, Target, CalendarClock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { btn, Page } from "./ui";
@@ -68,9 +68,9 @@ export function HowItWorks() {
           <h1 className="mt-3 text-[30px] max-[699px]:text-[24px] font-semibold leading-tight tracking-tight">{s.title}</h1>
           <div className="mt-4 text-[14.5px] leading-relaxed text-muted-foreground">{s.body}</div>
         </div>
-        <div className="relative flex min-h-[420px] max-[699px]:min-h-[320px] max-[699px]:p-4 items-center justify-center overflow-hidden rounded-[28px] border border-white/[0.06] bg-[radial-gradient(70%_70%_at_50%_45%,rgba(59,139,255,0.12),transparent_70%),linear-gradient(180deg,#0d1422,#080c14)] p-8">
-          {/* illustrations are drawn at 540px and scaled to the panel */}
-          <div className="[zoom:.74] max-[699px]:[zoom:.58] min-[1440px]:[zoom:.9] min-[1640px]:[zoom:1]">{s.art()}</div>
+        <div className="relative flex min-h-[420px] max-[699px]:min-h-0 max-[699px]:px-2 max-[699px]:py-5 items-center justify-center overflow-hidden rounded-[28px] border border-white/[0.06] bg-[radial-gradient(70%_70%_at_50%_45%,rgba(59,139,255,0.12),transparent_70%),linear-gradient(180deg,#0d1422,#080c14)] p-8">
+          {/* illustrations are drawn at ~540px; scale them to fill the panel's width (never past full size) */}
+          <FitArt>{s.art()}</FitArt>
         </div>
       </div>
       <div className="mt-8 flex items-center justify-between border-t border-white/[0.06] pt-6">
@@ -250,6 +250,24 @@ function ArtContinue() {
         <div className="mt-3 flex h-1.5 gap-0.5">{[["65%", "bg-success"], ["15%", "bg-[#3b8bff]"], ["10%", "bg-warning"], ["10%", "bg-destructive"]].map(([w, c]) => <span key={c} className={cn("rounded-full", c)} style={{ width: w }} />)}</div>
       </Card>
       <div className="absolute -right-16 top-12 origin-top-right scale-[.85]"><Bust head="significant" shoulders="balanced" spine="moderate" /></div>
+    </div>
+  );
+}
+
+/** Scales a fixed-size illustration to the width it is given, so it fills the panel on any screen. */
+function FitArt({ children }: { children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null), inner = useRef<HTMLDivElement>(null);
+  const [z, setZ] = useState(0.74);
+  const zr = useRef(0.74);
+  useLayoutEffect(() => {
+    const b = box.current, el = inner.current; if (!b || !el) return;
+    // natural width = drawn width ÷ the zoom it is shown at
+    const fit = () => { const w = el.getBoundingClientRect().width / zr.current || 540; const nz = Math.min(1, b.clientWidth / w); zr.current = nz; setZ(nz); };
+    fit(); const ro = new ResizeObserver(fit); ro.observe(b); return () => ro.disconnect();
+  }, [children]);
+  return (
+    <div ref={box} className="flex w-full justify-center">
+      <div ref={inner} style={{ zoom: z }}>{children}</div>
     </div>
   );
 }
