@@ -120,7 +120,7 @@ export function Ring({ pct, label, tone = "primary", size = 48 }: { pct: number;
 }
 export function Bar({ pct, className }: { pct: number; className?: string }) {
   return (
-    <div className={cn("h-1.5 overflow-hidden rounded-full bg-white/[0.08]", className)}>
+    <div className={cn("h-1 overflow-hidden rounded-full bg-white/[0.08]", className)}>
       <div className="ps-grow h-full rounded-full bg-gradient-to-r from-primary to-secondary" style={{ width: `${pct}%` }} />
     </div>
   );
@@ -200,7 +200,7 @@ export function PlanHead({ meta, desc, children }: { meta: string; desc?: string
       {week && (
         <div className="relative mt-3 flex gap-1" aria-hidden>
           {Array.from({ length: week[1] }, (_, i) => (
-            <span key={i} className={cn("ps-bar h-1.5 flex-1 rounded-full", i < week[0] - 1 ? "bg-gradient-to-r from-primary to-secondary" : i === week[0] - 1 ? "bg-primary/45 ring-1 ring-inset ring-primary/70" : "bg-white/[0.08]")} style={{ animationDelay: `${120 + i * 60}ms` }} />
+            <span key={i} className={cn("ps-bar h-1 flex-1 rounded-full", i < week[0] - 1 ? "bg-gradient-to-r from-primary to-secondary" : i === week[0] - 1 ? "bg-primary/45 ring-1 ring-inset ring-primary/70" : "bg-white/[0.08]")} style={{ animationDelay: `${120 + i * 60}ms` }} />
           ))}
         </div>
       )}
