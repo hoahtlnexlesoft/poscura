@@ -168,7 +168,7 @@ export function WorkoutSession({ workoutName, videoSrc, session = 1, sessions = 
               {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
             </button>
           </div>
-          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/30">
+          <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/30">
             <div className="h-full rounded-full bg-white transition-[width] duration-1000 ease-linear" style={{ width: `${pct}%` }} />
           </div>
         </div>

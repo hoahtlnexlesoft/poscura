@@ -443,7 +443,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
                   if (!m) return null;
                   const pct = Math.round((+m[1] / +m[2]) * 100);
                   return (
-                    <div className="relative mt-3 h-1.5 overflow-hidden rounded-full bg-white/[0.08]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+                    <div className="relative mt-3 h-1 overflow-hidden rounded-full bg-white/[0.08]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
                       <div className="h-full rounded-full bg-gradient-to-r from-primary to-secondary transition-[width] duration-700" style={{ width: `${pct}%` }} />
                     </div>
                   );

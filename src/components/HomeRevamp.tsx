@@ -180,7 +180,7 @@ function HowYouFeel() {
                 <b className="block text-[14px] font-semibold">{l.part}</b>
                 <span className="text-[12px] text-muted-foreground">{l.when}</span>
               </span>
-              <span className="h-1.5 w-24 shrink-0 overflow-hidden rounded-full bg-white/[0.08]"><span className={cn("ps-grow block h-full rounded-full", hi ? "bg-destructive" : "bg-primary")} style={{ width: `${l.v * 10}%` }} /></span>
+              <span className="h-1 w-24 shrink-0 overflow-hidden rounded-full bg-white/[0.08]"><span className={cn("ps-grow block h-full rounded-full", hi ? "bg-destructive" : "bg-primary")} style={{ width: `${l.v * 10}%` }} /></span>
               <span className={cn("w-10 shrink-0 text-right text-[14px] font-semibold tabular-nums", hi ? "text-destructive" : "text-primary")}>{l.v}/10</span>
             </li>
           );
@@ -320,7 +320,7 @@ function PainRow({ t, part, v, muted }: { t: string; part: string; v: number; mu
     <li className={cn("flex items-center gap-3 py-2", muted && "opacity-60")}>
       <span className="w-11 shrink-0 text-[12.5px] tabular-nums text-muted-foreground">{t}</span>
       <b className="min-w-0 flex-1 truncate text-[14px] font-semibold">{part}</b>
-      <span className="h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-white/[0.08]"><span className={cn("block h-full rounded-full", hi ? "bg-destructive" : "bg-primary")} style={{ width: `${v * 10}%` }} /></span>
+      <span className="h-1 w-16 shrink-0 overflow-hidden rounded-full bg-white/[0.08]"><span className={cn("block h-full rounded-full", hi ? "bg-destructive" : "bg-primary")} style={{ width: `${v * 10}%` }} /></span>
       <span className={cn("w-10 shrink-0 text-right text-[14px] font-semibold tabular-nums", hi ? "text-destructive" : "text-primary")}>{v}/10</span>
     </li>
   );

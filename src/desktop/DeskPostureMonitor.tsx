@@ -89,7 +89,7 @@ export function DeskPostureMonitor({ initialReport }: { initialReport?: string }
             </div>
             <Link to="/checkout" className={cn(btn.outline, "h-9 shrink-0 px-3.5 text-[13px]")}><Crown className="h-4 w-4 text-warning" /> Upgrade</Link>
           </div>
-          <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/[0.06]"><div className="h-full w-[3%] rounded-full bg-gradient-to-r from-primary to-secondary" /></div>
+          <div className="mt-4 h-1 overflow-hidden rounded-full bg-white/[0.06]"><div className="h-full w-[3%] rounded-full bg-gradient-to-r from-primary to-secondary" /></div>
         </Panel>
 
         <Panel className="flex min-h-0 flex-col" title="History" action={

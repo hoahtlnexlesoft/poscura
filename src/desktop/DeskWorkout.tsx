@@ -52,7 +52,7 @@ export function DeskWorkoutHome({ empty, noHistory, onProgram, onExercise, onSta
               ))}
             </dl>
             <div className="mt-5 flex justify-between text-[12.5px]"><span className="font-semibold">{pct}% completed</span><span className="tabular-nums text-muted-foreground">{CURRENT.done}/{CURRENT.sessions}</span></div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/[0.06]"><div className="h-full rounded-full bg-gradient-to-r from-primary to-secondary" style={{ width: `${Math.max(pct, 1)}%` }} /></div>
+            <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/[0.06]"><div className="h-full rounded-full bg-gradient-to-r from-primary to-secondary" style={{ width: `${Math.max(pct, 1)}%` }} /></div>
           </button>
         </Panel>
 
@@ -135,7 +135,7 @@ export function DeskProgram({ onBack }: { onBack: () => void }) {
           <div className="mt-6 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-8 max-[899px]:grid-cols-1 max-[899px]:gap-5">
             <div>
               <div className="flex justify-between text-[12.5px]"><Eyebrow>Progress</Eyebrow><span className="tabular-nums text-muted-foreground">{PROGRAM.done}/{PROGRAM.sessions} session(s)</span></div>
-              <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-white/[0.06]"><div className="h-full w-[1%] rounded-full bg-gradient-to-r from-primary to-secondary" /></div>
+              <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-white/[0.06]"><div className="h-full w-[1%] rounded-full bg-gradient-to-r from-primary to-secondary" /></div>
             </div>
             <dl className="grid grid-cols-3 divide-x divide-white/[0.06] rounded-2xl border border-white/[0.06] bg-background/30">
               {[["Sessions", PROGRAM.sessions, ""], ["Exercises", PROGRAM.exercises, ""], ["Duration", PROGRAM.weeks, "weeks"]].map(([l, v, u]) => (

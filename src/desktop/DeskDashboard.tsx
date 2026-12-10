@@ -118,7 +118,7 @@ function WorkoutProgress() {
         <span className="text-[34px] font-semibold leading-none tabular-nums">{progressDone}</span>
         <span className="text-[13px] text-muted-foreground">/ {progressTotal} sessions · {pct}%</span>
       </div>
-      <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/[0.06]"><div className="h-full rounded-full bg-gradient-to-r from-primary to-secondary" style={{ width: `${Math.max(pct, 2)}%` }} /></div>
+      <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/[0.06]"><div className="h-full rounded-full bg-gradient-to-r from-primary to-secondary" style={{ width: `${Math.max(pct, 2)}%` }} /></div>
       <ul className="mt-5 space-y-3.5">
         {PROGRESS_ORDER.slice(0, 4).map((p) => (
           <li key={p.name}>

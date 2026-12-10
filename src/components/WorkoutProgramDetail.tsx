@@ -171,7 +171,7 @@ export function WorkoutProgramDetail({ onClose, onStartSession, exercise, onExer
               <span className="text-muted-foreground">Progress</span>
               <span className="tabular-nums"><b className="font-semibold">0</b><span className="text-muted-foreground"> of 40 sessions · 0%</span></span>
             </div>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+            <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/[0.06]">
               <div className="h-full w-[2%] rounded-full bg-gradient-to-r from-primary to-secondary" />
             </div>
           </div>
