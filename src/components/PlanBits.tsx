@@ -1,6 +1,6 @@
 /* Pieces shared by the revamped Home and Workout pages: today's sessions, plan stats, the suggested plan,
  * the week grid and the workout history. All copy comes from the approved revamp screens. */
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ChevronDown, Check, ChevronLeft, ChevronRight, Dumbbell, HeartPulse, Leaf, Lightbulb, Play, RefreshCw, Sparkles, Tag, Target, Timer, TrendingDown, TrendingUp,
@@ -292,7 +292,7 @@ const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct
 
 /** current week n of 6, today = Monday 7 Dec (as in the revamp) */
 /** Day picker for the sessions card: today by default (shows `today`, the full Today view); tap any other day, past or ahead, to see its sessions. */
-export function WeekGrid({ week, today: todayView, todayRest = false }: { week: number; today?: React.ReactNode; todayRest?: boolean }) {
+export function WeekGrid({ week, today: todayView, todayRest = false, onAway }: { week: number; today?: React.ReactNode; todayRest?: boolean; onAway?: (backToToday: (() => void) | null) => void }) {
   const [w, setW] = useState(week);
   const start = new Date(2026, 11, 7 + (w - week) * 7);
   const day = (i: number) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
@@ -307,17 +307,21 @@ export function WeekGrid({ week, today: todayView, todayRest = false }: { week: 
   const perDay = (d: number) => (todayRest && w === week && d === TODAY ? 0 : PER_DAY[d]);
   const [sel, setSel] = useState(TODAY);
   const isToday = w === week && sel === TODAY;
+  // tell the card when we are away from today, with a way back (it shows a Today button in its header)
+  useEffect(() => { onAway?.(isToday ? null : () => { setW(week); setSel(TODAY); }); }, [isToday]); // eslint-disable-line react-hooks/exhaustive-deps
   const TIMES = timesOfN(perDay(sel));
   const count = (k: Slot) => TIMES.filter((_, j) => slot(sel, j) === k).length;
   return (
     <div className="grid gap-3.5">
-      <div className="flex items-center justify-between">
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center">
         <button onClick={() => { const nw = Math.max(1, w - 1); setW(nw); setSel(nw === week ? TODAY : 0); }} disabled={w <= 1} aria-label="Previous week" className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground disabled:opacity-30"><ChevronLeft className="h-4 w-4" /></button>
         <div className="text-center">
           <div className="text-[14px] font-semibold">Week {w} of 6</div>
           <div className="text-[12px] text-muted-foreground">{start.getDate()} {MON[start.getMonth()]} – {end.getDate()} {MON[end.getMonth()]}</div>
         </div>
-        <button onClick={() => { const nw = Math.min(6, w + 1); setW(nw); setSel(nw === week ? TODAY : 0); }} disabled={w >= 6} aria-label="Next week" className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground disabled:opacity-30"><ChevronRight className="h-4 w-4" /></button>
+        <div className="flex items-center justify-end">
+          <button onClick={() => { const nw = Math.min(6, w + 1); setW(nw); setSel(nw === week ? TODAY : 0); }} disabled={w >= 6} aria-label="Next week" className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white/[0.06] hover:text-foreground disabled:opacity-30"><ChevronRight className="h-4 w-4" /></button>
+        </div>
       </div>
 
       {/* day strip: date + a session bar, tap a day to see its times */}
