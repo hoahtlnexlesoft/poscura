@@ -9,7 +9,7 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
-  CalendarCheck, ChevronRight, Dumbbell, Gauge as GaugeIcon, History, ListChecks, Leaf, MoreHorizontal, RefreshCw, Share2, TrendingUp, Video, X, CalendarClock, Sparkles,
+  CalendarCheck, ChevronRight, Clock, Dumbbell, Gauge as GaugeIcon, History, ListChecks, Leaf, MoreHorizontal, RefreshCw, Share2, TrendingUp, Video, X, CalendarClock, Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Card, StartPlanDialog } from "@/components/PostureSummary";
@@ -172,8 +172,11 @@ function Sessions({ r, onChange }: { r: Running; onChange: () => void }) {
   );
   return (
     <Card title="Today's sessions" icon={CalendarCheck}>
-      <p className="-mt-1 mb-3 text-[12.5px] text-muted-foreground">Every day from 08:00 · <button onClick={onChange} className="font-semibold text-primary transition hover:text-primary/80">Change</button></p>
       <WeekGrid week={r.week} today={today} todayRest={!!r.rest} />
+      {/* the schedule, as a quiet footer: set once, changed rarely */}
+      <p className="mt-4 flex items-center justify-center gap-1.5 border-t border-white/[0.06] pt-3.5 text-[12.5px] text-muted-foreground">
+        <Clock className="h-3.5 w-3.5" aria-hidden />Every day from 08:00 · <button onClick={onChange} className="font-semibold text-primary transition hover:text-primary/80">Change</button>
+      </p>
     </Card>
   );
 }
