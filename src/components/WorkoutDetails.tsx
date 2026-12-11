@@ -169,7 +169,7 @@ export function WorkoutResult({ id = "current", onBack }: { id?: string; onBack:
         <Card title="Body parts" icon={Users}>
           <p className="-mt-1.5 mb-2.5 text-[12.5px] text-muted-foreground">{r.partsSub}</p>
           <div className="mb-3"><TrendStrip rows={r.parts} /></div>
-          <ProgressRows rows={r.parts} careLabel="plan focus" />
+          <ProgressRows rows={r.parts} careLabel="plan focus" vs="than at start" />
         </Card>
         <Accuracy rows={r.accuracy} />
         {past && r.exercises && (

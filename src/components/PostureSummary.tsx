@@ -245,9 +245,9 @@ export function LevelTag({ level, flip }: { level: Level; flip?: boolean }) {
   const Icon = level === "Balanced" ? CircleCheck : level === "Slight" ? Info : level === "Moderate" ? Eye : TriangleAlert;
   return <span className={cn("inline-flex items-center gap-1 text-xs font-bold", `text-${levelTone[level]}`, flip && "flex-row-reverse")}><Icon className="h-3.5 w-3.5" />{level}</span>;
 }
-export function TrendTag({ t }: { t: Trend }) {
+export function TrendTag({ t, vs }: { t: Trend; vs?: string }) {
   const Icon = t === "Better" ? TrendingUp : t === "Worse" ? TrendingDown : Minus;
-  return <span className={cn("inline-flex items-center justify-end gap-1 text-xs font-bold", t === "Better" ? "text-success" : t === "Worse" ? "text-warning" : "text-muted-foreground")}><Icon className="h-3.5 w-3.5" />{t}</span>;
+  return <span className={cn("inline-flex items-center justify-end gap-1 whitespace-nowrap text-xs font-bold", t === "Better" ? "text-success" : t === "Worse" ? "text-warning" : "text-muted-foreground")}><Icon className="h-3.5 w-3.5 shrink-0" />{t}{vs && t !== "Same" ? ` ${vs}` : vs && t === "Same" ? " as usual" : ""}</span>;
 }
 
 export const Card = ({ title, icon: Icon, aside, children, className }: { title?: string; icon?: LucideIcon; aside?: React.ReactNode; children: React.ReactNode; className?: string }) => (
@@ -404,7 +404,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
                 <div className="grid gap-0.5"><b className="text-base font-semibold">{s.progress.headline}</b><span className="text-sm text-muted-foreground">Compared with your last 30 days ({s.progress.checks ?? 7} checks).</span></div>
                 <TrendStrip rows={s.progress.rows} />
               </div>
-              <ProgressRows rows={s.progress.rows} levels={s.parts} />
+              <ProgressRows rows={s.progress.rows} levels={s.parts} vs="than usual" />
             </div>
           </Card>
         )}
@@ -750,7 +750,7 @@ function PartThumb({ part, level }: { part: PartId; level: Level }) {
       </svg>
     </span>
     {/* the figure shows the level now; name it so its colour is not read as the trend */}
-    <span className="text-[10.5px] font-semibold leading-none" style={{ color: `var(--color-${levelTone[level]})` }}>{level}</span>
+    <span className="text-center text-[10.5px] font-semibold leading-tight" style={{ color: `var(--color-${levelTone[level]})` }}><span className="block text-[9.5px] font-medium text-muted-foreground">Now</span>{level}</span>
     </span>
   );
 }
@@ -803,7 +803,7 @@ export function PrototypeOption({ className }: { className?: string }) {
   );
 }
 
-export function ProgressRows({ rows, careLabel = "needs care", levels }: { rows: ProgressRow[]; careLabel?: string; levels?: Partial<Record<PartId, Level>> }) {
+export function ProgressRows({ rows, careLabel = "needs care", levels, vs }: { rows: ProgressRow[]; careLabel?: string; levels?: Partial<Record<PartId, Level>>; vs?: string }) {
   const fig = usePartsOption() === "B";
   const care = rows.filter((r) => r.care);
   const others = rows.filter((r) => !r.care);
@@ -814,7 +814,8 @@ export function ProgressRows({ rows, careLabel = "needs care", levels }: { rows:
           <div className="flex gap-3">
             {fig && <PartThumb part={r.part} level={rowLevel(r, levels)} />}
             <div className="grid min-w-0 flex-1 content-start gap-1.5">
-              <div className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}<span className="font-normal text-muted-foreground"> · {careLabel}</span></b><TrendTag t={r.trend} /></div>
+              <div className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}<span className="font-normal text-muted-foreground"> · {careLabel}</span></b>{!fig && <TrendTag t={r.trend} />}</div>
+              {fig && <span className="flex"><TrendTag t={r.trend} vs={vs} /></span>}
               <p className="text-[12.5px] leading-snug text-foreground/75">{r.text}</p>
             </div>
           </div>
@@ -826,7 +827,8 @@ export function ProgressRows({ rows, careLabel = "needs care", levels }: { rows:
           <summary className="flex min-h-11 cursor-pointer list-none gap-3 rounded-xl p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 [&::-webkit-details-marker]:hidden">
             {fig && <PartThumb part={r.part} level={rowLevel(r, levels)} />}
             <span className="grid min-w-0 flex-1 content-start gap-1">
-            <span className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}</b><TrendTag t={r.trend} /><ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" /></span>
+            <span className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}</b>{!fig && <TrendTag t={r.trend} />}<ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" /></span>
+            {fig && <span className="flex"><TrendTag t={r.trend} vs={vs} /></span>}
             <span className="text-[12.5px] leading-snug text-foreground/75">{r.text}</span>
             </span>
           </summary>
@@ -836,7 +838,8 @@ export function ProgressRows({ rows, careLabel = "needs care", levels }: { rows:
         <div key={r.part} className="flex gap-3 rounded-xl bg-white/[0.03] p-3">
           {fig && <PartThumb part={r.part} level={rowLevel(r, levels)} />}
           <div className="grid min-w-0 flex-1 content-start gap-1">
-            <span className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}</b><TrendTag t={r.trend} /></span>
+            <span className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}</b>{!fig && <TrendTag t={r.trend} />}</span>
+            {fig && <span className="flex"><TrendTag t={r.trend} vs={vs} /></span>}
             <span className="text-[12.5px] leading-snug text-foreground/75">{r.text}</span>
           </div>
         </div>
