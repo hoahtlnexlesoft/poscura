@@ -12,8 +12,11 @@ import {
   RefreshCw, TrendingUp, TriangleAlert, Video, Target,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { SiteHero } from "@/components/SiteHero";
+import { NetworkLines, SiteHero } from "@/components/SiteHero";
 import { LivePostureView } from "@/components/LivePostureView";
+import girlPhoto from "@/assets/posture-girl.jpg";
+import deskPhoto from "@/assets/hero-desk.jpg";
+import chairPhoto from "@/assets/hero-chair.jpg";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { BODY, BodyMap, Card, Gauge, band, StartPlanDialog } from "@/components/PostureSummary";
 import {
@@ -54,20 +57,32 @@ function Fresh() {
   const navigate = useNavigate();
   return (
     <div className="mx-auto w-full max-w-md space-y-4 fold:max-w-none land:grid land:grid-cols-2 hinge-split land:items-stretch land:gap-x-6 land:space-y-0">
-      {/* phones: welcome card led by the live camera picture (no phone frame), fading into the headline and Start monitoring, then How you feel.
+      {/* phones: welcome card led by the hero picture (no phone frame), fading into the headline and Start monitoring, then How you feel.
           open foldables / desktop: words and actions on the left pane, the hero visual fills the right pane */}
       <div className="space-y-4 land:flex land:flex-col land:justify-center land:space-y-4">
         <section className="ps-rise relative overflow-hidden rounded-[28px] border border-white/[0.08] bg-gradient-to-br from-primary/[0.16] via-[#0b1322] to-secondary/[0.10] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] land:p-6">
           <div aria-hidden className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
           <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-primary/20 blur-3xl" />
           <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-secondary/[0.10] blur-3xl" />
-          {/* phones only: what Start monitoring opens, as the card's header, melting into the words below */}
-          <div aria-hidden inert className="relative -mx-5 -mt-5 mb-1 aspect-[5/4] overflow-hidden land:hidden">
-            <LivePostureView media timeLeft="" onEnd={() => {}} />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[34%] bg-gradient-to-b from-transparent via-[#0b1322]/70 to-[#0b1322]" />
-            <span className="absolute left-3 bottom-[34%] flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-[10.5px] font-semibold tracking-[0.12em] text-white/85 backdrop-blur-md">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-destructive" />LIVE
-            </span>
+          {/* phones only: the hero as the card's header, no phone frame — the client's photo in the middle,
+              desk and chair on either side, network lines, melting into the words below */}
+          <div aria-hidden inert className="relative -mx-5 -mt-5 mb-1 aspect-[5/4] overflow-hidden bg-[#070b14] land:hidden">
+            {([["left", deskPhoto], ["right", chairPhoto]] as const).map(([side, src]) => (
+              <div key={side} className={cn("absolute inset-y-[4%] w-[36%] bg-cover", side === "left" ? "left-0 bg-right" : "right-0 bg-left")}
+                style={{ backgroundImage: `url(${src})`,
+                  WebkitMaskImage: `linear-gradient(${side === "left" ? 90 : 270}deg,transparent,#000 45%),linear-gradient(180deg,transparent,#000 14%,#000 80%,transparent)`, WebkitMaskComposite: "source-in",
+                  maskImage: `linear-gradient(${side === "left" ? 90 : 270}deg,transparent,#000 45%),linear-gradient(180deg,transparent,#000 14%,#000 80%,transparent)`, maskComposite: "intersect" }}>
+                <div className="absolute inset-0 bg-[#070b14]/10" />
+              </div>
+            ))}
+            <NetworkLines className="opacity-90" />
+            <div className="absolute inset-y-0 left-1/2 w-[58%] -translate-x-1/2 overflow-hidden shadow-[0_0_0_1px_rgba(120,140,255,0.35),0_0_40px_-6px_rgba(80,110,255,0.55)]">
+              <LivePostureView media still={{ src: girlPhoto, pos: "50% 0%" }} timeLeft="" onEnd={() => {}} />
+              <span className="absolute left-2.5 top-2.5 flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-[10.5px] font-semibold tracking-[0.12em] text-white/85 backdrop-blur-md">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-destructive" />LIVE
+              </span>
+            </div>
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[18%] bg-gradient-to-b from-transparent via-[#0b1322]/70 to-[#0b1322]" />
           </div>
           <div className="relative">
             <h1 className="text-[24px] font-bold leading-tight tracking-tight land:text-[28px]">Your AI Personalized <span className="block w-fit bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg, var(--primary), var(--secondary))" }}>Posture Coach</span></h1>

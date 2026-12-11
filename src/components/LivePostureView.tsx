@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { cloneElement, useEffect, useId, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Check, CheckCircle2, Clock, Eye, Square } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -182,9 +183,17 @@ function body(p: Pose) {
 /* ---------------- component ---------------- */
 export type LiveReading = { neck: number; shoulders: number; torso: number; level: Level; flags: Area[] };
 
-export function LivePostureView({ timeLeft, onEnd, onReading, frame, media }: { timeLeft: string; onEnd: () => void; onReading?: (r: LiveReading) => void;
+/** one still photo (the hero pictures): its angle lines are part of the picture, the coaching card and status describe it */
+const STILL: Phase = {
+  key: "still", level: "adjust", flags: ["neck"], score: 66, ms: 2_000_000_000, pose: { lean: 6, neck: 22, shrug: 0 },
+  banner: { tone: "warn", kicker: "Head & Neck · Head tilt forward 10°", title: "Chin back a little, ears over shoulders." },
+  status: { word: "Adjust", note: "Head tilt forward 10°" },
+};
+
+export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, still }: { timeLeft: string; onEnd: () => void; onReading?: (r: LiveReading) => void;
   /** fixed camera-frame size (e.g. the phone in the hero picture): skips fitting to the window */ frame?: { w: number; h: number };
-  /** camera picture only (no status bar), filling its parent: the header of the first-login card */ media?: boolean }) {
+  /** camera picture only (no status bar), filling its parent: the header of the first-login card */ media?: boolean;
+  /** show this photo instead of the animated scene (src, CSS object-position) */ still?: { src: string; pos?: string } }) {
   const statusRef = useRef<HTMLDivElement>(null);
   // gradients/filters get ids unique to this copy: with several copies on a page (hero, blurred backdrop) a shared id can resolve to a hidden one and leave skin and shirt unpainted
   const uid = "lp" + useId().replace(/[^a-zA-Z0-9]/g, "");
@@ -193,7 +202,7 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media }: { 
   const box = frame ?? fitted.box;
   const wide = !frame && !!box && box.w > box.h;
   const [phaseIdx, setPhaseIdx] = useState(0);
-  const phase = PHASES[phaseIdx];
+  const phase = still ? STILL : PHASES[phaseIdx];
   const showLines = true; // angle lines are always shown
 
   // advance through the scripted phases
@@ -544,15 +553,21 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media }: { 
         </svg>
   );
 
+  const stillImg = still && (
+    <img src={still.src} alt="Seated posture with angle lines" draggable={false}
+      className="absolute inset-0 h-full w-full select-none object-cover" style={{ objectPosition: still.pos ?? "50% 30%" }} />
+  );
+  const sceneOr = (el: ReactElement) => stillImg || el;
+
   if (media) return (
     <div className="absolute inset-0 overflow-hidden bg-[#070b14]">
-      <div className="absolute inset-0 transition-opacity duration-700" style={{ opacity: phase.level === "good" ? 0 : 1,
+      <div className="absolute inset-0 transition-opacity duration-700" style={{ opacity: phase.level === "good" || still ? 0 : 1,
         background: phase.level === "poor"
           ? "radial-gradient(120% 80% at 60% 45%, color-mix(in oklab, var(--color-destructive) 26%, transparent), transparent 70%)"
           : "radial-gradient(120% 80% at 60% 45%, color-mix(in oklab, var(--color-warning) 20%, transparent), transparent 70%)" }} />
-      {cloneElement(photoScene, { viewBox: VB_MEDIA, preserveAspectRatio: "xMidYMid slice" })}
+      {sceneOr(cloneElement(photoScene, { viewBox: VB_MEDIA, preserveAspectRatio: "xMidYMid slice" }))}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#070b14]/75 to-transparent" />
-      {phase.banner && <div className="absolute inset-x-3 top-3"><CoachBanner key={phase.key} {...phase.banner} /></div>}
+      {phase.banner && !still && <div className="absolute inset-x-3 top-3"><CoachBanner key={phase.key} {...phase.banner} /></div>}
     </div>
   );
 
@@ -563,7 +578,7 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media }: { 
       <div ref={wrapRef} className="relative isolate flex justify-center overflow-hidden bg-[#04070d]">
         {/* blurred copy of the camera fills the space beside the 9:16 frame */}
         <div aria-hidden className="pointer-events-none absolute -inset-6 -z-10 scale-110 opacity-80 blur-2xl saturate-[1.3]">
-          {cloneElement(photoScene, { viewBox: VB_BACKDROP, preserveAspectRatio: "xMidYMid slice", role: undefined, "aria-label": undefined })}
+          {sceneOr(cloneElement(photoScene, { viewBox: VB_BACKDROP, preserveAspectRatio: "xMidYMid slice", role: undefined, "aria-label": undefined }))}
         </div>
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[#04070d]/40" />
       <div
@@ -574,7 +589,7 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media }: { 
         <div
           className="absolute inset-0 transition-opacity duration-700"
           style={{
-            opacity: phase.level === "good" ? 0 : 1,
+            opacity: phase.level === "good" || still ? 0 : 1,
             background:
               phase.level === "poor"
                 ? "radial-gradient(120% 80% at 50% 45%, color-mix(in oklab, var(--color-destructive) 30%, transparent), transparent 70%)"
@@ -583,10 +598,10 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media }: { 
         />
 
         {/* 4:3 landscape frame (open foldable on a desk): wider shot — desk on the left, the person on the right, so the coaching card (top-left) never covers the head */}
-        {wide ? cloneElement(photoScene, { viewBox: VB_WIDE, preserveAspectRatio: "xMidYMid slice" }) : photoScene}
+        {sceneOr(wide ? cloneElement(photoScene, { viewBox: VB_WIDE, preserveAspectRatio: "xMidYMid slice" }) : photoScene)}
 
         {/* coaching card over the empty room above the head */}
-        {phase.banner && (
+        {phase.banner && !still && (
           <>
             <div className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#070b14]/80 to-transparent" />
             <div className={wide ? "absolute left-3 top-3 w-[54%]" : "absolute inset-x-3 top-3"}>
