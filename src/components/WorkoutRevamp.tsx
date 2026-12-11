@@ -6,6 +6,7 @@
  *   mid   → halfway: mid re-check
  *   final → last week: final re-check
  * Copy is verbatim from the revamp. */
+import { LivePostureView } from "@/components/LivePostureView";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
@@ -15,7 +16,7 @@ import { cn } from "@/lib/utils";
 import { Card, StartPlanDialog } from "@/components/PostureSummary";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
-  Bar, FocusNote, HistoryList, PLAN, PlanHead, ReadyBar, RecheckCard, RecheckRow, SessionList, StatTiles, UP_NEXT, UpNext, WHY, WeekGrid, WhyPlan, gradBtn, ghostBtn, linkCls,
+  Bar, FocusNote, HISTORY, HistoryList, PLAN, PlanHead, ReadyBar, RecheckCard, RecheckRow, SessionList, StatTiles, UP_NEXT, UpNext, WHY, WeekGrid, WhyPlan, gradBtn, ghostBtn, linkCls,
 } from "@/components/PlanBits";
 
 export type WorkoutState = "fresh" | "none" | "today" | "rest" | "mid" | "final";
@@ -50,7 +51,7 @@ export function WorkoutRevamp({ state: initial = "today" }: { state?: WorkoutSta
       </div>
       <div className="space-y-4">
         {state !== "none" && <Sessions r={RUN[state]} onChange={() => setAskTime(true)} />}
-        <Card title="Workout History" icon={History} aside={<span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[11.5px] font-semibold tabular-nums text-muted-foreground">4</span>}>
+        <Card title="Workout History" icon={History} aside={<span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[11.5px] font-semibold tabular-nums text-muted-foreground">{HISTORY.length}</span>}>
           <HistoryList />
         </Card>
       </div>
@@ -67,28 +68,39 @@ function Fresh() {
     { Icon: GaugeIcon, t: "2. Get your plan", d: "Short daily exercises for your weakest area." },
     { Icon: TrendingUp, t: "3. See it improve", d: "Re-checks show what's changed." },
   ];
+  const cta = (cls: string) => (
+    <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "h-12 w-full text-[15px]", cls)}><Video className="h-4 w-4" />Start your first check</button>
+  );
   return (
-    <section className="ps-rise relative overflow-hidden rounded-[24px] border border-white/[0.08] bg-gradient-to-br from-primary/[0.14] via-[#0b1322] to-secondary/[0.08] p-5 land:col-span-2 land:grid land:min-h-[calc(100dvh-230px)] land:grid-cols-2 land:grid-rows-[1fr_auto_1fr] land:gap-x-6 land:overflow-visible land:rounded-none land:border-0 land:bg-none land:p-0 hinge-split">
-      {/* phones: one card (intro, steps, button). Open foldables / desktop: intro + button on the left pane, steps on the right pane, nothing across the hinge */}
-      <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-primary/20 blur-3xl land:hidden" />
-      <div className="relative land:row-start-2 land:self-center">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground land:text-primary">Your workout plan</span>
-        <h2 className="mt-1.5 text-[22px] font-bold leading-tight tracking-tight land:mt-2 land:text-[28px]">It starts with one check</h2>
-        <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground land:mt-2 land:max-w-[400px] land:text-[15px]">Poscura builds your plan from how you actually sit, so the exercises fit you, not everyone.</p>
-        <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "mt-7 hidden h-12 w-full max-w-[400px] text-[15px] land:inline-flex")}><Video className="h-4 w-4" />Start your first check</button>
+    <section className="ps-rise land:col-span-2 land:grid land:min-h-[calc(100dvh-230px)] land:grid-cols-2 land:items-center land:gap-x-6 hinge-split">
+      {/* one layout everywhere (as on the open Duo): the live check picture, the intro, the steps list, then the button.
+          open foldables / desktop: picture, intro and button on the left pane, steps on the right pane */}
+      <div>
+        <div aria-hidden inert className="relative aspect-[16/10] overflow-hidden rounded-[24px] land:aspect-[2/1] border border-white/[0.08] bg-[#070b14] shadow-[0_24px_50px_-30px_rgba(0,0,0,0.8),0_0_40px_-20px_rgba(80,110,255,0.45)]">
+          <LivePostureView media timeLeft="" onEnd={() => {}} />
+          <span className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-[10.5px] font-semibold tracking-[0.12em] text-white/85 backdrop-blur-md">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-destructive" />LIVE
+          </span>
+        </div>
+        <div className="mt-5 land:mt-6">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">Your workout plan</span>
+          <h2 className="mt-2 text-[24px] font-bold leading-tight tracking-tight land:text-[28px]">It starts with one check</h2>
+          <p className="mt-2 max-w-[420px] text-[14px] leading-relaxed text-muted-foreground land:text-[15px]">Poscura builds your plan from how you actually sit, so the exercises fit you, not everyone.</p>
+        </div>
+        {cta("mt-6 hidden max-w-[420px] land:inline-flex")}
       </div>
-      <ol className="relative mt-5 grid gap-4 land:row-span-3 land:row-start-1 land:col-start-2 land:mt-0 land:self-center land:gap-0 land:overflow-hidden land:rounded-[24px] land:border land:border-white/[0.07] land:bg-gradient-to-b land:from-white/[0.045] land:to-white/[0.015]">
+      <ol className="mt-5 overflow-hidden rounded-[24px] border border-white/[0.07] bg-gradient-to-b from-white/[0.045] to-white/[0.015] land:mt-0">
         {steps.map(({ Icon, t, d }, i) => (
-          <li key={t} className="ps-rise flex items-start gap-3 land:items-center land:gap-4 land:px-5 land:py-5 land:[&:not(:last-child)]:border-b land:[&:not(:last-child)]:border-white/[0.06]" style={{ animationDelay: `${150 + i * 90}ms` }}>
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-white/[0.06] text-foreground/85 ring-1 ring-inset ring-white/[0.08] land:h-11 land:w-11 land:rounded-[13px] land:bg-primary/[0.12] land:text-primary land:ring-primary/25"><Icon className="h-4 w-4 land:h-[18px] land:w-[18px]" /></span>
+          <li key={t} className="ps-rise flex items-center gap-4 px-4 py-4 land:px-5 land:py-5 [&:not(:last-child)]:border-b [&:not(:last-child)]:border-white/[0.06]" style={{ animationDelay: `${150 + i * 90}ms` }}>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-primary/[0.12] text-primary ring-1 ring-inset ring-primary/25 land:h-11 land:w-11 land:rounded-[13px]"><Icon className="h-[18px] w-[18px]" /></span>
             <span className="min-w-0">
-              <b className="block text-[14px] font-semibold leading-snug land:text-[15px]">{t}</b>
+              <b className="block text-[14.5px] font-semibold leading-snug land:text-[15px]">{t}</b>
               <span className="text-[13px] leading-snug text-muted-foreground">{d}</span>
             </span>
           </li>
         ))}
       </ol>
-      <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "relative mt-6 h-12 w-full text-[15px] land:hidden")}><Video className="h-4 w-4" />Start your first check</button>
+      {cta("mt-5 land:hidden")}
     </section>
   );
 }

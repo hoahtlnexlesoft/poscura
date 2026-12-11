@@ -414,15 +414,25 @@ export const HISTORY = [
   { name: "Desk Reset", points: 7, pain: "5 → 4", dates: "Aug 16 – Aug 30", pct: 100 },
   { name: "Shoulder Reset", points: 3, pain: "5 → 4", dates: "Jul 20 – Aug 2", pct: 43 },
   { name: "Neck Mobility", points: null, pain: null, dates: "Jun 27 – Jul 8", pct: 43 },
+  { name: "Posture Starter", points: 9, pain: "4 → 2", dates: "May 18 – Jun 14", pct: 86 },
+  { name: "Lower Back Care", points: 5, pain: "6 → 5", dates: "Apr 6 – Apr 26", pct: 64 },
+  { name: "Desk Reset", points: 11, pain: "5 → 3", dates: "Feb 23 – Mar 22", pct: 96 },
+  { name: "Neck Relief", points: null, pain: null, dates: "Jan 12 – Jan 20", pct: 21 },
+  { name: "Shoulder Reset", points: 6, pain: "7 → 5", dates: "Nov 3 – Nov 30, 2025", pct: 82 },
 ];
+const HISTORY_FIRST = 3, HISTORY_STEP = 5;
+/* long histories: the latest 3, then "Show 5 more" until all are open, then "Show less" */
 export function HistoryList() {
   const navigate = useNavigate();
+  const [shown, setShown] = useState(HISTORY_FIRST);
+  const left = HISTORY.length - shown;
   return (
+    <>
     <ul className="grid gap-2">
-      {HISTORY.map((h) => {
+      {HISTORY.slice(0, shown).map((h, i) => {
         const ok = h.pct >= 80;
         return (
-          <li key={h.name}>
+          <li key={h.name + h.dates} className={i >= HISTORY_FIRST ? "ps-rise" : undefined}>
             <button onClick={() => navigate({ to: "/workout", search: { results: "back-basics" } })}
               aria-label={`${h.name}, ${h.pct}% completed${h.points != null ? `, +${h.points} points, pain ${h.pain}` : ", no final re-check"}, ${h.dates}`}
               className="group flex w-full items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3 pl-3 text-left transition hover:border-white/[0.14] hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
@@ -458,5 +468,12 @@ export function HistoryList() {
         );
       })}
     </ul>
+    {HISTORY.length > HISTORY_FIRST && (
+      <button onClick={() => setShown(left > 0 ? shown + Math.min(HISTORY_STEP, left) : HISTORY_FIRST)}
+        className="mt-3 flex h-10 w-full items-center justify-center gap-1.5 rounded-xl text-[13.5px] font-semibold text-primary transition hover:bg-primary/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+        {left > 0 ? <>Show {Math.min(HISTORY_STEP, left)} more<ChevronDown className="h-4 w-4" /></> : <>Show less<ChevronDown className="h-4 w-4 rotate-180" /></>}
+      </button>
+    )}
+    </>
   );
 }
