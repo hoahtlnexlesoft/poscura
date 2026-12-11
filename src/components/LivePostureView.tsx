@@ -25,8 +25,8 @@ const PW = 1300, PH = 2310;
 // card header (media): each photo is shifted so the top of the head sits just under the coaching card, whatever the pose
 const HEAD_TOP: Record<Shot, number> = { good: 566, lean: 711, head: 663, shrug: 594 };
 const MEDIA_HEAD_Y = 545;
-// Dashboard pane: where the top of the head sits (fraction of the frame height) — lower when the coaching card is taller or the Tragus label sits above the ear
-const HEAD_AT: Record<Shot, number> = { good: 0.1, shrug: 0.12, head: 0.165, lean: 0.225 };
+// Dashboard pane: where the top of the head sits (px from the top of the frame) — lower when the coaching card is taller or the Tragus label sits above the ear
+const HEAD_AT: Record<Shot, number> = { good: 64, shrug: 70, head: 92, lean: 114 }; // px below the frame's top edge (just under the coaching card)
 const VB_TALL = "207 345 1040 1849", VB_WIDE = "-138 442 1438 1079", VB_MEDIA = "110 318 1209 967", VB_BACKDROP = `0 0 ${PW} ${PH}`;
 
 /* ------------------------------------------------------------------------
@@ -287,7 +287,7 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, stil
   const shot = shotFor(phase.key);
   // a frame wider than 9:16 (the Dashboard pane): each photo is lifted so the top of the head sits just under the coaching card, whatever the pose
   const visH = box && !wide && box.w / box.h > 0.6 ? (1040 * box.h) / box.w : 0;
-  const dyFor = (k: Shot) => (media ? MEDIA_HEAD_Y - HEAD_TOP[k] : visH ? Math.max(345 + visH * HEAD_AT[k] - HEAD_TOP[k], -260) : 0);
+  const dyFor = (k: Shot) => (media ? MEDIA_HEAD_Y - HEAD_TOP[k] : visH && box ? Math.max(345 + (HEAD_AT[k] * 1040) / box.w - HEAD_TOP[k], -400) : 0);
   const S = SHOTS[shot];
   const photoScene = (
     <svg viewBox={VB_TALL} preserveAspectRatio="xMidYMin slice" className="absolute inset-0 h-full w-full" role="img" aria-label="Seated posture with angle lines">
