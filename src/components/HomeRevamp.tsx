@@ -76,9 +76,9 @@ function Fresh() {
         <Disclaimer quiet className="text-center" />
       </div>
 
-      {/* wide: the hero visual on its own in the right pane, vertically centred, no card around it */}
-      <div className="hidden land:flex land:items-center">
-        <SiteHero className="aspect-[4/3] w-full" />
+      {/* wide: the hero visual on its own in the right pane, as tall as the left column, no card around it */}
+      <div className="hidden land:flex land:min-h-[420px]">
+        <SiteHero className="w-full flex-1" />
       </div>
     </div>
   );
