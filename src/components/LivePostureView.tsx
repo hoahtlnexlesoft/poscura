@@ -12,14 +12,14 @@ type Shot = "good" | "adjust" | "poor";
 type Pt = { x: number; y: number };
 // keypoints the real app draws (900 × 1600 photo space): Tragus (ear), C7 (base of the neck), Mid hip, LS / RS (shoulders)
 const SHOTS: Record<Shot, { src: string; tragus: Pt; c7: Pt; midhip: Pt; ls: Pt; rs: Pt }> = {
-  good:   { src: photoGood,   tragus: { x: 584, y: 506 }, c7: { x: 640, y: 595 }, midhip: { x: 610, y: 960 }, ls: { x: 590, y: 640 }, rs: { x: 650, y: 628 } },
-  adjust: { src: photoAdjust, tragus: { x: 584, y: 506 }, c7: { x: 640, y: 584 }, midhip: { x: 610, y: 958 }, ls: { x: 588, y: 612 }, rs: { x: 668, y: 592 } }, // the same photo, shoulders lifted
-  poor:   { src: photoPoor,   tragus: { x: 410, y: 570 }, c7: { x: 462, y: 604 }, midhip: { x: 566, y: 950 }, ls: { x: 470, y: 650 }, rs: { x: 520, y: 640 } },
+  good:   { src: photoGood,   tragus: { x: 510, y: 476 }, c7: { x: 607, y: 586 }, midhip: { x: 607, y: 1286 }, ls: { x: 579, y: 643 }, rs: { x: 664, y: 621 } },
+  adjust: { src: photoAdjust, tragus: { x: 510, y: 476 }, c7: { x: 607, y: 586 }, midhip: { x: 607, y: 1286 }, ls: { x: 579, y: 617 }, rs: { x: 664, y: 600 } }, // the same photo, shoulders lifted
+  poor:   { src: photoPoor,   tragus: { x: 454, y: 497 }, c7: { x: 604, y: 587 }, midhip: { x: 607, y: 1286 }, ls: { x: 579, y: 643 }, rs: { x: 664, y: 621 } }, // the same photo, head forward
 };
 const shotFor = (key: string, level: string): Shot => (key === "shoulders" ? "adjust" : level === "poor" ? "poor" : "good");
 // framing in photo units: 9:16 portrait around the person; 4:3 for the open foldable
-const VB_MEDIA = "0 255 900 720"; // 5:4 card header (first login): the person and the angle labels, the coaching card above the head
-const VB_TALL = "205 230 630 1120", VB_WIDE = "0 380 900 675", VB_BACKDROP = "0 0 900 1600";
+const VB_MEDIA = "0 160 900 720"; // 5:4 card header (first login): the person and the angle labels, the coaching card above the head
+const VB_TALL = "225 250 675 1200", VB_WIDE = "0 250 900 675", VB_BACKDROP = "0 0 900 1600";
 
 /* ------------------------------------------------------------------------
  * Live posture view (demo): a seated person at a desk, seen from the side,
@@ -79,13 +79,13 @@ const ALL_PHASES: Phase[] = [
   {
     key: "head", level: "poor", flags: ["neck"], score: 62, ms: 6000,
     pose: { lean: 6, neck: 26, shrug: 0 },
-    banner: { tone: "bad", kicker: "Head & Neck · Head forward 20°", title: "Chin back a little, ears over shoulders.", fixed: "Leaning forward fixed. Now this one." },
+    banner: { tone: "bad", kicker: "Head & Neck · Head forward 20°", title: "Chin back a little, ears over shoulders." },
     status: { word: "Poor", note: "Head forward 20°" },
   },
   { key: "fixed-3", level: "good", score: 79, ms: 4000, pose: { lean: 5, neck: 13, shrug: 0 }, banner: BETTER, status: GOOD },
 ];
-// the poor-posture phases wait for a third photo of the woman (slouching, head forward); until then the loop is good → shoulders → better
-const PHASES = ALL_PHASES.filter((p) => ["good", "shoulders", "fixed-1"].includes(p.key));
+// the leaning phases wait for a leaning photo of the woman; the loop is good → shoulders → better → head forward → better
+const PHASES = ALL_PHASES.filter((p) => ["good", "shoulders", "fixed-1", "head", "fixed-3"].includes(p.key));
 
 
 const LEVEL_TEXT: Record<Level, string> = { good: "text-success", adjust: "text-warning", poor: "text-destructive" };
