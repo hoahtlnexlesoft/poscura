@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Activity, Bell, ClipboardList, Dumbbell, Home, Menu, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/poscura-logo.png";
-import officePhoto from "@/assets/posture-good.jpg";
+import officePhoto from "@/assets/office-night.jpg"; // the wide night office: desk on the left, city on the right
 import { LivePostureView } from "@/components/LivePostureView";
 
 /*

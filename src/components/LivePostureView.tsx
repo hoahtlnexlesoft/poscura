@@ -5,23 +5,24 @@ import { cn } from "@/lib/utils";
 import { useFitFrame } from "@/hooks/useFitFrame";
 import photoGood from "@/assets/posture-good.jpg";
 import photoLean from "@/assets/posture-lean.jpg";
-import photoPoor from "@/assets/posture-poor.jpg";
+import photoHead from "@/assets/posture-head.jpg";
+import photoShrug from "@/assets/posture-shrug.jpg";
 
-/* ---------- real-person photos (900 × 1600), one per posture, with the measured points on each ---------- */
-type Shot = "good" | "lean" | "poor";
+/* ---------- real-person photos (941 × 1672, 9:16), one per posture, with the measured points on each ---------- */
+type Shot = "good" | "lean" | "head" | "shrug";
 type Pt = { x: number; y: number };
-// keypoints the real app draws (PW × PH photo space; the client's three photos of one woman): Tragus (ear), C7 (base of the neck), Mid hip, LS / RS (shoulders)
+// keypoints the real app draws (PW × PH photo space; the client's four night photos of one woman): Tragus (ear), C7 (base of the neck), Mid hip, LS / RS (shoulders)
 const SHOTS: Record<Shot, { src: string; tragus: Pt; c7: Pt; midhip: Pt; ls: Pt; rs: Pt }> = {
-  good: { src: photoGood, tragus: { x: 1513, y: 371 }, c7: { x: 1681, y: 551 }, midhip: { x: 1652, y: 1420 }, ls: { x: 1594, y: 623 }, rs: { x: 1725, y: 594 } }, // upright
-  lean: { src: photoLean, tragus: { x: 1241, y: 449 }, c7: { x: 1435, y: 565 }, midhip: { x: 1739, y: 1420 }, ls: { x: 1507, y: 667 }, rs: { x: 1623, y: 623 } }, // leaning in, head forward
-  poor: { src: photoPoor, tragus: { x: 1299, y: 464 }, c7: { x: 1493, y: 551 }, midhip: { x: 1797, y: 1420 }, ls: { x: 1565, y: 652 }, rs: { x: 1696, y: 623 } }, // head forward
+  good: { src: photoGood, tragus: { x: 760, y: 725 }, c7: { x: 822, y: 870 }, midhip: { x: 822, y: 1437 }, ls: { x: 787, y: 939 }, rs: { x: 863, y: 919 } }, // upright
+  lean: { src: photoLean, tragus: { x: 553, y: 877 }, c7: { x: 663, y: 939 }, midhip: { x: 898, y: 1423 }, ls: { x: 677, y: 1015 }, rs: { x: 753, y: 988 } }, // leaning in, head forward
+  head: { src: photoHead, tragus: { x: 622, y: 822 }, c7: { x: 725, y: 891 }, midhip: { x: 843, y: 1423 }, ls: { x: 698, y: 967 }, rs: { x: 774, y: 939 } }, // head forward
+  shrug: { src: photoShrug, tragus: { x: 753, y: 746 }, c7: { x: 801, y: 836 }, midhip: { x: 822, y: 1409 }, ls: { x: 760, y: 884 }, rs: { x: 836, y: 843 } }, // shoulders raised
 };
-const shotFor = (key: string, level: string): Shot => (key === "lean" || key === "lean-head" ? "lean" : level === "poor" ? "poor" : "good");
-// framing in photo units: 9:16 portrait around the person; 4:3 for the open foldable
-const VB_MEDIA = "100 -150 2400 1920"; // 5:4 card header (first login): head and shoulders, the coaching card above the head
-// photo space: the 942 × 552 photos drawn at PW × PH, so a 9:16 crop is 900 × 1600
-const PW = 2730, PH = 1600;
-const VB_TALL = "750 -355 1300 2311", VB_WIDE = "200 0 2133 1600", VB_BACKDROP = `0 0 ${PW} ${PH}`;
+const shotFor = (key: string): Shot => (key === "shoulders" ? "shrug" : key === "lean" || key === "lean-head" ? "lean" : key === "head" ? "head" : "good");
+// photo space: the 941 × 1672 photos drawn at PW × PH
+const PW = 1300, PH = 2310;
+// framing in photo units: 9:16 around the person (head to feet); 4:3 for the open foldable (head to seat, pulled back on the left for the coaching card); 5:4 card header (first login): head and shoulders
+const VB_TALL = "207 345 1040 1849", VB_WIDE = "-138 442 1438 1079", VB_MEDIA = "110 318 1209 967", VB_BACKDROP = `0 0 ${PW} ${PH}`;
 
 /* ------------------------------------------------------------------------
  * Live posture view (demo): a seated person at a desk, seen from the side,
@@ -86,8 +87,8 @@ const ALL_PHASES: Phase[] = [
   },
   { key: "fixed-3", level: "good", score: 79, ms: 4000, pose: { lean: 5, neck: 13, shrug: 0 }, banner: BETTER, status: GOOD },
 ];
-// the client's night photos: upright, leaning in with the head forward, head forward (no shoulders-raised photo)
-const PHASES = ALL_PHASES.filter((p) => ["good", "lean-head", "fixed-2", "head", "fixed-3"].includes(p.key));
+// the client's night photos: upright, shoulders raised, leaning in with the head forward, head forward
+const PHASES = ALL_PHASES.filter((p) => ["good", "shoulders", "fixed-1", "lean-head", "fixed-2", "head", "fixed-3"].includes(p.key));
 
 
 const LEVEL_TEXT: Record<Level, string> = { good: "text-success", adjust: "text-warning", poor: "text-destructive" };
@@ -275,7 +276,7 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, stil
   const lineColor = (a: Area) =>
     flagged(a) ? (phase.level === "poor" ? "var(--color-destructive)" : "var(--color-warning)") : "var(--color-primary)";
 
-  const shot = shotFor(phase.key, phase.level);
+  const shot = shotFor(phase.key);
   const S = SHOTS[shot];
   const photoScene = (
     <svg viewBox={VB_TALL} preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" role="img" aria-label="Seated posture with angle lines">
@@ -309,7 +310,7 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, stil
       <g key={shot + flagKey} className="animate-in fade-in duration-500">
         {(() => {
           const T = S.tragus, C = S.c7, H = S.midhip;
-          const u = media ? 2.67 : 1.92; // marks keep their on-screen size whatever the crop
+          const u = media ? 1.35 : wide ? 1.3 : 1.54; // marks keep their on-screen size whatever the crop
           const dot = (p: Pt, color: string, label: string, side: "l" | "r" = "r", dy = 0) => (
             <g key={label}>
               <circle cx={p.x} cy={p.y} r={15 * u} fill={color} fillOpacity="0.3" stroke="#0b1426" strokeOpacity="0.5" strokeWidth={3 * u} />
