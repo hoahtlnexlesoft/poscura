@@ -25,6 +25,8 @@ const PW = 1300, PH = 2310;
 // card header (media): each photo is shifted so the top of the head sits just under the coaching card, whatever the pose
 const HEAD_TOP: Record<Shot, number> = { good: 566, lean: 711, head: 663, shrug: 594 };
 const MEDIA_HEAD_Y = 545;
+// Dashboard pane: where the top of the head sits (fraction of the frame height) — lower when the coaching card is taller or the Tragus label sits above the ear
+const HEAD_AT: Record<Shot, number> = { good: 0.16, shrug: 0.18, head: 0.22, lean: 0.29 };
 const VB_TALL = "207 345 1040 1849", VB_WIDE = "-138 442 1438 1079", VB_MEDIA = "110 318 1209 967", VB_BACKDROP = `0 0 ${PW} ${PH}`;
 
 /* ------------------------------------------------------------------------
@@ -282,6 +284,9 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, stil
     flagged(a) ? (phase.level === "poor" ? "var(--color-destructive)" : "var(--color-warning)") : "var(--color-primary)";
 
   const shot = shotFor(phase.key);
+  // a frame wider than 9:16 (the Dashboard pane): each photo is lifted so the top of the head sits just under the coaching card, whatever the pose
+  const visH = box && !wide && box.w / box.h > 0.6 ? (1040 * box.h) / box.w : 0;
+  const dyFor = (k: Shot) => (media ? MEDIA_HEAD_Y - HEAD_TOP[k] : visH ? Math.max(345 + visH * HEAD_AT[k] - HEAD_TOP[k], -260) : 0);
   const S = SHOTS[shot];
   const photoScene = (
     <svg viewBox={VB_TALL} preserveAspectRatio="xMidYMin slice" className="absolute inset-0 h-full w-full" role="img" aria-label="Seated posture with angle lines">
@@ -307,12 +312,12 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, stil
       {/* the photo's edges melt into the fill */}
       <g mask={`url(#${uid}-mv)`}><g mask={`url(#${uid}-mh)`}>
         {(Object.keys(SHOTS) as Shot[]).map((k) => (
-          <image key={k} href={SHOTS[k].src} x="0" y={media ? MEDIA_HEAD_Y - HEAD_TOP[k] : 0} width={PW} height={PH} preserveAspectRatio="xMidYMid slice"
+          <image key={k} href={SHOTS[k].src} x="0" y={dyFor(k)} width={PW} height={PH} preserveAspectRatio="xMidYMid slice"
             style={{ opacity: k === shot ? 1 : 0, transition: "opacity 700ms ease" }} />
         ))}
       </g></g>
       {/* like the real app: nothing drawn while posture is good; each flagged area shows only its own points and line */}
-      <g key={shot + flagKey} className="animate-in fade-in duration-500" transform={media ? `translate(0 ${MEDIA_HEAD_Y - HEAD_TOP[shot]})` : undefined}>
+      <g key={shot + flagKey} className="animate-in fade-in duration-500" transform={dyFor(shot) ? `translate(0 ${dyFor(shot)})` : undefined}>
         {(() => {
           const T = S.tragus, C = S.c7, H = S.midhip;
           const u = media || squat ? 1.35 : wide ? 1.3 : 1.54; // marks keep their on-screen size whatever the crop
