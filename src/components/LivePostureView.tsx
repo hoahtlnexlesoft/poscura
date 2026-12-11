@@ -18,10 +18,10 @@ const SHOTS: Record<Shot, { src: string; tragus: Pt; c7: Pt; midhip: Pt; ls: Pt;
 };
 const shotFor = (key: string, level: string): Shot => (key === "shoulders" ? "adjust" : level === "poor" ? "poor" : "good");
 // framing in photo units: 9:16 portrait around the person; 4:3 for the open foldable
-const VB_MEDIA = "800 0 1437 1150"; // 5:4 card header (first login): head and shoulders, the coaching card above the head
+const VB_MEDIA = "560 -150 2400 1920"; // 5:4 card header (first login): head and shoulders, the coaching card above the head
 // photo space: the 941 × 548 photos drawn at PW × PH, so a 9:16 crop is 900 × 1600
 const PW = 2747, PH = 1600;
-const VB_TALL = "1060 0 900 1600", VB_WIDE = "614 0 2133 1600", VB_BACKDROP = `0 0 ${PW} ${PH}`;
+const VB_TALL = "830 -355 1300 2311", VB_WIDE = "614 0 2133 1600", VB_BACKDROP = `0 0 ${PW} ${PH}`;
 
 /* ------------------------------------------------------------------------
  * Live posture view (demo): a seated person at a desk, seen from the side,
@@ -280,20 +280,36 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, stil
   const photoScene = (
     <svg viewBox={VB_TALL} preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" role="img" aria-label="Seated posture with angle lines">
       <defs>
+        <linearGradient id={`${uid}-gv`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset="0.12" stopColor="#fff" /><stop offset="0.88" stopColor="#fff" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
+        <linearGradient id={`${uid}-gh`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset="0.06" stopColor="#fff" /><stop offset="0.94" stopColor="#fff" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
+        <mask id={`${uid}-mv`} maskUnits="userSpaceOnUse" x="0" y="0" width={PW} height={PH}><rect x="0" y="0" width={PW} height={PH} fill={`url(#${uid}-gv)`} /></mask>
+        <mask id={`${uid}-mh`} maskUnits="userSpaceOnUse" x="0" y="0" width={PW} height={PH}><rect x="0" y="0" width={PW} height={PH} fill={`url(#${uid}-gh)`} /></mask>
+        <filter id={`${uid}-fill`} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="60" /></filter>
         <filter id={`${uid}-pglow`} x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="5" result="b" />
           <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
         </filter>
       </defs>
-      {(Object.keys(SHOTS) as Shot[]).map((k) => (
-        <image key={k} href={SHOTS[k].src} x="0" y="0" width={PW} height={PH} preserveAspectRatio="xMidYMid slice"
-          style={{ opacity: k === shot ? 1 : 0, transition: "opacity 700ms ease" }} />
-      ))}
+      {/* pulled back: the crop runs past the photo's top and bottom, so a blurred, enlarged copy fills the bands */}
+      <g filter={`url(#${uid}-fill)`}>
+        {(Object.keys(SHOTS) as Shot[]).map((k) => (
+          <image key={k} href={SHOTS[k].src} x={-PW * 0.25} y={-PH * 0.45} width={PW * 1.5} height={PH * 1.9} preserveAspectRatio="none"
+            style={{ opacity: k === shot ? 1 : 0, transition: "opacity 700ms ease" }} />
+        ))}
+      </g>
+      <rect x={-PW} y={-PH} width={PW * 3} height={PH * 3} fill="#070b14" fillOpacity="0.35" />
+      {/* the photo's edges melt into the fill */}
+      <g mask={`url(#${uid}-mv)`}><g mask={`url(#${uid}-mh)`}>
+        {(Object.keys(SHOTS) as Shot[]).map((k) => (
+          <image key={k} href={SHOTS[k].src} x="0" y="0" width={PW} height={PH} preserveAspectRatio="xMidYMid slice"
+            style={{ opacity: k === shot ? 1 : 0, transition: "opacity 700ms ease" }} />
+        ))}
+      </g></g>
       {/* like the real app: nothing drawn while posture is good; each flagged area shows only its own points and line */}
       <g key={shot + flagKey} className="animate-in fade-in duration-500">
         {(() => {
           const T = S.tragus, C = S.c7, H = S.midhip;
-          const u = media ? 1.6 : 1.33; // marks keep their on-screen size whatever the crop
+          const u = media ? 2.67 : 1.92; // marks keep their on-screen size whatever the crop
           const dot = (p: Pt, color: string, label: string, side: "l" | "r" = "r", dy = 0) => (
             <g key={label}>
               <circle cx={p.x} cy={p.y} r={15 * u} fill={color} fillOpacity="0.3" stroke="#0b1426" strokeOpacity="0.5" strokeWidth={3 * u} />
