@@ -2,6 +2,21 @@ import { cloneElement, useEffect, useId, useMemo, useRef, useState } from "react
 import { AlertTriangle, Check, CheckCircle2, Clock, Eye, Square } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useFitFrame } from "@/hooks/useFitFrame";
+import photoGood from "@/assets/posture-good.jpg";
+import photoAdjust from "@/assets/posture-adjust.jpg";
+import photoPoor from "@/assets/posture-poor.jpg";
+
+/* ---------- real-person photos (900 × 1600), one per posture, with the measured points on each ---------- */
+type Shot = "good" | "adjust" | "poor";
+type Pt = { x: number; y: number };
+const SHOTS: Record<Shot, { src: string; head: Pt; neck: Pt; torso: Pt; hip: Pt; sh: Pt }> = {
+  good:   { src: photoGood,   head: { x: 590, y: 505 }, neck: { x: 615, y: 592 }, torso: { x: 648, y: 780 }, hip: { x: 628, y: 950 }, sh: { x: 585, y: 640 } },
+  adjust: { src: photoAdjust, head: { x: 585, y: 500 }, neck: { x: 612, y: 556 }, torso: { x: 650, y: 780 }, hip: { x: 622, y: 950 }, sh: { x: 572, y: 575 } },
+  poor:   { src: photoPoor,   head: { x: 410, y: 570 }, neck: { x: 462, y: 604 }, torso: { x: 548, y: 745 }, hip: { x: 566, y: 950 }, sh: { x: 470, y: 650 } },
+};
+const shotFor = (key: string, level: string): Shot => (key === "shoulders" ? "adjust" : level === "poor" ? "poor" : "good");
+// framing in photo units: 9:16 portrait around the person; 4:3 for the open foldable
+const VB_TALL = "205 230 630 1120", VB_WIDE = "0 380 900 675", VB_BACKDROP = "0 0 900 1600";
 
 /* ------------------------------------------------------------------------
  * Live posture view (demo): a seated person at a desk, seen from the side,
@@ -243,6 +258,70 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame }: { timeLef
   const lineColor = (a: Area) =>
     flagged(a) ? (phase.level === "poor" ? "var(--color-destructive)" : "var(--color-warning)") : "var(--color-primary)";
 
+  const shot = shotFor(phase.key, phase.level);
+  const S = SHOTS[shot];
+  const pill = (p: Pt, label: string, dy = 0) => {
+    const lx = p.x + 96, ly = p.y - 18 + dy;
+    return (
+      <g key={label}>
+        <line x1={p.x + 10} y1={p.y} x2={lx} y2={ly + 17} stroke="#fff" strokeOpacity="0.55" strokeWidth="2" />
+        <rect x={lx} y={ly} width={label.length * 13 + 30} height="34" rx="17" fill="#0b1426" fillOpacity="0.82" stroke="#fff" strokeOpacity="0.25" strokeWidth="1.5" />
+        <text x={lx + 15} y={ly + 23} fontSize="18" fontWeight="600" fill="#fff">{label}</text>
+      </g>
+    );
+  };
+  const photoScene = (
+    <svg viewBox={VB_TALL} preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" role="img" aria-label="Seated posture with angle lines">
+      <defs>
+        <filter id={`${uid}-pglow`} x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="5" result="b" />
+          <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+      </defs>
+      {(Object.keys(SHOTS) as Shot[]).map((k) => (
+        <image key={k} href={SHOTS[k].src} x="0" y="0" width="900" height="1600" preserveAspectRatio="xMidYMid slice"
+          style={{ opacity: k === shot ? 1 : 0, transition: "opacity 700ms ease" }} />
+      ))}
+      {/* measured lines, redrawn per photo */}
+      <g key={shot} className="animate-in fade-in duration-500">
+        <line x1={S.head.x} y1={S.head.y - 110} x2={S.head.x} y2={S.neck.y + 60} stroke="#fff" strokeOpacity="0.6" strokeWidth="2" strokeDasharray="8 8" />
+        <line x1={S.hip.x} y1={S.hip.y + 60} x2={S.hip.x} y2={S.torso.y - 140} stroke="#fff" strokeOpacity="0.6" strokeWidth="2" strokeDasharray="8 8" />
+        {/* shoulder raise: warm wedge from the neck to the raised shoulder */}
+        {flagged("shoulders") && (
+          <>
+            <path d={`M ${S.neck.x} ${S.neck.y} L ${S.sh.x} ${S.sh.y} L ${S.sh.x - 10} ${S.sh.y + 70} Z`} fill={lineColor("shoulders")} fillOpacity="0.28" />
+            <line x1={S.neck.x} y1={S.neck.y} x2={S.sh.x} y2={S.sh.y} stroke={lineColor("shoulders")} strokeWidth="4" />
+            <line x1={S.sh.x} y1={S.sh.y} x2={S.sh.x - 70} y2={S.sh.y + 26} stroke={lineColor("shoulders")} strokeWidth="2.5" />
+            <circle cx={S.sh.x} cy={S.sh.y} r="10" fill={lineColor("shoulders")} />
+            <text x={S.sh.x - 82} y={S.sh.y + 46} textAnchor="end" fontSize="56" fontWeight="700" fill={lineColor("shoulders")}>14°</text>
+          </>
+        )}
+        <g filter={`url(#${uid}-pglow)`} strokeLinecap="round" fill="none">
+          <polyline points={`${S.head.x},${S.head.y} ${S.neck.x},${S.neck.y}`} stroke={lineColor("neck")} strokeWidth="6" />
+          <polyline points={`${S.neck.x},${S.neck.y} ${S.torso.x},${S.torso.y} ${S.hip.x},${S.hip.y}`} stroke={lineColor("torso")} strokeWidth="6" />
+        </g>
+        {/* angle at the hip, measured from the vertical */}
+        <path d={`M ${S.hip.x - 46} ${S.hip.y - 2} A 46 46 0 0 1 ${S.hip.x + (S.torso.x - S.hip.x) * 0.25} ${S.hip.y - 44}`} fill="none" stroke={lineColor("torso")} strokeOpacity="0.8" strokeWidth="3" />
+        <text x={S.hip.x - 58} y={S.hip.y - 40} textAnchor="end" fontSize={flagged("torso") ? 52 : 40} fontWeight="700" fill={flagged("torso") ? lineColor("torso") : "#fff"}>{torsoDeg}°</text>
+        <text x={Math.max(S.head.x, S.neck.x) + 26} y={(S.head.y + S.neck.y) / 2 + 22} fontSize={flagged("neck") ? 52 : 40} fontWeight="700" fill={flagged("neck") ? lineColor("neck") : "#fff"}>{neckDeg}°</text>
+        {[S.head, S.neck, S.torso, S.hip].map((p, k) => {
+          const hot = (k <= 1 && flagged("neck")) || (k >= 1 && flagged("torso"));
+          return (
+            <g key={k}>
+              {hot && <circle cx={p.x} cy={p.y} r="22" fill={k <= 1 ? lineColor("neck") : lineColor("torso")} opacity="0.3" />}
+              <circle cx={p.x} cy={p.y} r="12" fill="#fff" stroke="#0b1426" strokeOpacity="0.35" strokeWidth="3" />
+              <circle cx={p.x} cy={p.y} r="5" fill={hot ? (k <= 1 ? lineColor("neck") : lineColor("torso")) : "#cfd8e6"} />
+            </g>
+          );
+        })}
+        {pill(S.head, "Head", -24)}
+        {pill(S.neck, "Neck", 6)}
+        {pill(S.torso, "Torso")}
+        {pill(S.hip, "Hip", 10)}
+      </g>
+    </svg>
+  );
+
   const scene = (
         <svg viewBox="80 76 232 412" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full" role="img" aria-label="Seated posture with angle lines">
           <defs>
@@ -470,7 +549,7 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame }: { timeLef
       <div ref={wrapRef} className="relative isolate flex justify-center overflow-hidden bg-[#04070d]">
         {/* blurred copy of the camera fills the space beside the 9:16 frame */}
         <div aria-hidden className="pointer-events-none absolute -inset-6 -z-10 scale-110 opacity-80 blur-2xl saturate-[1.3]">
-          {cloneElement(scene, { viewBox: "0 120 400 500", preserveAspectRatio: "xMidYMid slice", role: undefined, "aria-label": undefined })}
+          {cloneElement(photoScene, { viewBox: VB_BACKDROP, preserveAspectRatio: "xMidYMid slice", role: undefined, "aria-label": undefined })}
         </div>
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[#04070d]/40" />
       <div
@@ -490,7 +569,7 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame }: { timeLef
         />
 
         {/* 4:3 landscape frame (open foldable on a desk): wider shot — desk on the left, the person on the right, so the coaching card (top-left) never covers the head */}
-        {wide ? cloneElement(scene, box.w / box.h > 1.45 ? { viewBox: "-330 120 690 400", preserveAspectRatio: "xMidYMid slice" } : { viewBox: "-210 110 560 420", preserveAspectRatio: "xMidYMid slice" }) : scene}
+        {wide ? cloneElement(photoScene, { viewBox: VB_WIDE, preserveAspectRatio: "xMidYMid slice" }) : photoScene}
 
         {/* coaching card over the empty room above the head */}
         {phase.banner && (
