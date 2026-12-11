@@ -1,4 +1,4 @@
-import { cloneElement, useEffect, useMemo, useRef, useState } from "react";
+import { cloneElement, useEffect, useId, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Check, CheckCircle2, Clock, Eye, Square } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useFitFrame } from "@/hooks/useFitFrame";
@@ -47,16 +47,16 @@ const PHASES: Phase[] = [
   { key: "fixed-1", level: "good", score: 78, ms: 4000, pose: { lean: 5, neck: 13, shrug: 0 }, banner: BETTER, status: GOOD },
   {
     key: "lean", level: "poor", flags: ["torso"], score: 54, ms: 6500,
-    pose: { lean: 32, neck: 48, shrug: 2 },
-    banner: { tone: "bad", kicker: "Spine & Torso · Leaning forward 32°", title: "Sit back so the chair supports your lower back." },
-    status: { word: "Poor", note: "Leaning forward 32°" },
+    pose: { lean: 20, neck: 32, shrug: 2 },
+    banner: { tone: "bad", kicker: "Spine & Torso · Leaning forward 20°", title: "Sit back so the chair supports your lower back." },
+    status: { word: "Poor", note: "Leaning forward 20°" },
   },
   { key: "fixed-2", level: "good", score: 77, ms: 4000, pose: { lean: 5, neck: 13, shrug: 0 }, banner: BETTER, status: GOOD },
   {
     key: "lean-head", level: "poor", flags: ["torso", "neck"], score: 48, ms: 6500,
-    pose: { lean: 30, neck: 50, shrug: 2 },
-    banner: { tone: "bad", kicker: "Spine & Torso · Leaning forward 30°", title: "Sit back so the chair supports your lower back.", more: "+1 more: Head forward 20°" },
-    status: { word: "Poor", note: "2 areas · Leaning forward 30°, Head forward 20°" },
+    pose: { lean: 18, neck: 34, shrug: 2 },
+    banner: { tone: "bad", kicker: "Spine & Torso · Leaning forward 18°", title: "Sit back so the chair supports your lower back.", more: "+1 more: Head forward 16°" },
+    status: { word: "Poor", note: "2 areas · Leaning forward 18°, Head forward 16°" },
   },
   {
     key: "head", level: "poor", flags: ["neck"], score: 62, ms: 6000,
@@ -169,6 +169,8 @@ export type LiveReading = { neck: number; shoulders: number; torso: number; leve
 export function LivePostureView({ timeLeft, onEnd, onReading, frame }: { timeLeft: string; onEnd: () => void; onReading?: (r: LiveReading) => void;
   /** fixed camera-frame size (e.g. the phone in the hero picture): skips fitting to the window */ frame?: { w: number; h: number } }) {
   const statusRef = useRef<HTMLDivElement>(null);
+  // gradients/filters get ids unique to this copy: with several copies on a page (hero, blurred backdrop) a shared id can resolve to a hidden one and leave skin and shirt unpainted
+  const uid = "lp" + useId().replace(/[^a-zA-Z0-9]/g, "");
   const fitted = useFitFrame(statusRef);
   const wrapRef = fitted.wrapRef;
   const box = frame ?? fitted.box;
@@ -244,45 +246,45 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame }: { timeLef
   const scene = (
         <svg viewBox="80 76 232 412" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full" role="img" aria-label="Seated posture with angle lines">
           <defs>
-            <radialGradient id="lp-room" cx="50%" cy="45%" r="45%">
+            <radialGradient id={`${uid}-room`} cx="50%" cy="45%" r="45%">
               <stop offset="0" stopColor="#1b2840" />
               <stop offset="1" stopColor="#070b14" />
             </radialGradient>
-            <linearGradient id="lp-skin" x1="0" y1="0" x2="1" y2="1">
+            <linearGradient id={`${uid}-skin`} x1="0" y1="0" x2="1" y2="1">
               <stop offset="0" stopColor="#f0c3a3" />
               <stop offset="1" stopColor="#c98d6c" />
             </linearGradient>
-            <linearGradient id="lp-top" x1="0" y1="0" x2="1" y2="1">
+            <linearGradient id={`${uid}-top`} x1="0" y1="0" x2="1" y2="1">
               <stop offset="0" stopColor="#8a4644" />
               <stop offset="1" stopColor="#4f2526" />
             </linearGradient>
-            <linearGradient id="lp-pants" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id={`${uid}-pants`} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stopColor="#2c2f36" />
               <stop offset="1" stopColor="#15171b" />
             </linearGradient>
-            <linearGradient id="lp-shade" x1="1" y1="0" x2="0" y2="0">
+            <linearGradient id={`${uid}-shade`} x1="1" y1="0" x2="0" y2="0">
               <stop offset="0" stopColor="#000" stopOpacity="0.28" />
               <stop offset="0.45" stopColor="#000" stopOpacity="0" />
             </linearGradient>
-            <linearGradient id="lp-hair" x1="0" y1="0" x2="1" y2="1">
+            <linearGradient id={`${uid}-hair`} x1="0" y1="0" x2="1" y2="1">
               <stop offset="0" stopColor="#7a5640" />
               <stop offset="1" stopColor="#3e2a1e" />
             </linearGradient>
-            <linearGradient id="lp-screen" x1="0" y1="0" x2="1" y2="0">
+            <linearGradient id={`${uid}-screen`} x1="0" y1="0" x2="1" y2="0">
               <stop offset="0" stopColor="#8ec1ff" stopOpacity="0" />
               <stop offset="1" stopColor="#8ec1ff" stopOpacity="0.35" />
             </linearGradient>
-            <filter id="lp-soft" x="-20%" y="-20%" width="140%" height="140%">
+            <filter id={`${uid}-soft`} x="-20%" y="-20%" width="140%" height="140%">
               <feGaussianBlur stdDeviation="6" />
             </filter>
-            <filter id="lp-glow" x="-50%" y="-50%" width="200%" height="200%">
+            <filter id={`${uid}-glow`} x="-50%" y="-50%" width="200%" height="200%">
               <feGaussianBlur stdDeviation="3" result="b" />
               <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
             </filter>
           </defs>
 
           {/* room */}
-          <rect x="-400" y="0" width="1160" height="640" fill="url(#lp-room)" />
+          <rect x="-400" y="0" width="1160" height="640" fill={`url(#${uid}-room)`} />
           {/* ceiling with light panels (seen at an angle, like a desk camera) */}
           <path d="M -400 0 L 760 0 L 760 150 L -400 190 Z" fill="#141c2c" />
           <g fill="#dfe8f6">
@@ -292,12 +294,12 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame }: { timeLef
             <path d="M 0 126 L 46 123 L 40 136 L -8 139 Z" opacity="0.35" />
             <path d="M 150 128 L 206 125 L 204 137 L 146 140 Z" opacity="0.32" />
           </g>
-          <g filter="url(#lp-soft)" opacity="0.45">
+          <g filter={`url(#${uid}-soft)`} opacity="0.45">
             <ellipse cx="98" cy="98" rx="40" ry="10" fill="#9fc2ff" />
             <ellipse cx="228" cy="88" rx="40" ry="10" fill="#9fc2ff" />
           </g>
           {/* back wall: blurred posters, a window strip and a desk partition */}
-          <g filter="url(#lp-soft)" opacity="0.7">
+          <g filter={`url(#${uid}-soft)`} opacity="0.7">
             <rect x="150" y="196" width="150" height="70" rx="4" fill="#1d3a6b" />
             <rect x="160" y="208" width="64" height="8" rx="3" fill="#7fa8e6" opacity="0.5" />
             <rect x="160" y="224" width="96" height="6" rx="3" fill="#7fa8e6" opacity="0.35" />
@@ -306,7 +308,7 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame }: { timeLef
           </g>
           <rect x="-400" y="300" width="1160" height="22" fill="#1a2335" opacity="0.9" />
           <rect x="-400" y="600" width="1160" height="400" fill="#0a0f1a" />
-          <ellipse cx="200" cy="604" rx="130" ry="10" fill="#000" opacity="0.45" filter="url(#lp-soft)" />
+          <ellipse cx="200" cy="604" rx="130" ry="10" fill="#000" opacity="0.45" filter={`url(#${uid}-soft)`} />
 
           {/* saddle stool: cream seat on a single gas lift */}
           <g>
@@ -326,7 +328,7 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame }: { timeLef
             <rect x="58" y="344" width="7" height="28" fill="#3a4357" />
             <rect x="40" y="368" width="44" height="5" rx="2" fill="#3a4357" />
             <rect x="0" y="262" width="122" height="84" rx="4" fill="#0d1320" stroke="#3a4357" strokeWidth="3" />
-            <rect x="6" y="268" width="110" height="72" rx="2" fill="url(#lp-screen)" opacity="0.7" />
+            <rect x="6" y="268" width="110" height="72" rx="2" fill={`url(#${uid}-screen)`} opacity="0.7" />
           </g>
 
           {/* far arm: behind the body, a shade darker, hand on the far knee */}
@@ -337,10 +339,10 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame }: { timeLef
           </g>
 
           {/* torso (shirt) */}
-          <path d={b.torso} fill="url(#lp-top)" />
+          <path d={b.torso} fill={`url(#${uid}-top)`} />
           <path d={b.torso} fill="none" stroke="#ff9aa0" strokeOpacity="0.16" strokeWidth="1.5" />
           {/* shirt shading along the back */}
-          <path d={b.torso} fill="url(#lp-shade)" />
+          <path d={b.torso} fill={`url(#${uid}-shade)`} />
           {/* loose tee: soft folds across the back and above the waist */}
           <g stroke="#2e1515" strokeOpacity="0.28" strokeWidth="2" fill="none" strokeLinecap="round">
             <path d={`M ${b.mid.x + 14} ${b.mid.y - 30} q -8 14 -2 30`} />
@@ -355,9 +357,9 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame }: { timeLef
             <path d={`M ${HIP.x - 10} ${HIP.y - 2} L ${HIP.x + (b.knee.x - HIP.x) * 0.8} ${HIP.y + (b.knee.y - HIP.y) * 0.8}`} stroke="#0f1114" strokeWidth="44" strokeLinecap="round" />
           </g>
           {/* legs: loose shorts to just above the knee, calves, socks and sneakers */}
-          <path d={`M ${b.knee.x - 8} ${b.knee.y - 6} C ${b.knee.x - 16} ${b.knee.y + 40}, ${b.ankle.x - 12} ${b.ankle.y - 50}, ${b.ankle.x - 7} ${b.ankle.y - 4} L ${b.ankle.x + 9} ${b.ankle.y - 4} C ${b.ankle.x + 14} ${b.ankle.y - 60}, ${b.knee.x + 26} ${b.knee.y + 30}, ${b.knee.x + 16} ${b.knee.y - 8} Z`} fill="url(#lp-skin)" />
-          <path d={`M ${HIP.x + 4} ${HIP.y + 4} L ${b.knee.x} ${b.knee.y}`} stroke="url(#lp-skin)" strokeWidth="38" strokeLinecap="round" />
-          <path d={`M ${HIP.x + 6} ${HIP.y + 2} L ${HIP.x + (b.knee.x - HIP.x) * 0.8} ${HIP.y + (b.knee.y - HIP.y) * 0.8}`} stroke="url(#lp-pants)" strokeWidth="46" strokeLinecap="round" />
+          <path d={`M ${b.knee.x - 8} ${b.knee.y - 6} C ${b.knee.x - 16} ${b.knee.y + 40}, ${b.ankle.x - 12} ${b.ankle.y - 50}, ${b.ankle.x - 7} ${b.ankle.y - 4} L ${b.ankle.x + 9} ${b.ankle.y - 4} C ${b.ankle.x + 14} ${b.ankle.y - 60}, ${b.knee.x + 26} ${b.knee.y + 30}, ${b.knee.x + 16} ${b.knee.y - 8} Z`} fill={`url(#${uid}-skin)`} />
+          <path d={`M ${HIP.x + 4} ${HIP.y + 4} L ${b.knee.x} ${b.knee.y}`} stroke={`url(#${uid}-skin)`} strokeWidth="38" strokeLinecap="round" />
+          <path d={`M ${HIP.x + 6} ${HIP.y + 2} L ${HIP.x + (b.knee.x - HIP.x) * 0.8} ${HIP.y + (b.knee.y - HIP.y) * 0.8}`} stroke={`url(#${uid}-pants)`} strokeWidth="46" strokeLinecap="round" />
           <path d={`M ${HIP.x + (b.knee.x - HIP.x) * 0.8 - 2} ${HIP.y + (b.knee.y - HIP.y) * 0.8 - 22} L ${HIP.x + (b.knee.x - HIP.x) * 0.8 + 3} ${HIP.y + (b.knee.y - HIP.y) * 0.8 + 22}`} stroke="#2e1515" strokeOpacity="0.5" strokeWidth="2" />
           <path d={`M ${HIP.x - 20} ${HIP.y - 4} Q ${HIP.x - 50} ${HIP.y + 6} ${HIP.x - 66} ${HIP.y + 2}`} stroke="#2e1515" strokeOpacity="0.35" strokeWidth="2" fill="none" />
           <path d={`M ${HIP.x + 18} ${HIP.y - 12} Q ${HIP.x - 10} ${HIP.y - 18} ${HIP.x - 38} ${HIP.y - 8}`} stroke="#2e1515" strokeOpacity="0.55" strokeWidth="3" fill="none" strokeLinecap="round" />
@@ -366,14 +368,14 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame }: { timeLef
           <path d={`M ${b.toe.x - 10} ${b.toe.y + 1} L ${b.ankle.x + 13} ${b.ankle.y + 13}`} stroke="#8a8f99" strokeWidth="3" />
 
           {/* neck */}
-          <path d={`M ${b.c7.x - 3} ${b.c7.y + 6} L ${b.neckTop.x} ${b.neckTop.y}`} stroke="url(#lp-skin)" strokeWidth="23" strokeLinecap="round" />
+          <path d={`M ${b.c7.x - 3} ${b.c7.y + 6} L ${b.neckTop.x} ${b.neckTop.y}`} stroke={`url(#${uid}-skin)`} strokeWidth="23" strokeLinecap="round" />
           <path d={`M ${b.c7.x - 14} ${b.c7.y + 4} Q ${b.c7.x - 4} ${b.c7.y + 12} ${b.c7.x + 8} ${b.c7.y + 2}`} stroke="#2e1515" strokeWidth="5" fill="none" strokeLinecap="round" />
 
           {/* head — side profile facing the desk */}
           <g transform={`translate(${b.head.x} ${b.head.y}) rotate(${-pose.neck * 0.6})`}>
             <path
               d="M 4 -30 C 18 -30 26 -19 26 -5 C 26 7 21 15 14 20 L 6 19 C 0 22 -6 25 -12 25.5 C -16 25.5 -19.5 24 -20 21 C -20.5 19 -20 17.5 -19.2 16 C -20.6 15 -21 13.8 -20.4 12.6 C -21.4 11.6 -21.8 10.2 -21.2 9 C -21.5 8 -21.7 7.2 -22 6.6 C -25.5 5.6 -29 4.4 -29.2 2.6 C -29 0 -26 -3 -24.6 -6.5 C -25.4 -8.4 -25.6 -10 -25 -11.6 C -24.4 -16 -23.6 -21 -21.6 -24.6 C -17.6 -29.6 -7 -31.5 4 -30 Z"
-              fill="url(#lp-skin)"
+              fill={`url(#${uid}-skin)`}
             />
             {/* jawline and cheek shading */}
             <path d="M 9 13 C 3 19 -5 23 -13 24" stroke="#a96f52" strokeOpacity="0.45" strokeWidth="1.8" fill="none" />
@@ -389,10 +391,10 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame }: { timeLef
             {/* short tousled hair, sideburn in front of the ear */}
             <path
               d="M -23 -20 C -26 -26 -23 -33 -16 -35 C -14 -39 -6 -40 -1 -38 C 4 -41 13 -40 17 -36 C 24 -34 28 -26 27.5 -16 C 27.5 -8 26.5 -1 23.5 5 C 22.5 -1 20 -5 15.6 -7.4 C 12.5 -9.6 8 -11 4.6 -11 L 4 -2 C 2 -3.5 1.2 -9 0.4 -13.5 C -6 -16.4 -14 -17.2 -23 -20 Z"
-              fill="url(#lp-hair)"
+              fill={`url(#${uid}-hair)`}
             />
             {/* fringe flicks and crown volume */}
-            <path d="M -23 -20 C -26 -17 -26 -13 -23.5 -11 C -23 -15 -21.5 -17.5 -19 -19 Z" fill="url(#lp-hair)" />
+            <path d="M -23 -20 C -26 -17 -26 -13 -23.5 -11 C -23 -15 -21.5 -17.5 -19 -19 Z" fill={`url(#${uid}-hair)`} />
             <path d="M -18 -35 C -14 -41 -6 -42 -2 -39 C -8 -39.5 -13 -38 -18 -35 Z M 4 -40 C 10 -43 18 -41 21 -36 C 15 -39 9 -39.5 4 -40 Z" fill="#5c3f2c" />
             <g stroke="#2e1f16" strokeOpacity="0.5" strokeWidth="1.2" fill="none" strokeLinecap="round">
               <path d="M -10 -30 C -5 -27 0 -26 5 -27" />
@@ -404,15 +406,15 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame }: { timeLef
 
           {/* near arm: hand resting on the thigh */}
           {/* upper arm (bicep), forearm tapering to the wrist */}
-          <path d={limb(b.shoulder, b.elb, 20, 16)} fill="url(#lp-skin)" />
-          <path d={limb(b.elb, b.wrist, 16.5, 11.5)} fill="url(#lp-skin)" />
+          <path d={limb(b.shoulder, b.elb, 20, 16)} fill={`url(#${uid}-skin)`} />
+          <path d={limb(b.elb, b.wrist, 16.5, 11.5)} fill={`url(#${uid}-skin)`} />
           <path d={`M ${b.elb.x + 2} ${b.elb.y + 6} L ${b.wrist.x + 2} ${b.wrist.y + 5}`} stroke="#a96f52" strokeOpacity="0.45" strokeWidth="3" strokeLinecap="round" />
           {/* short t-shirt sleeve over the upper arm */}
-          <path d={limb({ x: b.shoulder.x, y: b.shoulder.y - 3 }, { x: b.shoulder.x + (b.elb.x - b.shoulder.x) * 0.52, y: b.shoulder.y + (b.elb.y - b.shoulder.y) * 0.52 }, 28, 24)} fill="url(#lp-top)" />
+          <path d={limb({ x: b.shoulder.x, y: b.shoulder.y - 3 }, { x: b.shoulder.x + (b.elb.x - b.shoulder.x) * 0.52, y: b.shoulder.y + (b.elb.y - b.shoulder.y) * 0.52 }, 28, 24)} fill={`url(#${uid}-top)`} />
           <path d={`M ${b.shoulder.x + (b.elb.x - b.shoulder.x) * 0.47} ${b.shoulder.y + (b.elb.y - b.shoulder.y) * 0.47} L ${b.shoulder.x + (b.elb.x - b.shoulder.x) * 0.52} ${b.shoulder.y + (b.elb.y - b.shoulder.y) * 0.52}`} stroke="#2e1515" strokeOpacity="0.6" strokeWidth="27" />
           {/* hand resting on the thigh: back of the hand, fingers draping over the thigh, thumb on the inside */}
           <g transform={`translate(${b.wrist.x} ${b.wrist.y}) rotate(${handAngle(b.elb, b.wrist)}) scale(1.15 -1.15)`}>
-            <path d="M -3 -7 C 7 -9.5 17 -9.5 24 -7.5 C 30.5 -5.5 34.5 -1 35.5 4 C 36 7.2 33.6 9 31.2 7.4 C 29.4 4.6 27.4 2.6 23.6 2 C 16.5 3.4 8.5 5.6 0.5 6.4 C -3.5 4.6 -4.6 -3.6 -3 -7 Z" fill="url(#lp-skin)" />
+            <path d="M -3 -7 C 7 -9.5 17 -9.5 24 -7.5 C 30.5 -5.5 34.5 -1 35.5 4 C 36 7.2 33.6 9 31.2 7.4 C 29.4 4.6 27.4 2.6 23.6 2 C 16.5 3.4 8.5 5.6 0.5 6.4 C -3.5 4.6 -4.6 -3.6 -3 -7 Z" fill={`url(#${uid}-skin)`} />
             <path d="M 6 3.6 C 12 7.4 18.5 9 22.6 6.8 C 23.6 5 21 3 15.6 2.2 Z" fill="#d09574" />
             <g stroke="#b47a5b" strokeOpacity="0.55" strokeWidth="1.1" fill="none" strokeLinecap="round">
               <path d="M 24.5 -6.6 C 29 -4.5 31.6 -0.6 32.4 4.6" />
@@ -432,8 +434,8 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame }: { timeLef
             <Wedge at={b.c7} to={b.ear} r={30} color={lineColor("neck")} />
 
             {/* segments: Mid hip → C7 → Tragus, and the shoulder line RS – LS */}
-            <line x1={HIP.x} y1={HIP.y} x2={b.c7.x} y2={b.c7.y} stroke={lineColor("torso")} strokeWidth="3" strokeLinecap="round" filter="url(#lp-glow)" />
-            <line x1={b.c7.x} y1={b.c7.y} x2={b.ear.x} y2={b.ear.y} stroke={lineColor("neck")} strokeWidth="3" strokeLinecap="round" filter="url(#lp-glow)" />
+            <line x1={HIP.x} y1={HIP.y} x2={b.c7.x} y2={b.c7.y} stroke={lineColor("torso")} strokeWidth="3" strokeLinecap="round" filter={`url(#${uid}-glow)`} />
+            <line x1={b.c7.x} y1={b.c7.y} x2={b.ear.x} y2={b.ear.y} stroke={lineColor("neck")} strokeWidth="3" strokeLinecap="round" filter={`url(#${uid}-glow)`} />
             <line x1={b.rs.x} y1={b.rs.y} x2={b.ls.x} y2={b.ls.y} stroke={flagged("shoulders") ? lineColor("shoulders") : "#ffffff"} strokeOpacity={flagged("shoulders") ? 1 : 0.85} strokeWidth="2.5" strokeLinecap="round" />
 
             {/* joints: small solid dots */}
