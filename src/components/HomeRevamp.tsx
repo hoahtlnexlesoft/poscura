@@ -82,7 +82,7 @@ function Fresh() {
       </div>
 
       {/* wide: the live monitoring view itself fills the right pane — no phone frame — as tall as the left column */}
-      <div className="hidden land:flex land:min-h-[420px]">
+      <div className="hidden land:order-first land:flex land:min-h-[420px]">
         <LivePane />
       </div>
     </div>
