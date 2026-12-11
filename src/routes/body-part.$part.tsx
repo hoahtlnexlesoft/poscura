@@ -160,11 +160,12 @@ function BodyPartDetail() {
                 <li key={k} className="flex min-h-12 items-center gap-3 py-2">
                   <AngleGlyph deg={degOf(m.deg)} color={m.label === "Poor" ? "var(--color-destructive)" : "var(--color-warning)"} size={38} />
                   <span className="min-w-0 flex-1"><span className="block text-[14px]">{m.name}</span><span className="block text-[11.5px] leading-snug text-muted-foreground">{m.when}</span></span>
-                  <span className="grid shrink-0 justify-items-end gap-1">
-                    <b className="text-[15px] font-semibold leading-none tabular-nums">{m.deg}</b>
-                    <span className={cn("inline-flex h-5 items-center gap-1 rounded-full px-1.5 text-[10.5px] font-semibold",
-                      m.label === "Poor" ? "bg-destructive/[0.14] text-destructive" : "bg-warning/[0.14] text-warning")}>
-                      {m.label === "Poor" ? <TriangleAlert className="h-3 w-3" /> : <Eye className="h-3 w-3" />}{m.label}
+                  {/* angle and level side by side; equal-width chips keep the column aligned */}
+                  <span className="flex shrink-0 items-center gap-2">
+                    <b className="text-[15px] font-semibold tabular-nums">{m.deg}</b>
+                    <span className={cn("inline-flex h-7 w-[74px] items-center justify-center gap-1 rounded-full border text-[12px] font-semibold",
+                      m.label === "Poor" ? "border-destructive/35 bg-destructive/[0.12] text-destructive" : "border-warning/35 bg-warning/[0.12] text-warning")}>
+                      {m.label === "Poor" ? <TriangleAlert className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}{m.label}
                     </span>
                   </span>
                 </li>
