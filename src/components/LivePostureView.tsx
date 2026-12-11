@@ -22,6 +22,9 @@ const shotFor = (key: string): Shot => (key === "shoulders" ? "shrug" : key === 
 // photo space: the 941 × 1672 photos drawn at PW × PH
 const PW = 1300, PH = 2310;
 // framing in photo units: 9:16 around the person (head to feet); 4:3 for the open foldable (head to seat, pulled back on the left for the coaching card); 5:4 card header (first login): head and shoulders
+// card header (media): each photo is shifted so the top of the head sits just under the coaching card, whatever the pose
+const HEAD_TOP: Record<Shot, number> = { good: 566, lean: 711, head: 663, shrug: 594 };
+const MEDIA_HEAD_Y = 545;
 const VB_TALL = "207 345 1040 1849", VB_WIDE = "-138 442 1438 1079", VB_MEDIA = "110 318 1209 967", VB_BACKDROP = `0 0 ${PW} ${PH}`;
 
 /* ------------------------------------------------------------------------
@@ -302,12 +305,12 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, stil
       {/* the photo's edges melt into the fill */}
       <g mask={`url(#${uid}-mv)`}><g mask={`url(#${uid}-mh)`}>
         {(Object.keys(SHOTS) as Shot[]).map((k) => (
-          <image key={k} href={SHOTS[k].src} x="0" y="0" width={PW} height={PH} preserveAspectRatio="xMidYMid slice"
+          <image key={k} href={SHOTS[k].src} x="0" y={media ? MEDIA_HEAD_Y - HEAD_TOP[k] : 0} width={PW} height={PH} preserveAspectRatio="xMidYMid slice"
             style={{ opacity: k === shot ? 1 : 0, transition: "opacity 700ms ease" }} />
         ))}
       </g></g>
       {/* like the real app: nothing drawn while posture is good; each flagged area shows only its own points and line */}
-      <g key={shot + flagKey} className="animate-in fade-in duration-500">
+      <g key={shot + flagKey} className="animate-in fade-in duration-500" transform={media ? `translate(0 ${MEDIA_HEAD_Y - HEAD_TOP[shot]})` : undefined}>
         {(() => {
           const T = S.tragus, C = S.c7, H = S.midhip;
           const u = media ? 1.35 : wide ? 1.3 : 1.54; // marks keep their on-screen size whatever the crop
