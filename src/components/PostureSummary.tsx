@@ -306,6 +306,9 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
   const [plan, setPlan] = useState(s.plan);
   const [askTime, setAskTime] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  // AI-written parts (workplace tips, plan message) arrive after the report: show a loading state until they do (demo: ~1.6s)
+  const [aiReady, setAiReady] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setAiReady(true), 1600); return () => clearTimeout(t); }, [scenario]);
 
   const startPlan = () => setPlan({ state: "started", name: plan.name, message: s.started?.message ?? plan.message, meta: s.started?.meta ?? plan.meta });
   const cta = {
@@ -415,7 +418,8 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
             {s.aiTips.length > 0 && (
               <div className="grid gap-2">
                 <span className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">Workplace</span>
-                <ul className="grid gap-2 rounded-xl border border-primary/15 bg-gradient-to-br from-primary/[0.08] to-transparent p-3 text-[13.5px]">{s.aiTips.map((t) => <li key={t} className="flex items-start gap-2.5"><span className="mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-primary/20 text-primary" aria-hidden><Check className="h-3 w-3" strokeWidth={3} /></span><span className="flex-1 leading-relaxed text-foreground/85">{t}</span></li>)}</ul>
+                {!aiReady ? <AiLoading lines={s.aiTips.length} boxed /> :
+                <ul className="ps-rise grid gap-2 rounded-xl border border-primary/15 bg-gradient-to-br from-primary/[0.08] to-transparent p-3 text-[13.5px]">{s.aiTips.map((t) => <li key={t} className="flex items-start gap-2.5"><span className="mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-primary/20 text-primary" aria-hidden><Check className="h-3 w-3" strokeWidth={3} /></span><span className="flex-1 leading-relaxed text-foreground/85">{t}</span></li>)}</ul>}
               </div>
             )}
             <div className="grid gap-2">
@@ -450,7 +454,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
                     </div>
                   );
                 })()}
-                <p className="relative mt-3 text-[13px] leading-relaxed text-foreground/85">{plan.message}</p>
+                {aiReady ? <p className="ps-rise relative mt-3 text-[13px] leading-relaxed text-foreground/85">{plan.message}</p> : <div className="relative mt-3"><AiLoading lines={2} /></div>}
                 <button onClick={cta.run} className={cn(primaryBtn, "relative mt-3 flex h-11 w-full flex-none items-center justify-center gap-1.5 rounded-full text-sm")}>
                   {cta.label}<ChevronRight className="h-4 w-4" />
                 </button>
@@ -853,6 +857,20 @@ export function TrendStrip({ rows }: { rows: ProgressRow[] }) {
   return (
     <div className="flex gap-1" aria-hidden>
       {rows.map((r, i) => <span key={r.part} className={cn("ps-bar h-1 flex-1 rounded-full", trendBar(r.trend))} style={{ animationDelay: `${200 + i * 120}ms` }} />)}
+    </div>
+  );
+}
+
+/** Loading state for AI-written text: a pulsing spark and shimmering lines, until the AI answer arrives. */
+function AiLoading({ lines = 3, boxed = false }: { lines?: number; boxed?: boolean }) {
+  return (
+    <div role="status" aria-label="Loading" className={cn("grid gap-2.5", boxed && "rounded-xl border border-primary/15 bg-gradient-to-br from-primary/[0.08] to-transparent p-3")}>
+      {Array.from({ length: Math.max(1, lines) }, (_, i) => (
+        <div key={i} className="flex items-center gap-2.5">
+          {boxed && <span className={cn("flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary", i === 0 && "animate-pulse")} aria-hidden><Sparkles className="h-3 w-3" /></span>}
+          <span className="ps-shimmer h-3 flex-1 rounded-full" style={{ maxWidth: i === Math.max(1, lines) - 1 ? "62%" : "100%", animationDelay: `${i * 120}ms` }} />
+        </div>
+      ))}
     </div>
   );
 }
