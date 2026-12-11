@@ -18,11 +18,11 @@ export const Route = createFileRoute("/body-part/$part")({
 
 const LINE = ["#4C9BFF", "#A78BFA", "#F5B544"]; // legend order: blue, purple, amber
 
-function LevelPill({ level, className }: { level: Level; className?: string }) {
+function LevelPill({ level, className, small }: { level: Level; className?: string; small?: boolean }) {
   const Icon = level === "Balanced" ? CircleCheck : level === "Slight" ? Info : level === "Moderate" ? Eye : TriangleAlert;
   return (
-    <span className={cn("inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-[12px] font-semibold", toneCls[levelTone[level]], className)}>
-      <Icon className="h-3.5 w-3.5" />{level}
+    <span className={cn("inline-flex shrink-0 items-center whitespace-nowrap rounded-full border font-semibold", small ? "h-5 gap-1 px-1.5 text-[10.5px]" : "h-7 gap-1.5 px-2.5 text-[12px]", toneCls[levelTone[level]], className)}>
+      <Icon className={small ? "h-3 w-3" : "h-3.5 w-3.5"} />{level}
     </span>
   );
 }
@@ -49,7 +49,7 @@ function AngleGlyph({ deg, color, size = 44 }: { deg: number; color: string; siz
 /** thin bar: how far the angle goes, in the level's colour (full bar = 40°) */
 function AngleBar({ deg, color }: { deg: number; color: string }) {
   return (
-    <span className="relative block h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]" aria-hidden>
+    <span className="relative block h-1 w-full overflow-hidden rounded-full bg-white/[0.07]" aria-hidden>
       <span className="ps-grow absolute inset-y-0 left-0 rounded-full" style={{ width: `${Math.min(100, (deg / 40) * 100)}%`, background: `linear-gradient(90deg, color-mix(in oklab, ${color} 45%, transparent), ${color})` }} />
     </span>
   );
@@ -135,7 +135,7 @@ function BodyPartDetail() {
               <li key={a.name} className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.03] px-3 py-2.5">
                 <AngleGlyph deg={degOf(a.avg)} color={toneVar(a.level)} />
                 <div className="grid min-w-0 flex-1 gap-1.5">
-                  <div className="flex items-center justify-between gap-2"><b className="truncate text-[14px] font-semibold">{a.name}</b><LevelPill level={a.level} className="h-6 px-2 text-[11px]" /></div>
+                  <div className="flex items-center justify-between gap-2"><b className="truncate text-[14px] font-semibold">{a.name}</b><LevelPill level={a.level} small /></div>
                   <div className="flex items-center justify-between gap-2 text-[12.5px]">
                     <span className="text-muted-foreground">Average angle</span>
                     <span className="flex items-center gap-2 tabular-nums">
