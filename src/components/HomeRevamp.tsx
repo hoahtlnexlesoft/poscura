@@ -67,7 +67,7 @@ function Fresh() {
           <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "relative mt-5 h-12 w-full text-[15px]")}><Video className="h-4 w-4" />Start monitoring</button>
         </section>
         {/* phones only: the hero visual standing on its own between the welcome card and How you feel */}
-        <SiteHero className="ps-rise aspect-[5/6] w-full land:hidden" />
+        <SiteHero className="ps-rise -my-1 aspect-[1/1] w-full land:hidden" />
         <Card title="How you feel" icon={HeartPulse}>
           <p className="text-[13.5px] text-muted-foreground">Already in pain? Tell us where, so your plan starts there.</p>
           <LogButton className="mt-3" />
