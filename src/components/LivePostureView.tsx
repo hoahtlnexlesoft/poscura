@@ -11,8 +11,8 @@ import photoPoor from "@/assets/posture-poor.jpg";
 type Shot = "good" | "adjust" | "poor";
 type Pt = { x: number; y: number };
 const SHOTS: Record<Shot, { src: string; head: Pt; neck: Pt; torso: Pt; hip: Pt; sh: Pt }> = {
-  good:   { src: photoGood,   head: { x: 590, y: 505 }, neck: { x: 615, y: 592 }, torso: { x: 648, y: 780 }, hip: { x: 628, y: 950 }, sh: { x: 585, y: 640 } },
-  adjust: { src: photoAdjust, head: { x: 585, y: 500 }, neck: { x: 612, y: 556 }, torso: { x: 650, y: 780 }, hip: { x: 622, y: 950 }, sh: { x: 572, y: 575 } },
+  good:   { src: photoGood,   head: { x: 590, y: 505 }, neck: { x: 621, y: 596 }, torso: { x: 664, y: 772 }, hip: { x: 624, y: 950 }, sh: { x: 600, y: 650 } },
+  adjust: { src: photoAdjust, head: { x: 585, y: 500 }, neck: { x: 650, y: 580 }, torso: { x: 687, y: 757 }, hip: { x: 601, y: 950 }, sh: { x: 612, y: 622 } },
   poor:   { src: photoPoor,   head: { x: 410, y: 570 }, neck: { x: 462, y: 604 }, torso: { x: 548, y: 745 }, hip: { x: 566, y: 950 }, sh: { x: 470, y: 650 } },
 };
 const shotFor = (key: string, level: string): Shot => (key === "shoulders" ? "adjust" : level === "poor" ? "poor" : "good");
@@ -53,7 +53,7 @@ interface Phase {
 const GOOD = { word: "Good", note: "Keep it up." };
 const BETTER = { tone: "ok" as const, title: "Better. Keep it there." };
 
-const PHASES: Phase[] = [
+const ALL_PHASES: Phase[] = [
   { key: "good", level: "good", score: 82, ms: 6000, pose: { lean: 4, neck: 12, shrug: 0 }, status: GOOD },
   {
     key: "shoulders", level: "adjust", flags: ["shoulders"], score: 70, ms: 6000,
@@ -83,6 +83,9 @@ const PHASES: Phase[] = [
   },
   { key: "fixed-3", level: "good", score: 79, ms: 4000, pose: { lean: 5, neck: 13, shrug: 0 }, banner: BETTER, status: GOOD },
 ];
+// the poor-posture phases wait for a third photo of the woman (slouching, head forward); until then the loop is good → shoulders → better
+const PHASES = ALL_PHASES.filter((p) => ["good", "shoulders", "fixed-1"].includes(p.key));
+
 
 const LEVEL_TEXT: Record<Level, string> = { good: "text-success", adjust: "text-warning", poor: "text-destructive" };
 
