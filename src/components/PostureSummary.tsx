@@ -404,7 +404,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
                 <div className="grid gap-0.5"><b className="text-base font-semibold">{s.progress.headline}</b><span className="text-sm text-muted-foreground">Compared with your last 30 days ({s.progress.checks ?? 7} checks).</span></div>
                 <TrendStrip rows={s.progress.rows} />
               </div>
-              <ProgressRows rows={s.progress.rows} />
+              <ProgressRows rows={s.progress.rows} levels={s.parts} />
             </div>
           </Card>
         )}
@@ -733,8 +733,8 @@ function PartThumb({ part, level }: { part: PartId; level: Level }) {
       <svg viewBox="67 2 200 366" className="h-[66px] w-[36px] overflow-visible">
         <defs>
           <linearGradient id={`${id}-g`} x1="0" y1="0" x2="0" y2="1"><stop stopColor={a} /><stop offset="1" stopColor={b} /></linearGradient>
-          <pattern id={`${id}-pm`} width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.2" fill="rgb(0 0 0 / 0.28)" /></pattern>
-          <pattern id={`${id}-ps`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="6" fill="rgb(0 0 0 / 0.22)" /></pattern>
+          <pattern id={`${id}-pm`} width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="4" fill="rgb(0 0 0 / 0.3)" /></pattern>
+          <pattern id={`${id}-ps`} width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="18" fill="rgb(0 0 0 / 0.24)" /></pattern>
         </defs>
         <path d={BODY} fill="#EFF6FF" stroke="#DBDBDB" strokeWidth={3} />
         <path d={HIPS} fill="#D4D4D4" />
@@ -744,7 +744,7 @@ function PartThumb({ part, level }: { part: PartId; level: Level }) {
     </span>
   );
 }
-const rowLevel = (r: ProgressRow): Level => r.level?.[1] ?? TREND_LEVEL[r.trend] ?? "Slight";
+const rowLevel = (r: ProgressRow, map?: Partial<Record<PartId, Level>>): Level => map?.[r.part] ?? r.level?.[1] ?? TREND_LEVEL[r.trend] ?? "Slight";
 /* review options for the body-part rows: A = text only (default), B = part figures; the dashed-purple Prototype switch flips it in place. */
 const OPT_EVENT = "poscura:parts-option";
 // the chosen option lives in memory (+ sessionStorage so it survives a reload). A link can open B with ?parts=figure,
@@ -793,7 +793,7 @@ export function PrototypeOption({ className }: { className?: string }) {
   );
 }
 
-export function ProgressRows({ rows, careLabel = "needs care" }: { rows: ProgressRow[]; careLabel?: string }) {
+export function ProgressRows({ rows, careLabel = "needs care", levels }: { rows: ProgressRow[]; careLabel?: string; levels?: Partial<Record<PartId, Level>> }) {
   const fig = usePartsOption() === "B";
   const care = rows.filter((r) => r.care);
   const others = rows.filter((r) => !r.care);
@@ -802,10 +802,10 @@ export function ProgressRows({ rows, careLabel = "needs care" }: { rows: Progres
       {care.map((r) => (
         <section key={r.part} aria-label={r.name} className="grid gap-2 rounded-xl bg-white/[0.06] p-3">
           <div className="flex gap-3">
-            {fig && <PartThumb part={r.part} level={rowLevel(r)} />}
+            {fig && <PartThumb part={r.part} level={rowLevel(r, levels)} />}
             <div className="grid min-w-0 flex-1 content-start gap-1.5">
               <div className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}<span className="font-normal text-muted-foreground"> · {careLabel}</span></b><TrendTag t={r.trend} /></div>
-              <p className="text-sm leading-snug text-foreground/90">{r.text}</p>
+              <p className="text-[12.5px] leading-snug text-foreground/75">{r.text}</p>
             </div>
           </div>
           <Compare r={r} />
@@ -814,20 +814,20 @@ export function ProgressRows({ rows, careLabel = "needs care" }: { rows: Progres
       {others.map((r) => r.level ? (
         <details key={r.part} className="group rounded-xl bg-white/[0.03]">
           <summary className="flex min-h-11 cursor-pointer list-none gap-3 rounded-xl p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 [&::-webkit-details-marker]:hidden">
-            {fig && <PartThumb part={r.part} level={rowLevel(r)} />}
+            {fig && <PartThumb part={r.part} level={rowLevel(r, levels)} />}
             <span className="grid min-w-0 flex-1 content-start gap-1">
             <span className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}</b><TrendTag t={r.trend} /><ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" /></span>
-            <span className="text-sm leading-snug text-foreground/90">{r.text}</span>
+            <span className="text-[12.5px] leading-snug text-foreground/75">{r.text}</span>
             </span>
           </summary>
           <div className="px-3 pb-2"><Compare r={r} /></div>
         </details>
       ) : (
         <div key={r.part} className="flex gap-3 rounded-xl bg-white/[0.03] p-3">
-          {fig && <PartThumb part={r.part} level={rowLevel(r)} />}
+          {fig && <PartThumb part={r.part} level={rowLevel(r, levels)} />}
           <div className="grid min-w-0 flex-1 content-start gap-1">
             <span className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}</b><TrendTag t={r.trend} /></span>
-            <span className="text-sm leading-snug text-foreground/90">{r.text}</span>
+            <span className="text-[12.5px] leading-snug text-foreground/75">{r.text}</span>
           </div>
         </div>
       ))}
