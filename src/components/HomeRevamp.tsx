@@ -51,34 +51,34 @@ export function HomeRevamp({ state: initial = "today" }: { state?: HomeState }) 
 /* ---------- first login ---------- */
 function Fresh() {
   const navigate = useNavigate();
+  const hero = "-mx-5 my-5 aspect-[4/3]";
   return (
     <div className="mx-auto w-full max-w-md space-y-4 fold:max-w-none land:grid land:grid-cols-2 hinge-split land:items-stretch land:gap-x-6 land:space-y-0">
-      {/* one welcome card: headline, the scan illustration, one way in. Open foldables / desktop: the card fills the left pane */}
-      <section className="ps-rise relative overflow-hidden rounded-[28px] border border-white/[0.08] bg-gradient-to-br from-primary/[0.16] via-[#0b1322] to-secondary/[0.10] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] land:p-6">
-        <div aria-hidden className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
-        <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-primary/20 blur-3xl" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-secondary/[0.10] blur-3xl" />
-        <div className="relative">
-          <h1 className="text-[24px] font-bold leading-tight tracking-tight land:text-[26px]">Your AI Personalized <span className="block w-fit bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg, var(--primary), var(--secondary))" }}>Posture Coach</span></h1>
-          <p className="mt-1.5 max-w-[420px] text-[14px] leading-relaxed text-muted-foreground">Detect poor posture. Get personalized workouts. Build healthier habits every day.</p>
-        </div>
-        {/* poscura.ca hero, re-framed for the card: bleeds to the card edges, crops the side photos so the phone
-            in the middle reads large, fills the free height on foldables / desktop, and fades into the card at its edges */}
-        <SiteHero className="-mx-5 my-5 aspect-[4/3] land:-mx-6 land:my-4 land:aspect-[16/9] land:max-h-[190px] land:w-[calc(100%+3rem)]" />
-        <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "relative h-12 w-full text-[15px]")}><Video className="h-4 w-4" />Start monitoring</button>
-      </section>
-
-      {/* open foldables / desktop: the same height as the welcome card, text at the top and the action at the bottom, like it */}
-      <div className="space-y-4 land:flex land:flex-col land:space-y-3">
-        <Card title="How you feel" icon={HeartPulse} className="land:flex land:flex-1 land:flex-col [&>div:last-child]:land:flex [&>div:last-child]:land:flex-1 [&>div:last-child]:land:flex-col">
-          <p className="text-[13.5px] text-muted-foreground land:text-[14px] land:leading-relaxed">Already in pain? Tell us where, so your plan starts there.</p>
-          <LogButton className="mt-3 land:mt-4" />
-          {/* wide: a faint watermark keeps the taller card from feeling empty */}
-          <HeartPulse aria-hidden className="pointer-events-none absolute -right-6 bottom-16 hidden h-40 w-40 text-primary/[0.05] land:block" strokeWidth={1.2} />
-          {/* wide: the disclaimer closes this card, so both cards end on the same line */}
-          <Disclaimer quiet className="mt-4 hidden border-t border-white/[0.06] pt-3.5 text-center land:mt-auto land:block" />
+      {/* phones: one welcome card (headline, hero, Start monitoring), then How you feel.
+          open foldables / desktop: words and actions on the left pane, the hero visual fills the right pane */}
+      <div className="space-y-4 land:flex land:flex-col land:justify-center land:space-y-4">
+        <section className="ps-rise relative overflow-hidden rounded-[28px] border border-white/[0.08] bg-gradient-to-br from-primary/[0.16] via-[#0b1322] to-secondary/[0.10] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] land:p-6">
+          <div aria-hidden className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
+          <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-primary/20 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-secondary/[0.10] blur-3xl" />
+          <div className="relative">
+            <h1 className="text-[24px] font-bold leading-tight tracking-tight land:text-[28px]">Your AI Personalized <span className="block w-fit bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg, var(--primary), var(--secondary))" }}>Posture Coach</span></h1>
+            <p className="mt-1.5 max-w-[420px] text-[14px] leading-relaxed text-muted-foreground">Detect poor posture. Get personalized workouts. Build healthier habits every day.</p>
+          </div>
+          {/* phones only: the poscura.ca hero inside the card */}
+          <SiteHero className={cn(hero, "land:hidden")} />
+          <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "relative h-12 w-full text-[15px] land:mt-5")}><Video className="h-4 w-4" />Start monitoring</button>
+        </section>
+        <Card title="How you feel" icon={HeartPulse}>
+          <p className="text-[13.5px] text-muted-foreground">Already in pain? Tell us where, so your plan starts there.</p>
+          <LogButton className="mt-3" />
         </Card>
-        <Disclaimer quiet className="text-center land:hidden" />
+        <Disclaimer quiet className="text-center" />
+      </div>
+
+      {/* wide: the hero visual on its own in the right pane, vertically centred, no card around it */}
+      <div className="hidden land:flex land:items-center">
+        <SiteHero className="aspect-[4/3] w-full" />
       </div>
     </div>
   );
