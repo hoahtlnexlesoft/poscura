@@ -743,8 +743,11 @@ function PartThumb({ part, level }: { part: PartId; level: Level }) {
   );
 }
 const rowLevel = (r: ProgressRow): Level => r.level?.[1] ?? TREND_LEVEL[r.trend] ?? "Slight";
+/* option B for review: part figures beside each row, only when the URL has ?parts=figure (option A, no figures, stays the default) */
+const partFigures = () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("parts") === "figure";
 
 export function ProgressRows({ rows, careLabel = "needs care" }: { rows: ProgressRow[]; careLabel?: string }) {
+  const fig = partFigures();
   const care = rows.filter((r) => r.care);
   const others = rows.filter((r) => !r.care);
   return (
@@ -752,7 +755,7 @@ export function ProgressRows({ rows, careLabel = "needs care" }: { rows: Progres
       {care.map((r) => (
         <section key={r.part} aria-label={r.name} className="grid gap-2 rounded-xl bg-white/[0.06] p-3">
           <div className="flex gap-3">
-            <PartThumb part={r.part} level={rowLevel(r)} />
+            {fig && <PartThumb part={r.part} level={rowLevel(r)} />}
             <div className="grid min-w-0 flex-1 content-start gap-1.5">
               <div className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}<span className="font-normal text-muted-foreground"> · {careLabel}</span></b><TrendTag t={r.trend} /></div>
               <p className="text-sm leading-snug text-foreground/90">{r.text}</p>
@@ -764,7 +767,7 @@ export function ProgressRows({ rows, careLabel = "needs care" }: { rows: Progres
       {others.map((r) => r.level ? (
         <details key={r.part} className="group rounded-xl bg-white/[0.03]">
           <summary className="flex min-h-11 cursor-pointer list-none gap-3 rounded-xl p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 [&::-webkit-details-marker]:hidden">
-            <PartThumb part={r.part} level={rowLevel(r)} />
+            {fig && <PartThumb part={r.part} level={rowLevel(r)} />}
             <span className="grid min-w-0 flex-1 content-start gap-1">
             <span className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}</b><TrendTag t={r.trend} /><ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" /></span>
             <span className="text-sm leading-snug text-foreground/90">{r.text}</span>
@@ -774,7 +777,7 @@ export function ProgressRows({ rows, careLabel = "needs care" }: { rows: Progres
         </details>
       ) : (
         <div key={r.part} className="flex gap-3 rounded-xl bg-white/[0.03] p-3">
-          <PartThumb part={r.part} level={rowLevel(r)} />
+          {fig && <PartThumb part={r.part} level={rowLevel(r)} />}
           <div className="grid min-w-0 flex-1 content-start gap-1">
             <span className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}</b><TrendTag t={r.trend} /></span>
             <span className="text-sm leading-snug text-foreground/90">{r.text}</span>
