@@ -635,7 +635,7 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, stil
       </div>
 
       {/* ---------- status bar ---------- */}
-      <div ref={statusRef} className={cn("@container border-t border-white/[0.06]", glassBar && "absolute inset-x-0 bottom-0 z-10 rounded-b-[inherit] border-white/[0.08] bg-gradient-to-t from-[#070b14]/80 to-[#070b14]/40")}>
+      <div ref={statusRef} className={cn("@container border-t border-white/[0.06]", glassBar && "absolute inset-x-0 bottom-0 z-10 rounded-b-[inherit] border-white/[0.08] bg-gradient-to-t from-[#070b14]/90 to-[#070b14]/60")}>
         <div className="grid h-[76px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 overflow-hidden px-4 @max-[360px]:px-3 @max-[240px]:gap-1.5 @max-[240px]:px-2.5">
           <div className="min-w-0">
             <div className="text-[9px] font-medium uppercase tracking-[0.1em] text-muted-foreground @max-[240px]:hidden!">Posture now</div>
