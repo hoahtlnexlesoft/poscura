@@ -745,19 +745,33 @@ function PartThumb({ part, level }: { part: PartId; level: Level }) {
   );
 }
 const rowLevel = (r: ProgressRow): Level => r.level?.[1] ?? TREND_LEVEL[r.trend] ?? "Slight";
-/* review options for the body-part rows: A = text only (default), B = part figures. Kept in the URL (?parts=figure)
-   so a link opens the same option; the dashed-purple Prototype switch flips it in place. */
+/* review options for the body-part rows: A = text only (default), B = part figures; the dashed-purple Prototype switch flips it in place. */
 const OPT_EVENT = "poscura:parts-option";
-const readPartsOption = (): "A" | "B" => (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("parts") === "figure" ? "B" : "A");
+// the chosen option lives in memory (+ sessionStorage so it survives a reload). A link can open B with ?parts=figure,
+// read from the real query or from the hash route the review viewer uses (app.html#/path?parts=figure).
+let partsOpt: "A" | "B" | null = null;
+const urlAsksB = () => {
+  if (typeof window === "undefined") return false;
+  const q = new URLSearchParams(window.location.search).get("parts");
+  const h = window.location.hash.includes("?") ? new URLSearchParams(window.location.hash.split("?")[1]).get("parts") : null;
+  return q === "figure" || h === "figure";
+};
+const readPartsOption = (): "A" | "B" => {
+  if (partsOpt) return partsOpt;
+  if (typeof window === "undefined") return "A";
+  let saved: string | null = null;
+  try { saved = window.sessionStorage.getItem("poscura.partsOption"); } catch { /* storage may be blocked */ }
+  partsOpt = urlAsksB() ? "B" : saved === "B" ? "B" : "A";
+  return partsOpt;
+};
 function setPartsOption(o: "A" | "B") {
-  const u = new URL(window.location.href);
-  if (o === "B") u.searchParams.set("parts", "figure"); else u.searchParams.delete("parts");
-  window.history.replaceState(window.history.state, "", u);
+  partsOpt = o;
+  try { window.sessionStorage.setItem("poscura.partsOption", o); } catch { /* storage may be blocked */ }
   window.dispatchEvent(new Event(OPT_EVENT));
 }
 export function usePartsOption(): "A" | "B" {
   return useSyncExternalStore(
-    (cb) => { window.addEventListener(OPT_EVENT, cb); window.addEventListener("popstate", cb); return () => { window.removeEventListener(OPT_EVENT, cb); window.removeEventListener("popstate", cb); }; },
+    (cb) => { window.addEventListener(OPT_EVENT, cb); return () => window.removeEventListener(OPT_EVENT, cb); },
     readPartsOption, () => "A",
   );
 }
