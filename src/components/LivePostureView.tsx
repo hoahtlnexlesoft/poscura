@@ -285,6 +285,12 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, stil
     flagged(a) ? (phase.level === "poor" ? "var(--color-destructive)" : "var(--color-warning)") : "var(--color-primary)";
 
   const shot = shotFor(phase.key);
+  // switching photos: the new one is drawn on top and fades in quickly; the old one stays solid underneath until it is covered,
+  // so the two poses never show half-and-half for long (a slow cross-fade looked smeared)
+  const shotOrder = [...(Object.keys(SHOTS) as Shot[]).filter((k) => k !== shot), shot];
+  const shotFade = (k: Shot): React.CSSProperties => k === shot
+    ? { opacity: 1, transition: "opacity 220ms cubic-bezier(0.2, 0, 0, 1)" }
+    : { opacity: 0, transition: "opacity 0ms linear 240ms" };
   // a frame wider than 9:16 (the Dashboard pane): each photo is lifted so the top of the head sits just under the coaching card, whatever the pose
   const visH = box && !wide && box.w / box.h > 0.6 ? (1040 * box.h) / box.w : 0;
   const dyFor = (k: Shot) => (media ? MEDIA_HEAD_Y - HEAD_TOP[k] : visH && box ? Math.max(345 + (HEAD_AT[k] * 1040) / box.w - HEAD_TOP[k], -400) : 0);
@@ -304,17 +310,17 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, stil
       </defs>
       {/* pulled back: the crop runs past the photo's top and bottom, so a blurred, enlarged copy fills the bands */}
       <g filter={`url(#${uid}-fill)`}>
-        {(Object.keys(SHOTS) as Shot[]).map((k) => (
+        {shotOrder.map((k) => (
           <image key={k} href={SHOTS[k].src} x={-PW * 0.25} y={-PH * 0.45} width={PW * 1.5} height={PH * 1.9} preserveAspectRatio="none"
-            style={{ opacity: k === shot ? 1 : 0, transition: "opacity 700ms ease" }} />
+            style={shotFade(k)} />
         ))}
       </g>
       <rect x={-PW} y={-PH} width={PW * 3} height={PH * 3} fill="#070b14" fillOpacity="0.35" />
       {/* the photo's edges melt into the fill */}
       <g mask={`url(#${uid}-mv)`}><g mask={`url(#${uid}-mh)`}>
-        {(Object.keys(SHOTS) as Shot[]).map((k) => (
+        {shotOrder.map((k) => (
           <image key={k} href={SHOTS[k].src} x="0" y={dyFor(k)} width={PW} height={PH} preserveAspectRatio="xMidYMid slice"
-            style={{ opacity: k === shot ? 1 : 0, transition: "opacity 700ms ease" }} />
+            style={shotFade(k)} />
         ))}
       </g></g>
       {/* like the real app: nothing drawn while posture is good; each flagged area shows only its own points and line */}
