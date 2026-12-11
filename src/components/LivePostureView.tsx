@@ -21,7 +21,7 @@ const SHOTS: Record<Shot, { src: string; tragus: Pt; c7: Pt; midhip: Pt; ls: Pt;
 const shotFor = (key: string): Shot => (key === "shoulders" ? "shrug" : key === "lean" || key === "lean-head" ? "lean" : key === "head" ? "head" : "good");
 // photo space: the 941 × 1672 photos drawn at PW × PH
 const PW = 1300, PH = 2310;
-// framing in photo units: 9:16 around the person (head to feet); 4:3 for the open foldable (head to seat, pulled back on the left for the coaching card); 5:4 card header (first login): head and shoulders
+// framing in photo units: 9:16 around the person (head to feet; a shorter frame keeps the top, so the head stays near the coaching card); 4:3 for the open foldable (head to seat, pulled back on the left for the coaching card); 5:4 card header (first login): head and shoulders
 // card header (media): each photo is shifted so the top of the head sits just under the coaching card, whatever the pose
 const HEAD_TOP: Record<Shot, number> = { good: 566, lean: 711, head: 663, shrug: 594 };
 const MEDIA_HEAD_Y = 545;
@@ -284,7 +284,7 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, stil
   const shot = shotFor(phase.key);
   const S = SHOTS[shot];
   const photoScene = (
-    <svg viewBox={VB_TALL} preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" role="img" aria-label="Seated posture with angle lines">
+    <svg viewBox={VB_TALL} preserveAspectRatio="xMidYMin slice" className="absolute inset-0 h-full w-full" role="img" aria-label="Seated posture with angle lines">
       <defs>
         <linearGradient id={`${uid}-gv`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset="0.12" stopColor="#fff" /><stop offset="0.88" stopColor="#fff" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
         <linearGradient id={`${uid}-gh`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset="0.06" stopColor="#fff" /><stop offset="0.94" stopColor="#fff" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
