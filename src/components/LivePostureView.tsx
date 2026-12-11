@@ -10,16 +10,18 @@ import photoPoor from "@/assets/posture-poor.jpg";
 /* ---------- real-person photos (900 × 1600), one per posture, with the measured points on each ---------- */
 type Shot = "good" | "adjust" | "poor";
 type Pt = { x: number; y: number };
-// keypoints the real app draws (900 × 1600 photo space): Tragus (ear), C7 (base of the neck), Mid hip, LS / RS (shoulders)
+// keypoints the real app draws (PW × PH photo space; the client's three photos of one woman): Tragus (ear), C7 (base of the neck), Mid hip, LS / RS (shoulders)
 const SHOTS: Record<Shot, { src: string; tragus: Pt; c7: Pt; midhip: Pt; ls: Pt; rs: Pt }> = {
-  good:   { src: photoGood,   tragus: { x: 510, y: 476 }, c7: { x: 607, y: 586 }, midhip: { x: 607, y: 1286 }, ls: { x: 579, y: 643 }, rs: { x: 664, y: 621 } },
-  adjust: { src: photoAdjust, tragus: { x: 510, y: 476 }, c7: { x: 607, y: 586 }, midhip: { x: 607, y: 1286 }, ls: { x: 579, y: 617 }, rs: { x: 664, y: 600 } }, // the same photo, shoulders lifted
-  poor:   { src: photoPoor,   tragus: { x: 454, y: 497 }, c7: { x: 604, y: 587 }, midhip: { x: 607, y: 1286 }, ls: { x: 579, y: 643 }, rs: { x: 664, y: 621 } }, // the same photo, head forward
+  good:   { src: photoGood,   tragus: { x: 1571, y: 438 }, c7: { x: 1752, y: 628 }, midhip: { x: 1810, y: 1635 }, ls: { x: 1723, y: 701 }, rs: { x: 1839, y: 666 } },
+  adjust: { src: photoAdjust, tragus: { x: 1577, y: 409 }, c7: { x: 1752, y: 569 }, midhip: { x: 1810, y: 1635 }, ls: { x: 1693, y: 628 }, rs: { x: 1869, y: 555 } },
+  poor:   { src: photoPoor,   tragus: { x: 1358, y: 540 }, c7: { x: 1635, y: 599 }, midhip: { x: 1810, y: 1635 }, ls: { x: 1664, y: 701 }, rs: { x: 1810, y: 657 } },
 };
 const shotFor = (key: string, level: string): Shot => (key === "shoulders" ? "adjust" : level === "poor" ? "poor" : "good");
 // framing in photo units: 9:16 portrait around the person; 4:3 for the open foldable
-const VB_MEDIA = "0 160 900 720"; // 5:4 card header (first login): the person and the angle labels, the coaching card above the head
-const VB_TALL = "225 250 675 1200", VB_WIDE = "0 250 900 675", VB_BACKDROP = "0 0 900 1600";
+const VB_MEDIA = "800 0 1437 1150"; // 5:4 card header (first login): head and shoulders, the coaching card above the head
+// photo space: the 941 × 548 photos drawn at PW × PH, so a 9:16 crop is 900 × 1600
+const PW = 2747, PH = 1600;
+const VB_TALL = "1060 0 900 1600", VB_WIDE = "614 0 2133 1600", VB_BACKDROP = `0 0 ${PW} ${PH}`;
 
 /* ------------------------------------------------------------------------
  * Live posture view (demo): a seated person at a desk, seen from the side,
@@ -284,38 +286,39 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, stil
         </filter>
       </defs>
       {(Object.keys(SHOTS) as Shot[]).map((k) => (
-        <image key={k} href={SHOTS[k].src} x="0" y="0" width="900" height="1600" preserveAspectRatio="xMidYMid slice"
+        <image key={k} href={SHOTS[k].src} x="0" y="0" width={PW} height={PH} preserveAspectRatio="xMidYMid slice"
           style={{ opacity: k === shot ? 1 : 0, transition: "opacity 700ms ease" }} />
       ))}
       {/* like the real app: nothing drawn while posture is good; each flagged area shows only its own points and line */}
       <g key={shot + flagKey} className="animate-in fade-in duration-500">
         {(() => {
           const T = S.tragus, C = S.c7, H = S.midhip;
+          const u = media ? 1.6 : 1.33; // marks keep their on-screen size whatever the crop
           const dot = (p: Pt, color: string, label: string, side: "l" | "r" = "r", dy = 0) => (
             <g key={label}>
-              <circle cx={p.x} cy={p.y} r="15" fill={color} fillOpacity="0.3" stroke="#0b1426" strokeOpacity="0.5" strokeWidth="3" />
-              <circle cx={p.x} cy={p.y} r="8" fill={color} />
-              <text x={p.x + (side === "r" ? 22 : -22)} y={p.y + 30 + dy} textAnchor={side === "r" ? "start" : "end"} fontSize="24" fontWeight="600" fill="#fff" stroke="#000" strokeOpacity="0.35" strokeWidth="3" paintOrder="stroke">{label}</text>
+              <circle cx={p.x} cy={p.y} r={15 * u} fill={color} fillOpacity="0.3" stroke="#0b1426" strokeOpacity="0.5" strokeWidth={3 * u} />
+              <circle cx={p.x} cy={p.y} r={8 * u} fill={color} />
+              <text x={p.x + (side === "r" ? 22 : -22) * u} y={p.y + (30 + dy) * u} textAnchor={side === "r" ? "start" : "end"} fontSize={24 * u} fontWeight="600" fill="#fff" stroke="#000" strokeOpacity="0.35" strokeWidth={3 * u} paintOrder="stroke">{label}</text>
             </g>
           );
           const deg = (x: number, y: number, v: number, color: string, anchor: "start" | "end" = "start") => (
-            <text x={x} y={y} textAnchor={anchor} fontSize="54" fontWeight="700" fill={color} stroke="#000" strokeOpacity="0.3" strokeWidth="3" paintOrder="stroke">{v}°</text>
+            <text x={x} y={y} textAnchor={anchor} fontSize={54 * u} fontWeight="700" fill={color} stroke="#000" strokeOpacity="0.3" strokeWidth={3 * u} paintOrder="stroke">{v}°</text>
           );
-          const dashed = (p: Pt, len: number) => <line x1={p.x} y1={p.y} x2={p.x} y2={p.y - len} stroke="#fff" strokeOpacity="0.6" strokeWidth="2.5" strokeDasharray="9 9" />;
+          const dashed = (p: Pt, len: number) => <line x1={p.x} y1={p.y} x2={p.x} y2={p.y - len * u} stroke="#fff" strokeOpacity="0.6" strokeWidth={2.5 * u} strokeDasharray={`${9 * u} ${9 * u}`} />;
           const out: React.ReactNode[] = [];
           if (flagged("torso")) {
             const c = lineColor("torso");
-            out.push(<g key="torso">{dashed(H, 260)}<line x1={C.x} y1={C.y} x2={H.x} y2={H.y} stroke={c} strokeWidth="5" strokeLinecap="round" />
-              {deg(H.x - 26, H.y - 22, torsoDeg, c, "end")}{dot(C, c, "C7")}{dot(H, c, "Mid hip", "r", 6)}</g>);
+            out.push(<g key="torso">{dashed(H, 260)}<line x1={C.x} y1={C.y} x2={H.x} y2={H.y} stroke={c} strokeWidth={5 * u} strokeLinecap="round" />
+              {deg(H.x - 26 * u, H.y - 22 * u, torsoDeg, c, "end")}{dot(C, c, "C7")}{dot(H, c, "Mid hip", "r", 6)}</g>);
           }
           if (flagged("neck")) {
             const c = lineColor("neck");
-            out.push(<g key="neck">{dashed(C, 170)}<Wedge at={C} to={T} r={60} color={c} /><line x1={T.x} y1={T.y} x2={C.x} y2={C.y} stroke={c} strokeWidth="5" strokeLinecap="round" />
-              {deg(C.x + 30, C.y + 10, neckDeg, c)}{dot(T, c, "Tragus", "l", -40)}{!flagged("torso") && dot(C, c, "C7")}</g>);
+            out.push(<g key="neck">{dashed(C, 170)}<Wedge at={C} to={T} r={60 * u} color={c} /><line x1={T.x} y1={T.y} x2={C.x} y2={C.y} stroke={c} strokeWidth={5 * u} strokeLinecap="round" />
+              {deg(C.x + 30 * u, C.y + 10 * u, neckDeg, c)}{dot(T, c, "Tragus", "l", -40)}{!flagged("torso") && dot(C, c, "C7")}</g>);
           }
           if (flagged("shoulders")) {
             const c = lineColor("shoulders");
-            out.push(<g key="sh"><line x1={S.ls.x} y1={S.ls.y} x2={S.rs.x} y2={S.rs.y} stroke={c} strokeWidth="5" strokeLinecap="round" />
+            out.push(<g key="sh"><line x1={S.ls.x} y1={S.ls.y} x2={S.rs.x} y2={S.rs.y} stroke={c} strokeWidth={5 * u} strokeLinecap="round" />
               {deg(S.ls.x - 30, S.ls.y + 18, shoulderDeg, c, "end")}{dot(S.ls, c, "LS", "r", 6)}{dot(S.rs, c, "RS")}</g>);
           }
           return out;
