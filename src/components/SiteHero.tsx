@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Activity, Bell, ClipboardList, Dumbbell, Home, Menu, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/poscura-logo.png";
-import deskScene from "@/assets/demo-desk-setup.svg";
+import officePhoto from "@/assets/posture-good.jpg";
 import { LivePostureView } from "@/components/LivePostureView";
 
 /*
@@ -45,14 +45,19 @@ export function SiteHero({ className, glow = true }: { className?: string; glow?
     <div ref={boxRef} className={cn("relative overflow-hidden", className)} aria-hidden inert>
       {glow && <div className="pointer-events-none absolute left-1/2 top-1/2 h-[75%] w-[42%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/25 blur-3xl" />}
 
-      {/* side panels: the desk scene, cropped left and (mirrored) right, dimmed so the phone leads */}
+      {/* side panels: the same night office as the phone's photo — the glowing desk on the left, the city window on the right */}
       {(["left", "right"] as const).map((side) => (
         <div key={side}
-          className={cn("absolute top-[16%] h-[62%] overflow-hidden rounded-xl", side === "left" ? "right-1/2" : "left-1/2")}
-          style={{ width: `min(42%, ${pw * 1.35}px)`, [side === "left" ? "marginRight" : "marginLeft"]: pw * 0.38 }}>
-          <img src={deskScene} alt="" draggable={false}
-            className={cn("h-full w-full select-none object-cover", side === "left" ? "object-[18%_50%]" : "object-[88%_50%]")} />
-          <div className={cn("absolute inset-0", side === "left" ? "bg-gradient-to-r" : "bg-gradient-to-l", "from-[#070b14] via-[#070b14]/40 to-[#070b14]/10")} />
+          className={cn("absolute top-[14%] h-[66%] overflow-hidden rounded-2xl ring-1 ring-inset ring-white/[0.06]", side === "left" ? "right-1/2" : "left-1/2")}
+          style={{
+            width: `min(42%, ${pw * 1.35}px)`, [side === "left" ? "marginRight" : "marginLeft"]: pw * 0.38,
+            backgroundImage: `url(${officePhoto})`, backgroundRepeat: "no-repeat",
+            backgroundSize: side === "left" ? "300% auto" : "320% auto",
+            backgroundPosition: side === "left" ? "0% 45%" : "100% 0%",
+          }}>
+          {/* fade toward the outer edge so the phone stays the focus */}
+          <div className={cn("absolute inset-0", side === "left" ? "bg-gradient-to-r" : "bg-gradient-to-l", "from-[#070b14] via-[#070b14]/35 to-transparent")} />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#070b14]/70 via-transparent to-[#070b14]/40" />
         </div>
       ))}
 
