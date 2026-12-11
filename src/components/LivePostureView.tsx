@@ -90,8 +90,8 @@ const ALL_PHASES: Phase[] = [
   },
   { key: "fixed-3", level: "good", score: 79, ms: 4000, pose: { lean: 5, neck: 13, shrug: 0 }, banner: BETTER, status: GOOD },
 ];
-// the client's night photos: upright, shoulders raised, leaning in with the head forward, head forward
-const PHASES = ALL_PHASES.filter((p) => ["good", "shoulders", "fixed-1", "lean-head", "fixed-2", "head", "fixed-3"].includes(p.key));
+// the client's night photos: upright, leaning in with the head forward, head forward (shoulders raised is left out)
+const PHASES = ALL_PHASES.filter((p) => ["good", "lean-head", "fixed-2", "head", "fixed-3"].includes(p.key));
 
 
 const LEVEL_TEXT: Record<Level, string> = { good: "text-success", adjust: "text-warning", poor: "text-destructive" };
