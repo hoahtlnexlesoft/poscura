@@ -14,7 +14,6 @@ import {
 import { cn } from "@/lib/utils";
 import { SiteHero } from "@/components/SiteHero";
 import { LivePostureView } from "@/components/LivePostureView";
-import girlPhoto from "@/assets/posture-girl.jpg";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { BODY, BodyMap, Card, Gauge, band, StartPlanDialog } from "@/components/PostureSummary";
 import {
@@ -64,7 +63,7 @@ function Fresh() {
           <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-secondary/[0.10] blur-3xl" />
           {/* phones only: what Start monitoring opens, as the card's header, melting into the words below */}
           <div aria-hidden inert className="relative -mx-5 -mt-5 mb-1 aspect-[5/4] overflow-hidden land:hidden">
-            <LivePostureView media still={{ src: girlPhoto, pos: "50% 10%" }} timeLeft="" onEnd={() => {}} />
+            <LivePostureView media timeLeft="" onEnd={() => {}} />
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[34%] bg-gradient-to-b from-transparent via-[#0b1322]/70 to-[#0b1322]" />
             <span className="absolute left-3 bottom-[34%] flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-[10.5px] font-semibold tracking-[0.12em] text-white/85 backdrop-blur-md">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-destructive" />LIVE

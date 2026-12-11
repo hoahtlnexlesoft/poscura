@@ -4,7 +4,6 @@ import { cn } from "@/lib/utils";
 import logo from "@/assets/poscura-logo.png";
 import officePhoto from "@/assets/posture-good.jpg";
 import { LivePostureView } from "@/components/LivePostureView";
-import girlPhoto from "@/assets/posture-girl.jpg";
 
 /*
  * Hero visual (sign-in pane, first-login card): the real Posture Monitor screen running inside a phone,
@@ -95,7 +94,7 @@ export function SiteHero({ className, glow = true }: { className?: string; glow?
               </div>
               {/* the real live monitoring screen */}
               <div className="mx-[25px] mt-2 overflow-hidden rounded-2xl border border-white/[0.07] [&_[data-screen]]:bg-transparent">
-                <LivePostureView timeLeft="19:15" onEnd={() => {}} frame={CAM} still={{ src: girlPhoto, pos: "88% 50%" }} />
+                <LivePostureView timeLeft="19:15" onEnd={() => {}} frame={CAM} />
               </div>
               {/* tab bar */}
               <div className="mt-auto grid h-[64px] shrink-0 grid-cols-4 border-t border-white/[0.06] pb-2 text-[10.5px]">
