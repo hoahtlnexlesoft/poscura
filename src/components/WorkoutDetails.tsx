@@ -5,7 +5,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
-  Activity, CalendarDays, ChevronLeft, ChevronRight, CircleCheck, Clock, Dumbbell, Loader, Minus, Play, RefreshCw, Target, TrendingUp, Users,
+  Activity, CalendarDays, ChevronLeft, ChevronRight, Clock, Dumbbell, Loader, Minus, Play, Target, TrendingUp, Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Card, ProgressRows, PrototypeOption, StartPlanDialog, TrendStrip, type ProgressRow } from "@/components/PostureSummary";
@@ -34,8 +34,7 @@ type Part = { name: string; focus?: boolean; trend: Trend; note: string; rows: R
 type Result = {
   tag?: string; name: string; sub: string; active?: boolean; summary: string; sessions?: string;
   why?: string[]; from?: string; progress?: { done: number; total: number; pct: number };
-  before?: { label: string; when: string; score: number; report: string }[];
-  rechecks?: { summary: string; first: string; final: string; finalDelta: string; firstWhen: string; finalWhen: string };
+  before?: { label: string; when: string; score: number; delta?: string; report: string }[];
   partsSub: string; parts: ProgressRow[]; accuracy: [string, number, number][]; exercises?: Exercise[];
 };
 type Exercise = { name: string; kind: "Strength" | "Stretch" | "Warm-up" | "Mobility"; perDay: number; today?: [number, number] };
@@ -67,7 +66,7 @@ export const RESULTS: Record<string, Result> = {
     accuracy: [["Squeeze Blades", 71, 78], ["Chest Stretch", 68, 83], ["Isometric Neck Flexion", 71, 88], ["Neck Rotation", 69, 81], ["Chin Tucks", 71, 82]],
   },
   "back-basics": {
-    tag: "Spinal postural dysfunction", name: "Back Basics", sub: "Built for your spine & torso. Sep 14 – Oct 12, 2026 · 4 weeks", summary: "+13 points · 2 of 3 better",
+    tag: "Spinal postural dysfunction", name: "Back Basics", sub: "Built for your spine & torso. Sep 14 – Oct 12, 2026 · 4 weeks", summary: "+13 points · 2 of 3 body parts better",
     why: [
       "Your lower back hurts (6/10), so we start there to ease it first.",
       "That check: your spine & torso spent the longest at serious angles (42 min).",
@@ -75,7 +74,10 @@ export const RESULTS: Record<string, Result> = {
     ],
     from: "From your check on Sep 14",
     progress: { done: 255, total: 280, pct: 91 },
-    rechecks: { summary: "+13 points · 2 of 3 better", first: "61", firstWhen: "Sep 14 09:10", final: "74", finalDelta: "+13", finalWhen: "Oct 12 09:30" },
+    before: [
+      { label: "Workout start", when: "Sep 14 09:10", score: 61, report: "painsharp" },
+      { label: "Final re-check", when: "Oct 12 09:30", score: 74, delta: "+13", report: "manybetter" },
+    ],
     partsSub: "Workout start → final re-check",
     parts: [
       { part: "spine", name: "Spine & Torso", care: true, trend: "Better", text: "Now Slight, with less pain than at the start. Nice work.", level: ["Moderate", "Slight"],
@@ -100,7 +102,6 @@ function TrendChip({ t }: { t: Trend }) {
 /* ---------- Workout's Result ---------- */
 export function WorkoutResult({ id = "current", onBack }: { id?: string; onBack: () => void }) {
   const r = RESULTS[id] ?? RESULTS.current;
-  const past = !r.active;
   return (
     <div className={wrap}>
       <Head title="Workout's Result" onBack={onBack} option />
@@ -123,6 +124,7 @@ export function WorkoutResult({ id = "current", onBack }: { id?: string; onBack:
               <p className="mt-1 text-[13px] text-muted-foreground">{r.sessions}</p>
               <Bar pct={(488 / 546) * 100} className="mt-3" />
             </>}
+            {!r.active && <p className="mt-4 text-[16px] font-semibold">{r.summary}</p>}
             {r.why && <div className="mt-4"><WhyPlan bullets={r.why} from={r.from} /></div>}
             {r.progress && (
               <div className="mt-4">
@@ -136,7 +138,7 @@ export function WorkoutResult({ id = "current", onBack }: { id?: string; onBack:
           </div>
         </section>
 
-        {/* before → after (current) or re-checks (past) */}
+        {/* before → after: workout start vs the latest re-check (mid for a running plan, final for a finished one) */}
         {r.before && (
           <Card title="Before → After" icon={Activity}>
             <div className="grid grid-cols-2 gap-2.5">
@@ -144,20 +146,8 @@ export function WorkoutResult({ id = "current", onBack }: { id?: string; onBack:
                 <div key={b.label} className={cn("rounded-2xl border p-3.5", i ? "border-primary/25 bg-primary/[0.06]" : "border-white/[0.07] bg-white/[0.025]")}>
                   <div className="text-[12px] text-muted-foreground">{b.label}</div>
                   <div className="text-[13.5px] font-semibold tabular-nums">{b.when}</div>
-                  <div className="mt-1.5 text-[32px] font-light leading-none tabular-nums">{b.score}</div>
+                  <div className="mt-1.5 flex items-baseline gap-1.5"><span className="text-[32px] font-light leading-none tabular-nums">{b.score}</span>{b.delta && <b className="text-[14px] font-semibold tabular-nums text-success">{b.delta}</b>}</div>
                   <Link to="/posture-monitor" search={{ report: b.report }} className={cn(linkCls, "mt-2.5 text-[12.5px]")}>View report<ChevronRight className="h-3.5 w-3.5" /></Link>
-                </div>
-              ))}
-            </div>
-          </Card>
-        )}
-        {r.rechecks && (
-          <Card title="Re-checks" icon={RefreshCw} aside={<b className="font-semibold text-foreground">{r.rechecks.summary}</b>}>
-            <div className="grid grid-cols-2 gap-2.5">
-              {[["First", r.rechecks.first, "", r.rechecks.firstWhen], ["Final", r.rechecks.final, r.rechecks.finalDelta, r.rechecks.finalWhen]].map(([k, v, d, w]) => (
-                <div key={k} className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3.5">
-                  <div className="flex items-center gap-1.5 text-[13px] font-semibold"><CircleCheck className="h-4 w-4 text-success" />{k}</div>
-                  <div className="mt-1.5 text-[13px] text-muted-foreground"><b className="text-[15px] font-semibold text-foreground tabular-nums">{v}</b>{d && <b className="ml-1 font-semibold text-success">{d}</b>} · {w}</div>
                 </div>
               ))}
             </div>
@@ -172,11 +162,6 @@ export function WorkoutResult({ id = "current", onBack }: { id?: string; onBack:
           <ProgressRows rows={r.parts} careLabel="plan focus" vs="than at start" />
         </Card>
         <Accuracy rows={r.accuracy} />
-        {past && r.exercises && (
-          <Card title="Exercises" icon={Dumbbell} aside={<span className="text-muted-foreground">{r.exercises.length}</span>}>
-            <ExerciseList items={r.exercises} />
-          </Card>
-        )}
       </div>
     </div>
   );
