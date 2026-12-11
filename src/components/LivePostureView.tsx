@@ -26,7 +26,7 @@ const PW = 1300, PH = 2310;
 const HEAD_TOP: Record<Shot, number> = { good: 566, lean: 711, head: 663, shrug: 594 };
 const MEDIA_HEAD_Y = 545;
 // Dashboard pane: where the top of the head sits (fraction of the frame height) — lower when the coaching card is taller or the Tragus label sits above the ear
-const HEAD_AT: Record<Shot, number> = { good: 0.12, shrug: 0.14, head: 0.19, lean: 0.26 };
+const HEAD_AT: Record<Shot, number> = { good: 0.1, shrug: 0.12, head: 0.165, lean: 0.225 };
 const VB_TALL = "207 345 1040 1849", VB_WIDE = "-138 442 1438 1079", VB_MEDIA = "110 318 1209 967", VB_BACKDROP = `0 0 ${PW} ${PH}`;
 
 /* ------------------------------------------------------------------------
@@ -202,10 +202,11 @@ const STILL: Phase = {
   status: { word: "Adjust", note: "Head tilt forward 10°" },
 };
 
-export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, still }: { timeLeft: string; onEnd: () => void; onReading?: (r: LiveReading) => void;
+export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, still, glassBar }: { timeLeft: string; onEnd: () => void; onReading?: (r: LiveReading) => void;
   /** fixed camera-frame size (e.g. the phone in the hero picture): skips fitting to the window */ frame?: { w: number; h: number };
   /** camera picture only (no status bar), filling its parent: the header of the first-login card */ media?: boolean;
-  /** show this photo instead of the animated scene (src, CSS object-position) */ still?: { src: string; pos?: string } }) {
+  /** show this photo instead of the animated scene (src, CSS object-position) */ still?: { src: string; pos?: string };
+  /** status bar floats over the bottom of the photo, see-through (the Dashboard pane) */ glassBar?: boolean }) {
   const statusRef = useRef<HTMLDivElement>(null);
   // gradients/filters get ids unique to this copy: with several copies on a page (hero, blurred backdrop) a shared id can resolve to a hidden one and leave skin and shirt unpainted
   const uid = "lp" + useId().replace(/[^a-zA-Z0-9]/g, "");
@@ -593,7 +594,7 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, stil
   );
 
   return (
-    <div data-screen="Live monitoring">
+    <div data-screen="Live monitoring" className={glassBar ? "relative" : undefined}>
       {/* ---------- live view ---------- */}
       {/* 9:16 camera frame, sized by the screen height so the status bar stays in view */}
       <div ref={wrapRef} className="relative isolate flex justify-center overflow-hidden bg-[#04070d]">
@@ -634,7 +635,7 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, stil
       </div>
 
       {/* ---------- status bar ---------- */}
-      <div ref={statusRef} className="@container border-t border-white/[0.06]">
+      <div ref={statusRef} className={cn("@container border-t border-white/[0.06]", glassBar && "absolute inset-x-0 bottom-0 z-10 border-white/[0.08] bg-[#070b14]/45 backdrop-blur-xl")}>
         <div className="grid h-[76px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 overflow-hidden px-4 @max-[360px]:px-3 @max-[240px]:gap-1.5 @max-[240px]:px-2.5">
           <div className="min-w-0">
             <div className="text-[9px] font-medium uppercase tracking-[0.1em] text-muted-foreground @max-[240px]:hidden!">Posture now</div>
