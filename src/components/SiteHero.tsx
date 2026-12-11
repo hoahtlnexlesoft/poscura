@@ -48,16 +48,20 @@ export function SiteHero({ className, glow = true }: { className?: string; glow?
       {/* side panels: the same night office as the phone's photo — the glowing desk on the left, the city window on the right */}
       {(["left", "right"] as const).map((side) => (
         <div key={side}
-          className={cn("absolute top-[14%] h-[66%] overflow-hidden rounded-2xl ring-1 ring-inset ring-white/[0.06]", side === "left" ? "right-1/2" : "left-1/2")}
+          className={cn("absolute top-[8%] h-[78%] overflow-hidden", side === "left" ? "right-1/2" : "left-1/2")}
           style={{
             width: `min(42%, ${pw * 1.35}px)`, [side === "left" ? "marginRight" : "marginLeft"]: pw * 0.38,
             backgroundImage: `url(${officePhoto})`, backgroundRepeat: "no-repeat",
             backgroundSize: side === "left" ? "300% auto" : "320% auto",
             backgroundPosition: side === "left" ? "0% 45%" : "100% 0%",
+            // no frame: every edge melts into the background, the outer side the most
+            WebkitMaskImage: `${side === "left" ? "linear-gradient(90deg,transparent 0%,#000 55%,#000 100%)" : "linear-gradient(270deg,transparent 0%,#000 55%,#000 100%)"},linear-gradient(180deg,transparent 0%,#000 28%,#000 72%,transparent 100%)`,
+            WebkitMaskComposite: "source-in",
+            maskImage: `${side === "left" ? "linear-gradient(90deg,transparent 0%,#000 55%,#000 100%)" : "linear-gradient(270deg,transparent 0%,#000 55%,#000 100%)"},linear-gradient(180deg,transparent 0%,#000 28%,#000 72%,transparent 100%)`,
+            maskComposite: "intersect",
           }}>
           {/* fade toward the outer edge so the phone stays the focus */}
-          <div className={cn("absolute inset-0", side === "left" ? "bg-gradient-to-r" : "bg-gradient-to-l", "from-[#070b14] via-[#070b14]/35 to-transparent")} />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#070b14]/70 via-transparent to-[#070b14]/40" />
+          <div className="absolute inset-0 bg-[#070b14]/25" />
         </div>
       ))}
 
