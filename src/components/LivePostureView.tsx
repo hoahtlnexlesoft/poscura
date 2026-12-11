@@ -166,10 +166,13 @@ function body(p: Pose) {
 /* ---------------- component ---------------- */
 export type LiveReading = { neck: number; shoulders: number; torso: number; level: Level; flags: Area[] };
 
-export function LivePostureView({ timeLeft, onEnd, onReading }: { timeLeft: string; onEnd: () => void; onReading?: (r: LiveReading) => void }) {
+export function LivePostureView({ timeLeft, onEnd, onReading, frame }: { timeLeft: string; onEnd: () => void; onReading?: (r: LiveReading) => void;
+  /** fixed camera-frame size (e.g. the phone in the hero picture): skips fitting to the window */ frame?: { w: number; h: number } }) {
   const statusRef = useRef<HTMLDivElement>(null);
-  const { wrapRef, box } = useFitFrame(statusRef);
-  const wide = !!box && box.w > box.h;
+  const fitted = useFitFrame(statusRef);
+  const wrapRef = fitted.wrapRef;
+  const box = frame ?? fitted.box;
+  const wide = !frame && !!box && box.w > box.h;
   const [phaseIdx, setPhaseIdx] = useState(0);
   const phase = PHASES[phaseIdx];
   const showLines = true; // angle lines are always shown
