@@ -163,7 +163,7 @@ export const toneCls: Record<string, string> = {
   warning: "bg-warning/15 border-warning/30 text-warning",
   destructive: "bg-destructive/15 border-destructive/30 text-destructive",
 };
-const levelTone: Record<Level, string> = { Balanced: "success", Slight: "primary", Moderate: "warning", Significant: "destructive" };
+export const levelTone: Record<Level, string> = { Balanced: "success", Slight: "primary", Moderate: "warning", Significant: "destructive" };
 
 /* ---------- segmented score gauge: 20 rounded bars over a half circle (slimmer than the revamp's) ---------- */
 export function Gauge({ score, tone, unit = "/100", caption = "Average Score", width = 180 }: { score: number; tone: string; unit?: string; caption?: React.ReactNode; width?: number }) {
@@ -266,11 +266,11 @@ export const Card = ({ title, icon: Icon, aside, children, className }: { title?
 );
 
 /* small icon tile used beside labels and list items */
-const Tile = ({ icon: Icon, tone = "primary", className }: { icon: LucideIcon; tone?: string; className?: string }) => (
+export const Tile = ({ icon: Icon, tone = "primary", className }: { icon: LucideIcon; tone?: string; className?: string }) => (
   <span className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-lg", tone === "secondary" ? "bg-secondary/[0.13] text-secondary" : "bg-primary/[0.13] text-primary", className)}><Icon className="h-3.5 w-3.5" /></span>
 );
 
-const HABIT_ICON: Record<string, LucideIcon> = { "Rest when in pain": Coffee, Posture: Armchair, "Sitting limit": Timer };
+export const HABIT_ICON: Record<string, LucideIcon> = { "Rest when in pain": Coffee, Posture: Armchair, "Sitting limit": Timer };
 const trendBar = (t: Trend) => (t === "Better" ? "bg-success" : t === "Worse" ? "bg-warning" : "bg-white/20");
 
 const SHARE = [
@@ -375,7 +375,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
             )}
           </div>
 
-          <BodyMap parts={s.parts} className="mt-3" />
+          <BodyMap parts={s.parts} className="mt-3" from="session" />
 
           {s.joints.length ? (
             <div className="mt-4 grid gap-1 border-t border-border pt-3">
@@ -639,10 +639,10 @@ function MiniCalendar({ value, onChange }: { value: Date; onChange: (d: Date) =>
 }
 
 /* body map: small figure in the middle, each area labelled on the side with a pointer line to it */
-export function BodyMap({ parts, className }: { parts: Record<PartId, Level>; className?: string }) {
+export function BodyMap({ parts, className, from = "overview" }: { parts: Record<PartId, Level>; className?: string; from?: "session" | "overview" }) {
   const navigate = useNavigate();
   const [hot, setHot] = useState<PartId | null>(null); // area under the pointer: label, line, dot and body part light up together
-  const openPart = (p: PartId) => navigate({ to: "/body-part/$part", params: { part: p } });
+  const openPart = (p: PartId) => navigate({ to: "/body-part/$part", params: { part: p }, search: { from } });
   return (
     <div className={cn("relative mx-auto h-[190px] w-[320px] max-w-full", className)}>
       <div className="absolute left-1/2 top-0 -translate-x-1/2 [&_svg]:h-[183px] [&_svg]:w-[100px]"><BodyFigure parts={parts} onPart={openPart} hot={hot} onHot={setHot} /></div>
