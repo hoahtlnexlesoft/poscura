@@ -729,7 +729,8 @@ function PartThumb({ part, level }: { part: PartId; level: Level }) {
   const id = useId().replace(/:/g, "");
   const [, a, b] = GRAD[level];
   return (
-    <span className="flex h-[76px] w-[56px] shrink-0 items-center justify-center rounded-xl bg-white/[0.04] ring-1 ring-inset ring-white/[0.06]" aria-hidden>
+    <span className="flex w-[60px] shrink-0 flex-col items-center gap-1" aria-hidden>
+    <span className="flex h-[70px] w-[56px] items-center justify-center rounded-xl bg-white/[0.04] ring-1 ring-inset ring-white/[0.06]">
       <svg viewBox="67 2 200 366" className="h-[66px] w-[36px] overflow-visible">
         <defs>
           <linearGradient id={`${id}-g`} x1="0" y1="0" x2="0" y2="1"><stop stopColor={a} /><stop offset="1" stopColor={b} /></linearGradient>
@@ -741,6 +742,9 @@ function PartThumb({ part, level }: { part: PartId; level: Level }) {
         <path d={PART_PATH[part]} fill={`url(#${id}-g)`} className="ps-fill" />
         {(level === "Moderate" || level === "Significant") && <path d={PART_PATH[part]} fill={`url(#${id}-${level === "Moderate" ? "pm" : "ps"})`} />}
       </svg>
+    </span>
+    {/* the figure shows the level now; name it so its colour is not read as the trend */}
+    <span className="text-[10.5px] font-semibold leading-none" style={{ color: `var(--color-${levelTone[level]})` }}>{level}</span>
     </span>
   );
 }
