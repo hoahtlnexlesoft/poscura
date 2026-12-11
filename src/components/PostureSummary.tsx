@@ -1,8 +1,8 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import {
-  AlarmClock, ArrowRight, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Dumbbell, Facebook, Twitter, Linkedin, MessageCircle, Send, Users, Eye, Info, Minus, Share2, Sparkles, TrendingDown, TrendingUp, TriangleAlert, X,
+  AlarmClock, ArrowRight, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Dumbbell, Facebook, Twitter, Linkedin, MessageCircle, Send, Users, Eye, Info, Minus, Share2, Sparkles, FlaskConical, TrendingDown, TrendingUp, TriangleAlert, X,
   CalendarDays, Coffee, Armchair, Timer, Check, ScanLine, ChartColumnIncreasing, Lightbulb,
   type LucideIcon,
 } from "lucide-react";
@@ -320,15 +320,17 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
     <div className="mx-auto w-full max-w-md space-y-4 fold:max-w-none land:grid land:grid-cols-2 hinge-split land:items-start land:gap-x-6 land:gap-y-4 land:space-y-0">
       {/* header */}
       <div className="space-y-3 land:col-span-2">
-        <div className="page-head !border-b-0 grid grid-cols-[40px_1fr_40px] items-center gap-2 pb-0 pt-2 desk:flex desk:gap-4 desk:py-4">
+        <div className="page-head !border-b-0 relative grid grid-cols-[40px_1fr_40px] items-center gap-2 pb-0 pt-2 desk:flex desk:gap-4 desk:py-4">
           <button aria-label="Back" onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card transition hover:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"><ChevronLeft className="h-4 w-4" /></button>
           {/* who it's shared with sits under the title, as part of the header */}
           <div className="min-w-0 text-center desk:flex desk:flex-1 desk:items-center desk:gap-3 desk:text-left">
             <h1 className="truncate text-[19px] font-bold leading-tight tracking-tight desk:text-[22px] desk:font-semibold desk:tracking-[-0.01em]">Posture Summary</h1>
             <p className="mt-0.5 inline-flex max-w-full items-center gap-1 truncate text-[11.5px] text-muted-foreground desk:mt-0 desk:shrink-0 desk:gap-1.5 desk:rounded-full desk:border desk:border-white/[0.08] desk:bg-white/[0.03] desk:px-2.5 desk:py-1 desk:text-[12px]"><Info className="h-3 w-3 shrink-0" /><span className="truncate">Shared with <b className="font-semibold text-foreground/90">Acme Corp</b></span></p>
           </div>
+          {s.progress && <PrototypeOption className="absolute right-14 top-1/2 hidden -translate-y-1/2 land:inline-flex desk:static desk:translate-y-0" />}
           <button aria-label="Share" onClick={() => setShareOpen(true)} className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card transition hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"><Share2 className="h-4 w-4" /></button>
         </div>
+        {s.progress && <div className="flex justify-center land:hidden"><PrototypeOption /></div>}
       </div>
 
       <div className="space-y-4">
@@ -743,11 +745,42 @@ function PartThumb({ part, level }: { part: PartId; level: Level }) {
   );
 }
 const rowLevel = (r: ProgressRow): Level => r.level?.[1] ?? TREND_LEVEL[r.trend] ?? "Slight";
-/* option B for review: part figures beside each row, only when the URL has ?parts=figure (option A, no figures, stays the default) */
-const partFigures = () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("parts") === "figure";
+/* review options for the body-part rows: A = text only (default), B = part figures. Kept in the URL (?parts=figure)
+   so a link opens the same option; the dashed-purple Prototype switch flips it in place. */
+const OPT_EVENT = "poscura:parts-option";
+const readPartsOption = (): "A" | "B" => (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("parts") === "figure" ? "B" : "A");
+function setPartsOption(o: "A" | "B") {
+  const u = new URL(window.location.href);
+  if (o === "B") u.searchParams.set("parts", "figure"); else u.searchParams.delete("parts");
+  window.history.replaceState(window.history.state, "", u);
+  window.dispatchEvent(new Event(OPT_EVENT));
+}
+export function usePartsOption(): "A" | "B" {
+  return useSyncExternalStore(
+    (cb) => { window.addEventListener(OPT_EVENT, cb); window.addEventListener("popstate", cb); return () => { window.removeEventListener(OPT_EVENT, cb); window.removeEventListener("popstate", cb); }; },
+    readPartsOption, () => "A",
+  );
+}
+
+/** Prototype-only switch, dashed purple so it never reads as part of the product */
+export function PrototypeOption({ className }: { className?: string }) {
+  const o = usePartsOption();
+  return (
+    <div role="radiogroup" aria-label="Prototype option" className={cn("inline-flex h-8 items-center gap-1 rounded-lg border border-dashed border-violet-400/60 bg-violet-500/[0.08] py-0.5 pl-2.5 pr-0.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-violet-300", className)}>
+      <FlaskConical className="h-3.5 w-3.5 shrink-0" aria-hidden />
+      <span className="whitespace-nowrap">Prototype · Option</span>
+      {(["A", "B"] as const).map((k) => (
+        <button key={k} type="button" role="radio" aria-checked={o === k} onClick={() => setPartsOption(k)}
+          title={k === "A" ? "Text only" : "With part figures"}
+          className={cn("ml-0.5 h-6 min-w-6 rounded-md px-1.5 text-[11.5px] normal-case tracking-normal transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/70",
+            o === k ? "bg-violet-400/25 text-violet-100" : "text-violet-300/80 hover:bg-violet-400/10")}>{k}</button>
+      ))}
+    </div>
+  );
+}
 
 export function ProgressRows({ rows, careLabel = "needs care" }: { rows: ProgressRow[]; careLabel?: string }) {
-  const fig = partFigures();
+  const fig = usePartsOption() === "B";
   const care = rows.filter((r) => r.care);
   const others = rows.filter((r) => !r.care);
   return (

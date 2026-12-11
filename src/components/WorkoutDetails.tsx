@@ -8,17 +8,21 @@ import {
   Activity, CalendarDays, ChevronLeft, ChevronRight, CircleCheck, Clock, Dumbbell, Loader, Minus, Play, RefreshCw, Target, TrendingUp, Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Card, ProgressRows, StartPlanDialog, TrendStrip, type ProgressRow } from "@/components/PostureSummary";
+import { Card, ProgressRows, PrototypeOption, StartPlanDialog, TrendStrip, type ProgressRow } from "@/components/PostureSummary";
 import { Bar, PLAN, WhyPlan, linkCls } from "@/components/PlanBits";
 
 /* ---------- header shared by the detail pages ---------- */
-function Head({ title, onBack }: { title: string; onBack: () => void }) {
+function Head({ title, onBack, option = false }: { title: string; onBack: () => void; option?: boolean }) {
   return (
-    <div className="page-head !border-b-0 grid grid-cols-[40px_1fr_40px] items-center gap-2 pb-0 pt-2 land:col-span-2 desk:flex desk:gap-4 desk:py-4">
+    <>
+    <div className="page-head !border-b-0 relative grid grid-cols-[40px_1fr_40px] items-center gap-2 pb-0 pt-2 land:col-span-2 desk:flex desk:gap-4 desk:py-4">
       <button aria-label="Back" onClick={onBack} className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card transition hover:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"><ChevronLeft className="h-4 w-4" /></button>
       <h1 className="truncate text-center text-[19px] font-bold leading-tight tracking-tight desk:text-left desk:text-[22px] desk:font-semibold">{title}</h1>
       <span aria-hidden />
+      {option && <PrototypeOption className="absolute right-0 top-1/2 hidden -translate-y-1/2 land:inline-flex desk:static desk:ml-auto desk:translate-y-0" />}
     </div>
+    {option && <div className="flex justify-center land:hidden"><PrototypeOption /></div>}
+    </>
   );
 }
 const wrap = "mx-auto w-full max-w-md space-y-4 fold:max-w-none land:grid land:grid-cols-2 hinge-split land:items-start land:gap-x-6 land:gap-y-4 land:space-y-0";
@@ -99,7 +103,7 @@ export function WorkoutResult({ id = "current", onBack }: { id?: string; onBack:
   const past = !r.active;
   return (
     <div className={wrap}>
-      <Head title="Workout's Result" onBack={onBack} />
+      <Head title="Workout's Result" onBack={onBack} option />
       <div className="space-y-4">
         {/* plan */}
         <section className="ps-rise relative overflow-hidden rounded-[24px] border border-primary/20 bg-gradient-to-br from-primary/[0.14] via-[#0d1626] to-secondary/[0.08] p-5">
