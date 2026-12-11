@@ -567,7 +567,7 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, stil
           : "radial-gradient(120% 80% at 60% 45%, color-mix(in oklab, var(--color-warning) 20%, transparent), transparent 70%)" }} />
       {sceneOr(cloneElement(photoScene, { viewBox: VB_MEDIA, preserveAspectRatio: "xMidYMid slice" }))}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#070b14]/75 to-transparent" />
-      {phase.banner && !still && <div className="absolute inset-x-3 top-3"><CoachBanner key={phase.key} {...phase.banner} /></div>}
+      {phase.banner && <div className="absolute inset-x-3 top-3"><CoachBanner key={phase.key} {...phase.banner} /></div>}
     </div>
   );
 
@@ -601,7 +601,7 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, stil
         {sceneOr(wide ? cloneElement(photoScene, { viewBox: VB_WIDE, preserveAspectRatio: "xMidYMid slice" }) : photoScene)}
 
         {/* coaching card over the empty room above the head */}
-        {phase.banner && !still && (
+        {phase.banner && (
           <>
             <div className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#070b14]/80 to-transparent" />
             <div className={wide ? "absolute left-3 top-3 w-[54%]" : "absolute inset-x-3 top-3"}>

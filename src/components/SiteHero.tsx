@@ -2,14 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { Activity, Bell, ClipboardList, Dumbbell, Home, Menu, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/poscura-logo.png";
-import deskPhoto from "@/assets/hero-desk.jpg";
-import chairPhoto from "@/assets/hero-chair.jpg";
-import girlPhoto from "@/assets/posture-girl.jpg";
+import officePhoto from "@/assets/posture-good.jpg";
 import { LivePostureView } from "@/components/LivePostureView";
+import girlPhoto from "@/assets/posture-girl.jpg";
 
 /*
- * Hero visual (sign-in pane, first-login card on wide screens): the Posture Monitor screen inside a phone,
- * showing the client's photo (woman at her desk), the office desk and chair on either side, soft network lines.
+ * Hero visual (sign-in pane, first-login card): the real Posture Monitor screen running inside a phone,
+ * with a desk scene on either side and soft network lines, so the picture always matches the app.
  * Purely decorative: inert, hidden from assistive tech.
  */
 
@@ -47,15 +46,15 @@ export function SiteHero({ className, glow = true }: { className?: string; glow?
     <div ref={boxRef} className={cn("relative overflow-hidden", className)} aria-hidden inert>
       {glow && <div className="pointer-events-none absolute left-1/2 top-1/2 h-[75%] w-[42%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/25 blur-3xl" />}
 
-      {/* side panels: the office desk on the left, the empty chair on the right */}
+      {/* side panels: the same night office as the phone's photo — the glowing desk on the left, the city window on the right */}
       {(["left", "right"] as const).map((side) => (
         <div key={side}
           className={cn("absolute top-[8%] h-[78%] overflow-hidden", side === "left" ? "right-1/2" : "left-1/2")}
           style={{
             width: `min(42%, ${pw * 1.35}px)`, [side === "left" ? "marginRight" : "marginLeft"]: pw * 0.38,
-            backgroundImage: `url(${side === "left" ? deskPhoto : chairPhoto})`, backgroundRepeat: "no-repeat",
-            backgroundSize: "cover",
-            backgroundPosition: side === "left" ? "100% 50%" : "0% 50%",
+            backgroundImage: `url(${officePhoto})`, backgroundRepeat: "no-repeat",
+            backgroundSize: side === "left" ? "300% auto" : "320% auto",
+            backgroundPosition: side === "left" ? "0% 45%" : "100% 0%",
             // no frame: every edge melts into the background, the outer side the most
             WebkitMaskImage: `${side === "left" ? "linear-gradient(90deg,transparent 0%,#000 55%,#000 100%)" : "linear-gradient(270deg,transparent 0%,#000 55%,#000 100%)"},linear-gradient(180deg,transparent 0%,#000 28%,#000 72%,transparent 100%)`,
             WebkitMaskComposite: "source-in",
@@ -67,7 +66,13 @@ export function SiteHero({ className, glow = true }: { className?: string; glow?
         </div>
       ))}
 
-      <NetworkLines />
+      {/* network lines */}
+      <svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 h-full w-full">
+        {EDGES.map(([a, b], i) => (
+          <line key={i} x1={NODES[a][0]} y1={NODES[a][1]} x2={NODES[b][0]} y2={NODES[b][1]} stroke="#5fd3f3" strokeOpacity={0.35} strokeWidth={1.2} />
+        ))}
+        {NODES.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i % 3 === 0 ? 5 : 3.2} fill="#5fd3f3" fillOpacity={i % 3 === 0 ? 0.85 : 0.55} />)}
+      </svg>
 
       {/* phone, centred */}
       <div className="absolute left-1/2 top-1/2" style={{ width: PHONE_W + BEZEL * 2, height: PHONE_H + BEZEL * 2, transform: `translate(-50%, -50%) scale(${scale})` }}>
@@ -103,17 +108,5 @@ export function SiteHero({ className, glow = true }: { className?: string; glow?
         </div>
       </div>
     </div>
-  );
-}
-
-/** soft network lines over the sides of a hero picture (decorative) */
-export function NetworkLines({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" className={cn("pointer-events-none absolute inset-0 h-full w-full", className)}>
-      {EDGES.map(([a, b], i) => (
-        <line key={i} x1={NODES[a][0]} y1={NODES[a][1]} x2={NODES[b][0]} y2={NODES[b][1]} stroke="#5fd3f3" strokeOpacity={0.35} strokeWidth={1.2} />
-      ))}
-      {NODES.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i % 3 === 0 ? 5 : 3.2} fill="#5fd3f3" fillOpacity={i % 3 === 0 ? 0.85 : 0.55} />)}
-    </svg>
   );
 }
