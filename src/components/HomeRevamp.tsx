@@ -90,7 +90,7 @@ function Highlights() {
   ] as const;
   return (
     <Card title="Posture Highlights" icon={Activity}>
-      <div className="grid gap-2.5 fold:grid-cols-2">
+      <div className="grid gap-2.5">
         {tiles.map(({ tone, Icon, label, text }, i) => {
           const ok = tone === "success";
           return (
