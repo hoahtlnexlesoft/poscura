@@ -51,10 +51,9 @@ export function HomeRevamp({ state: initial = "today" }: { state?: HomeState }) 
 /* ---------- first login ---------- */
 function Fresh() {
   const navigate = useNavigate();
-  const hero = "-mx-5 my-5 aspect-[4/3]";
   return (
     <div className="mx-auto w-full max-w-md space-y-4 fold:max-w-none land:grid land:grid-cols-2 hinge-split land:items-stretch land:gap-x-6 land:space-y-0">
-      {/* phones: one welcome card (headline, hero, Start monitoring), then How you feel.
+      {/* phones: welcome card (headline, Start monitoring), the hero visual on its own (no card, as on the open Duo), then How you feel.
           open foldables / desktop: words and actions on the left pane, the hero visual fills the right pane */}
       <div className="space-y-4 land:flex land:flex-col land:justify-center land:space-y-4">
         <section className="ps-rise relative overflow-hidden rounded-[28px] border border-white/[0.08] bg-gradient-to-br from-primary/[0.16] via-[#0b1322] to-secondary/[0.10] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] land:p-6">
@@ -65,10 +64,10 @@ function Fresh() {
             <h1 className="text-[24px] font-bold leading-tight tracking-tight land:text-[28px]">Your AI Personalized <span className="block w-fit bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg, var(--primary), var(--secondary))" }}>Posture Coach</span></h1>
             <p className="mt-1.5 max-w-[420px] text-[14px] leading-relaxed text-muted-foreground">Detect poor posture. Get personalized workouts. Build healthier habits every day.</p>
           </div>
-          {/* phones only: the poscura.ca hero inside the card */}
-          <SiteHero className={cn(hero, "land:hidden")} />
-          <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "relative h-12 w-full text-[15px] land:mt-5")}><Video className="h-4 w-4" />Start monitoring</button>
+          <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "relative mt-5 h-12 w-full text-[15px]")}><Video className="h-4 w-4" />Start monitoring</button>
         </section>
+        {/* phones only: the hero visual standing on its own between the welcome card and How you feel */}
+        <SiteHero className="ps-rise aspect-[5/6] w-full land:hidden" />
         <Card title="How you feel" icon={HeartPulse}>
           <p className="text-[13.5px] text-muted-foreground">Already in pain? Tell us where, so your plan starts there.</p>
           <LogButton className="mt-3" />
