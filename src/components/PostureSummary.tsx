@@ -721,6 +721,29 @@ export function StartPlanDialog({ open, onOpenChange, planName, onStart }: { ope
 }
 
 /* body parts compared before → now: parts that need care open, the rest collapsible */
+/* a small torso with just this part filled (same colours + texture as the big figure), beside each body-part row */
+const TREND_LEVEL: Record<Trend, Level> = { Better: "Balanced", Same: "Slight", Worse: "Moderate" } as Record<Trend, Level>;
+function PartThumb({ part, level }: { part: PartId; level: Level }) {
+  const id = useId().replace(/:/g, "");
+  const [, a, b] = GRAD[level];
+  return (
+    <span className="flex h-[76px] w-[56px] shrink-0 items-center justify-center rounded-xl bg-white/[0.04] ring-1 ring-inset ring-white/[0.06]" aria-hidden>
+      <svg viewBox="67 2 200 366" className="h-[66px] w-[36px] overflow-visible">
+        <defs>
+          <linearGradient id={`${id}-g`} x1="0" y1="0" x2="0" y2="1"><stop stopColor={a} /><stop offset="1" stopColor={b} /></linearGradient>
+          <pattern id={`${id}-pm`} width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.2" fill="rgb(0 0 0 / 0.28)" /></pattern>
+          <pattern id={`${id}-ps`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="6" fill="rgb(0 0 0 / 0.22)" /></pattern>
+        </defs>
+        <path d={BODY} fill="#EFF6FF" stroke="#DBDBDB" strokeWidth={3} />
+        <path d={HIPS} fill="#D4D4D4" />
+        <path d={PART_PATH[part]} fill={`url(#${id}-g)`} className="ps-fill" />
+        {(level === "Moderate" || level === "Significant") && <path d={PART_PATH[part]} fill={`url(#${id}-${level === "Moderate" ? "pm" : "ps"})`} />}
+      </svg>
+    </span>
+  );
+}
+const rowLevel = (r: ProgressRow): Level => r.level?.[1] ?? TREND_LEVEL[r.trend] ?? "Slight";
+
 export function ProgressRows({ rows, careLabel = "needs care" }: { rows: ProgressRow[]; careLabel?: string }) {
   const care = rows.filter((r) => r.care);
   const others = rows.filter((r) => !r.care);
@@ -728,23 +751,34 @@ export function ProgressRows({ rows, careLabel = "needs care" }: { rows: Progres
     <div className="grid gap-2">
       {care.map((r) => (
         <section key={r.part} aria-label={r.name} className="grid gap-2 rounded-xl bg-white/[0.06] p-3">
-          <div className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}<span className="font-normal text-muted-foreground"> · {careLabel}</span></b><TrendTag t={r.trend} /></div>
-          <p className="text-sm leading-snug text-foreground/90">{r.text}</p>
+          <div className="flex gap-3">
+            <PartThumb part={r.part} level={rowLevel(r)} />
+            <div className="grid min-w-0 flex-1 content-start gap-1.5">
+              <div className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}<span className="font-normal text-muted-foreground"> · {careLabel}</span></b><TrendTag t={r.trend} /></div>
+              <p className="text-sm leading-snug text-foreground/90">{r.text}</p>
+            </div>
+          </div>
           <Compare r={r} />
         </section>
       ))}
       {others.map((r) => r.level ? (
         <details key={r.part} className="group rounded-xl bg-white/[0.03]">
-          <summary className="grid min-h-11 cursor-pointer list-none gap-1 rounded-xl p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-11 cursor-pointer list-none gap-3 rounded-xl p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 [&::-webkit-details-marker]:hidden">
+            <PartThumb part={r.part} level={rowLevel(r)} />
+            <span className="grid min-w-0 flex-1 content-start gap-1">
             <span className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}</b><TrendTag t={r.trend} /><ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" /></span>
             <span className="text-sm leading-snug text-foreground/90">{r.text}</span>
+            </span>
           </summary>
           <div className="px-3 pb-2"><Compare r={r} /></div>
         </details>
       ) : (
-        <div key={r.part} className="grid gap-1 rounded-xl bg-white/[0.03] p-3">
-          <span className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}</b><TrendTag t={r.trend} /></span>
-          <span className="text-sm leading-snug text-foreground/90">{r.text}</span>
+        <div key={r.part} className="flex gap-3 rounded-xl bg-white/[0.03] p-3">
+          <PartThumb part={r.part} level={rowLevel(r)} />
+          <div className="grid min-w-0 flex-1 content-start gap-1">
+            <span className="flex items-center gap-2"><b className="min-w-0 flex-1 text-sm font-semibold">{r.name}</b><TrendTag t={r.trend} /></span>
+            <span className="text-sm leading-snug text-foreground/90">{r.text}</span>
+          </div>
         </div>
       ))}
     </div>
