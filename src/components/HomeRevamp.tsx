@@ -5,14 +5,13 @@
  *   mid   → halfway through the plan: reminder to run the mid-program check
  *   final → near the end: results so far + reminder to run the end-of-program check
  * Copy is verbatim from the revamp. */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Activity, CalendarCheck, ChevronDown, ChevronRight, CircleCheck, Dumbbell, Gauge as GaugeIcon, HeartPulse, ListChecks, Plus, Sparkles,
   RefreshCw, TrendingUp, TriangleAlert, Video, Target,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { SiteHero } from "@/components/SiteHero";
 import { LivePostureView } from "@/components/LivePostureView";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { BODY, BodyMap, Card, Gauge, band, StartPlanDialog } from "@/components/PostureSummary";
@@ -82,10 +81,38 @@ function Fresh() {
         <Disclaimer quiet className="text-center" />
       </div>
 
-      {/* wide: the hero visual on its own in the right pane, as tall as the left column, no card around it */}
+      {/* wide: the live monitoring view itself fills the right pane — no phone frame — as tall as the left column */}
       <div className="hidden land:flex land:min-h-[420px]">
-        <SiteHero className="w-full flex-1" />
+        <LivePane />
       </div>
+    </div>
+  );
+}
+
+/* the Posture Monitor screen as a picture: camera + status bar, sized to the pane (decorative) */
+function LivePane() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState<{ w: number; h: number } | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => {
+      const { width, height } = el.getBoundingClientRect();
+      if (width > 0 && height > 0) setBox({ w: Math.round(width), h: Math.round(height - 76) }); // 76 = status bar
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div ref={ref} aria-hidden inert
+      className="ps-rise relative w-full flex-1 overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#070b14] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8),0_0_50px_-18px_rgba(80,110,255,0.45)] [&_[data-screen]]:bg-transparent">
+      {/* absolutely placed, so the view never pushes the pane taller than the left column */}
+      <div className="absolute inset-0">{box && <LivePostureView timeLeft="19:15" onEnd={() => {}} frame={box} />}</div>
+      <span className="absolute bottom-[90px] left-4 z-10 flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-[10.5px] font-semibold tracking-[0.12em] text-white/85 backdrop-blur-md">
+        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-destructive" />LIVE
+      </span>
     </div>
   );
 }

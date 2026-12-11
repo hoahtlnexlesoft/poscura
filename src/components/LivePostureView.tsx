@@ -211,6 +211,8 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, stil
   const wrapRef = fitted.wrapRef;
   const box = frame ?? fitted.box;
   const wide = !frame && !!box && box.w > box.h;
+  // a fixed frame that is nearly square (the dashboard's right pane on open foldables): head-and-shoulders crop, like the card header
+  const squat = !!frame && frame.w / frame.h > 0.7;
   const [phaseIdx, setPhaseIdx] = useState(0);
   const phase = still ? STILL : PHASES[phaseIdx];
   const showLines = true; // angle lines are always shown
@@ -313,7 +315,7 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, stil
       <g key={shot + flagKey} className="animate-in fade-in duration-500" transform={media ? `translate(0 ${MEDIA_HEAD_Y - HEAD_TOP[shot]})` : undefined}>
         {(() => {
           const T = S.tragus, C = S.c7, H = S.midhip;
-          const u = media ? 1.35 : wide ? 1.3 : 1.54; // marks keep their on-screen size whatever the crop
+          const u = media || squat ? 1.35 : wide ? 1.3 : 1.54; // marks keep their on-screen size whatever the crop
           const dot = (p: Pt, color: string, label: string, side: "l" | "r" = "r", dy = 0) => (
             <g key={label}>
               <circle cx={p.x} cy={p.y} r={15 * u} fill={color} fillOpacity="0.3" stroke="#0b1426" strokeOpacity="0.5" strokeWidth={3 * u} />
@@ -612,7 +614,7 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, stil
         />
 
         {/* 4:3 landscape frame (open foldable on a desk): wider shot — desk on the left, the person on the right, so the coaching card (top-left) never covers the head */}
-        {sceneOr(wide ? cloneElement(photoScene, { viewBox: VB_WIDE, preserveAspectRatio: "xMidYMid slice" }) : photoScene)}
+        {sceneOr(squat ? cloneElement(photoScene, { viewBox: VB_MEDIA, preserveAspectRatio: "xMidYMid slice" }) : wide ? cloneElement(photoScene, { viewBox: VB_WIDE, preserveAspectRatio: "xMidYMid slice" }) : photoScene)}
 
         {/* coaching card over the empty room above the head */}
         {phase.banner && (
