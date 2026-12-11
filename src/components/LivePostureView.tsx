@@ -13,7 +13,7 @@ type Pt = { x: number; y: number };
 // keypoints the real app draws (900 × 1600 photo space): Tragus (ear), C7 (base of the neck), Mid hip, LS / RS (shoulders)
 const SHOTS: Record<Shot, { src: string; tragus: Pt; c7: Pt; midhip: Pt; ls: Pt; rs: Pt }> = {
   good:   { src: photoGood,   tragus: { x: 584, y: 506 }, c7: { x: 640, y: 595 }, midhip: { x: 610, y: 960 }, ls: { x: 590, y: 640 }, rs: { x: 650, y: 628 } },
-  adjust: { src: photoAdjust, tragus: { x: 580, y: 503 }, c7: { x: 658, y: 574 }, midhip: { x: 625, y: 962 }, ls: { x: 567, y: 628 }, rs: { x: 675, y: 599 } },
+  adjust: { src: photoAdjust, tragus: { x: 584, y: 506 }, c7: { x: 640, y: 584 }, midhip: { x: 610, y: 958 }, ls: { x: 588, y: 612 }, rs: { x: 668, y: 592 } }, // the same photo, shoulders lifted
   poor:   { src: photoPoor,   tragus: { x: 410, y: 570 }, c7: { x: 462, y: 604 }, midhip: { x: 566, y: 950 }, ls: { x: 470, y: 650 }, rs: { x: 520, y: 640 } },
 };
 const shotFor = (key: string, level: string): Shot => (key === "shoulders" ? "adjust" : level === "poor" ? "poor" : "good");
