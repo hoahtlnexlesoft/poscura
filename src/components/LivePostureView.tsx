@@ -26,7 +26,7 @@ const PW = 1300, PH = 2310;
 const HEAD_TOP: Record<Shot, number> = { good: 566, lean: 711, head: 663, shrug: 594 };
 const MEDIA_HEAD_Y = 545;
 // Dashboard pane: where the top of the head sits (fraction of the frame height) — lower when the coaching card is taller or the Tragus label sits above the ear
-const HEAD_AT: Record<Shot, number> = { good: 0.16, shrug: 0.18, head: 0.22, lean: 0.29 };
+const HEAD_AT: Record<Shot, number> = { good: 0.12, shrug: 0.14, head: 0.19, lean: 0.26 };
 const VB_TALL = "207 345 1040 1849", VB_WIDE = "-138 442 1438 1079", VB_MEDIA = "110 318 1209 967", VB_BACKDROP = `0 0 ${PW} ${PH}`;
 
 /* ------------------------------------------------------------------------
