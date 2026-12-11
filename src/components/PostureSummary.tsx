@@ -434,8 +434,9 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
             </details>
             <div className="grid gap-2">
               <span className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">With your plan:</span>
-              {/* plan card: what the plan is, how far today, the one action */}
-              <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/[0.12] via-white/[0.02] to-secondary/[0.08] p-3.5">
+              {/* plan card: what the plan is, how far today, the one action — the whole card waits for the AI answer */}
+              {!aiReady ? <PlanCardLoading /> :
+              <div className="ps-rise relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/[0.12] via-white/[0.02] to-secondary/[0.08] p-3.5">
                 <div aria-hidden className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-primary/20 blur-3xl" />
                 <div className="relative flex items-center gap-3">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-secondary text-white shadow-[0_8px_20px_-10px] shadow-primary"><Dumbbell className="h-[18px] w-[18px]" /></span>
@@ -454,11 +455,11 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
                     </div>
                   );
                 })()}
-                {aiReady ? <p className="ps-rise relative mt-3 text-[13px] leading-relaxed text-foreground/85">{plan.message}</p> : <div className="relative mt-3"><AiLoading lines={2} /></div>}
+                <p className="relative mt-3 text-[13px] leading-relaxed text-foreground/85">{plan.message}</p>
                 <button onClick={cta.run} className={cn(primaryBtn, "relative mt-3 flex h-11 w-full flex-none items-center justify-center gap-1.5 rounded-full text-sm")}>
                   {cta.label}<ChevronRight className="h-4 w-4" />
                 </button>
-              </div>
+              </div>}
             </div>
           </div>
         </Card>
@@ -863,14 +864,29 @@ export function TrendStrip({ rows }: { rows: ProgressRow[] }) {
 
 /** Loading state for AI-written text: a pulsing spark and shimmering lines, until the AI answer arrives. */
 function AiLoading({ lines = 3, boxed = false }: { lines?: number; boxed?: boolean }) {
+  // the whole box loads: a shimmering block the size of the answer, with faint line marks inside
   return (
-    <div role="status" aria-label="Loading" className={cn("grid gap-2.5", boxed && "rounded-xl border border-primary/15 bg-gradient-to-br from-primary/[0.08] to-transparent p-3")}>
+    <div role="status" aria-label="Loading" className={cn("relative grid gap-3 overflow-hidden", boxed && "rounded-xl border border-primary/15 p-3")}>
+      <span aria-hidden className="ps-shimmer absolute inset-0" />
       {Array.from({ length: Math.max(1, lines) }, (_, i) => (
-        <div key={i} className="flex items-center gap-2.5">
-          {boxed && <span className={cn("flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary", i === 0 && "animate-pulse")} aria-hidden><Sparkles className="h-3 w-3" /></span>}
-          <span className="ps-shimmer h-3 flex-1 rounded-full" style={{ maxWidth: i === Math.max(1, lines) - 1 ? "62%" : "100%", animationDelay: `${i * 120}ms` }} />
-        </div>
+        <span key={i} aria-hidden className="relative h-3.5 rounded-full bg-white/[0.05]" style={{ width: i === Math.max(1, lines) - 1 ? "62%" : "100%" }} />
       ))}
+    </div>
+  );
+}
+
+/** Plan card while its AI-written content is on the way: the whole card is a shimmering placeholder of the same shape. */
+function PlanCardLoading() {
+  return (
+    <div role="status" aria-label="Loading" className="relative overflow-hidden rounded-2xl border border-primary/15 p-3.5">
+      <span aria-hidden className="ps-shimmer absolute inset-0" />
+      <div className="relative flex items-center gap-3" aria-hidden>
+        <span className="h-10 w-10 shrink-0 rounded-xl bg-white/[0.06]" />
+        <span className="grid flex-1 gap-1.5"><span className="h-3.5 w-1/2 rounded-full bg-white/[0.06]" /><span className="h-3 w-3/4 rounded-full bg-white/[0.05]" /></span>
+      </div>
+      <span aria-hidden className="relative mt-3 block h-1 rounded-full bg-white/[0.06]" />
+      <span aria-hidden className="relative mt-3 grid gap-2"><span className="h-3 rounded-full bg-white/[0.05]" /><span className="h-3 w-2/3 rounded-full bg-white/[0.05]" /></span>
+      <span aria-hidden className="relative mt-3 block h-11 rounded-full bg-white/[0.06]" />
     </div>
   );
 }
