@@ -59,8 +59,8 @@ function Fresh() {
         <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-primary/20 blur-3xl" />
         <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-secondary/[0.10] blur-3xl" />
         <div className="relative">
-          <h1 className="text-[24px] font-bold leading-tight tracking-tight land:text-[26px]">Ready for better posture?</h1>
-          <p className="mt-1.5 max-w-[420px] text-[14px] leading-relaxed text-muted-foreground">Start with your first scan to unlock personalized insights and improvement plans.</p>
+          <h1 className="text-[24px] font-bold leading-tight tracking-tight land:text-[26px]">Your AI Personalized <span className="block w-fit bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg, var(--primary), var(--secondary))" }}>Posture Coach</span></h1>
+          <p className="mt-1.5 max-w-[420px] text-[14px] leading-relaxed text-muted-foreground">Detect poor posture. Get personalized workouts. Build healthier habits every day.</p>
         </div>
         {/* poscura.ca hero, re-framed for the card: bleeds to the card edges, crops the side photos so the phone
             in the middle reads large, fills the free height on foldables / desktop, and fades into the card at its edges */}
