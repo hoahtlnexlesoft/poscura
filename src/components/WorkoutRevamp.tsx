@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { Card, StartPlanDialog } from "@/components/PostureSummary";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
-  Bar, FocusNote, HistoryList, PLAN, PlanHead, PlanTag, ReadyBar, RecheckCard, RecheckRow, SessionList, StatTiles, UP_NEXT, UpNext, WHY, WeekGrid, WhyPlan, gradBtn, ghostBtn, linkCls,
+  Bar, FocusNote, HistoryList, PLAN, PlanHead, ReadyBar, RecheckCard, RecheckRow, SessionList, StatTiles, UP_NEXT, UpNext, WHY, WeekGrid, WhyPlan, gradBtn, ghostBtn, linkCls,
 } from "@/components/PlanBits";
 
 export type WorkoutState = "fresh" | "none" | "today" | "rest" | "mid" | "final";
@@ -97,7 +97,7 @@ function Fresh() {
 function Suggested({ onStart }: { onStart: () => void }) {
   const navigate = useNavigate();
   return (
-    <Card title="Suggested workout" icon={Sparkles} aside={<PlanTag />}>
+    <Card title="Suggested workout" icon={Sparkles}>
       <PlanHead meta="4 weeks · 4 exercises" desc={PLAN.desc} />
       <div className="mt-3"><WhyPlan collapsible bullets={[WHY.pain, WHY.check, WHY.moves]} from="Today's check, 11:00" /></div>
       <button onClick={() => navigate({ to: "/workout", search: { exercises: "true" } })} className={cn(ghostBtn, "group mt-3 h-11 w-full text-[14px]")}>Exercise details<ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></button>

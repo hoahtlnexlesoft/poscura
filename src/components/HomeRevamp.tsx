@@ -17,7 +17,7 @@ import { LivePostureView } from "@/components/LivePostureView";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { BODY, BodyMap, Card, Gauge, band, StartPlanDialog } from "@/components/PostureSummary";
 import {
-  Disclaimer, PLAN, Ring, PlanHead, PlanTag, SUGGESTED_META, ReadyBar, RecheckCard, SessionList, UP_NEXT, UpNext, gradBtn, ghostBtn, linkCls,
+  Disclaimer, PLAN, Ring, PlanHead, SUGGESTED_META, ReadyBar, RecheckCard, SessionList, UP_NEXT, UpNext, gradBtn, ghostBtn, linkCls,
 } from "@/components/PlanBits";
 
 export type HomeState = "fresh" | "none" | "today" | "mid" | "final";
@@ -215,7 +215,7 @@ function LogButton({ className }: { className?: string }) {
 /* ---------- plan suggested, not started ---------- */
 function Suggested({ onStart }: { onStart: () => void }) {
   return (
-    <Card title="Suggested workout" icon={Sparkles} aside={<PlanTag />}>
+    <Card title="Suggested workout" icon={Sparkles}>
       <PlanHead meta={SUGGESTED_META}>
         <Link to="/workout" search={{ exercises: "true" }} className={cn(linkCls, "mt-3 text-[13.5px]")}>Exercise details<ChevronRight className="h-4 w-4" /></Link>
       </PlanHead>
