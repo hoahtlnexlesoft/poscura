@@ -498,23 +498,29 @@ function Compare({ r }: { r: NonNullable<Scenario["progress"]>["rows"][number] }
           <span className={cn("rounded-full border px-2.5 py-0.5", toneCls[levelTone[to]])}>{to}</span>
         </span>
       </div>
-      {/* logged pain: before → now score, with the level it means */}
-      {r.pains?.map((pn) => {
-        const Icon = pn.trend === "Better" ? TrendingUp : pn.trend === "Worse" ? TrendingDown : Minus;
-        const tone = pn.trend === "Better" ? "text-success" : pn.trend === "Worse" ? "text-warning" : "text-muted-foreground";
-        return (
-          <div key={pn.name} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[13px]">
-            <span className="whitespace-nowrap text-[12.5px] text-muted-foreground">{pn.name}</span>
-            <span className="ml-auto flex items-center gap-1.5 whitespace-nowrap tabular-nums">
-              <span className="text-muted-foreground/70">{pn.from}</span>
-              <ArrowRight className="h-3 w-3 text-muted-foreground/50" aria-label="to" />
-              <span><b className="font-semibold text-foreground">{pn.to}</b>{pn.level && <span className="text-muted-foreground">, {pn.level}</span>}</span>
-              <Icon className={cn("ml-0.5 h-3.5 w-3.5 self-center", tone)} aria-hidden />
-              <span className="sr-only">{pn.trend}</span>
-            </span>
-          </div>
-        );
-      })}
+      {/* logged pain, laid out like the time rows below: a small section label, then area · before → now, level chip, trend */}
+      {r.pains && r.pains.length > 0 && (
+        <div className="grid gap-2">
+          <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground/70">Pain you logged</span>
+          {r.pains.map((pn) => {
+            const Icon = pn.trend === "Better" ? TrendingUp : pn.trend === "Worse" ? TrendingDown : Minus;
+            const tone = pn.trend === "Better" ? "text-success" : pn.trend === "Worse" ? "text-warning" : "text-muted-foreground";
+            return (
+              <div key={pn.name} className="flex items-center justify-between gap-3 text-[13px]">
+                <span className="min-w-0 truncate text-foreground/85">{pn.name.replace(/\s+pain$/i, "")}</span>
+                <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap tabular-nums">
+                  <span className="text-muted-foreground/70">{pn.from}</span>
+                  <ArrowRight className="h-3 w-3 text-muted-foreground/50" aria-label="to" />
+                  <b className="font-semibold text-foreground">{pn.to}</b>
+                  {pn.level && <span className={cn("rounded-full border px-1.5 py-px text-[10.5px] font-semibold leading-tight", toneCls[levelTone[pn.level]])}>{pn.level}</span>}
+                  <Icon className={cn("h-3.5 w-3.5", tone)} aria-hidden />
+                  <span className="sr-only">{pn.trend}</span>
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )}
       {/* time in bad posture for the whole area */}
       {r.time && (() => {
         const t = r.time; const Icon = t.trend === "Better" ? TrendingUp : t.trend === "Worse" ? TrendingDown : Minus;
