@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SiteHero } from "@/components/SiteHero";
+import { LivePostureView } from "@/components/LivePostureView";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { BODY, BodyMap, Card, Gauge, band, StartPlanDialog } from "@/components/PostureSummary";
 import {
@@ -53,21 +54,27 @@ function Fresh() {
   const navigate = useNavigate();
   return (
     <div className="mx-auto w-full max-w-md space-y-4 fold:max-w-none land:grid land:grid-cols-2 hinge-split land:items-stretch land:gap-x-6 land:space-y-0">
-      {/* phones: welcome card (headline, Start monitoring), the hero visual on its own (no card, as on the open Duo), then How you feel.
+      {/* phones: welcome card led by the live camera picture (no phone frame), fading into the headline and Start monitoring, then How you feel.
           open foldables / desktop: words and actions on the left pane, the hero visual fills the right pane */}
       <div className="space-y-4 land:flex land:flex-col land:justify-center land:space-y-4">
         <section className="ps-rise relative overflow-hidden rounded-[28px] border border-white/[0.08] bg-gradient-to-br from-primary/[0.16] via-[#0b1322] to-secondary/[0.10] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] land:p-6">
           <div aria-hidden className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
           <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-primary/20 blur-3xl" />
           <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-secondary/[0.10] blur-3xl" />
+          {/* phones only: what Start monitoring opens, as the card's header, melting into the words below */}
+          <div aria-hidden inert className="relative -mx-5 -mt-5 mb-1 aspect-[5/4] overflow-hidden land:hidden">
+            <LivePostureView media timeLeft="" onEnd={() => {}} />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[34%] bg-gradient-to-b from-transparent via-[#0b1322]/70 to-[#0b1322]" />
+            <span className="absolute left-3 bottom-[34%] flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-[10.5px] font-semibold tracking-[0.12em] text-white/85 backdrop-blur-md">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-destructive" />LIVE
+            </span>
+          </div>
           <div className="relative">
             <h1 className="text-[24px] font-bold leading-tight tracking-tight land:text-[28px]">Your AI Personalized <span className="block w-fit bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg, var(--primary), var(--secondary))" }}>Posture Coach</span></h1>
             <p className="mt-1.5 max-w-[420px] text-[14px] leading-relaxed text-muted-foreground">Detect poor posture. Get personalized workouts. Build healthier habits every day.</p>
           </div>
           <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "relative mt-5 h-12 w-full text-[15px]")}><Video className="h-4 w-4" />Start monitoring</button>
         </section>
-        {/* phones only: the hero visual standing on its own between the welcome card and How you feel */}
-        <SiteHero className="ps-rise -my-1 aspect-[1/1] w-full land:hidden" />
         <Card title="How you feel" icon={HeartPulse}>
           <p className="text-[13.5px] text-muted-foreground">Already in pain? Tell us where, so your plan starts there.</p>
           <LogButton className="mt-3" />

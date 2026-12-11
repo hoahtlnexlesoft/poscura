@@ -16,6 +16,7 @@ const SHOTS: Record<Shot, { src: string; head: Pt; neck: Pt; torso: Pt; hip: Pt;
 };
 const shotFor = (key: string, level: string): Shot => (key === "shoulders" ? "adjust" : level === "poor" ? "poor" : "good");
 // framing in photo units: 9:16 portrait around the person; 4:3 for the open foldable
+const VB_MEDIA = "0 255 900 720"; // 5:4 card header (first login): the person and the angle labels, the coaching card above the head
 const VB_TALL = "205 230 630 1120", VB_WIDE = "0 380 900 675", VB_BACKDROP = "0 0 900 1600";
 
 /* ------------------------------------------------------------------------
@@ -181,8 +182,9 @@ function body(p: Pose) {
 /* ---------------- component ---------------- */
 export type LiveReading = { neck: number; shoulders: number; torso: number; level: Level; flags: Area[] };
 
-export function LivePostureView({ timeLeft, onEnd, onReading, frame }: { timeLeft: string; onEnd: () => void; onReading?: (r: LiveReading) => void;
-  /** fixed camera-frame size (e.g. the phone in the hero picture): skips fitting to the window */ frame?: { w: number; h: number } }) {
+export function LivePostureView({ timeLeft, onEnd, onReading, frame, media }: { timeLeft: string; onEnd: () => void; onReading?: (r: LiveReading) => void;
+  /** fixed camera-frame size (e.g. the phone in the hero picture): skips fitting to the window */ frame?: { w: number; h: number };
+  /** camera picture only (no status bar), filling its parent: the header of the first-login card */ media?: boolean }) {
   const statusRef = useRef<HTMLDivElement>(null);
   // gradients/filters get ids unique to this copy: with several copies on a page (hero, blurred backdrop) a shared id can resolve to a hidden one and leave skin and shirt unpainted
   const uid = "lp" + useId().replace(/[^a-zA-Z0-9]/g, "");
@@ -540,6 +542,18 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame }: { timeLef
             )}
           </g>
         </svg>
+  );
+
+  if (media) return (
+    <div className="absolute inset-0 overflow-hidden bg-[#070b14]">
+      <div className="absolute inset-0 transition-opacity duration-700" style={{ opacity: phase.level === "good" ? 0 : 1,
+        background: phase.level === "poor"
+          ? "radial-gradient(120% 80% at 60% 45%, color-mix(in oklab, var(--color-destructive) 26%, transparent), transparent 70%)"
+          : "radial-gradient(120% 80% at 60% 45%, color-mix(in oklab, var(--color-warning) 20%, transparent), transparent 70%)" }} />
+      {cloneElement(photoScene, { viewBox: VB_MEDIA, preserveAspectRatio: "xMidYMid slice" })}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#070b14]/75 to-transparent" />
+      {phase.banner && <div className="absolute inset-x-3 top-3"><CoachBanner key={phase.key} {...phase.banner} /></div>}
+    </div>
   );
 
   return (
