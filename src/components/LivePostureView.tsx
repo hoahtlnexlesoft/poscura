@@ -605,7 +605,7 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, stil
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[#04070d]/40" />
       <div
         className="@container relative aspect-[9/16] shadow-[0_0_0_1px_rgba(255,255,255,0.05),0_0_40px_rgba(0,0,0,0.55)] max-w-full overflow-hidden bg-[#070b14]"
-        style={box ? { width: box.w, height: box.h } : { width: "min(100%, calc(max(320px, 100dvh - 290px) * 9 / 16))" }}
+        style={box ? { width: box.w, height: box.h + (glassBar && !frame ? 76 : 0) } : { width: "min(100%, calc(max(320px, 100dvh - 290px) * 9 / 16))" }}
       >
         {/* state tint */}
         <div

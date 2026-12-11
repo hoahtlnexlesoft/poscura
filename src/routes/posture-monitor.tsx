@@ -176,7 +176,7 @@ function MobilePostureMonitor() {
           </div>
           </>
         ) : (
-          <LivePostureView timeLeft={`${mm}:${ss}`} onEnd={handleStop} />
+          <LivePostureView timeLeft={`${mm}:${ss}`} onEnd={handleStop} glassBar />
         )}
       </section>
 
