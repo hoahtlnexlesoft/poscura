@@ -27,6 +27,37 @@ function LevelPill({ level, className }: { level: Level; className?: string }) {
   );
 }
 
+/** the angle itself, drawn: a dashed upright line and the joint line leaning forward by `deg`, the gap filled in the level's colour */
+function AngleGlyph({ deg, color, size = 44 }: { deg: number; color: string; size?: number }) {
+  // drawn a little wider than the real angle so small angles still read as a lean
+  const a = (Math.min(deg * 1.6, 70) * Math.PI) / 180, px = 25, py = 33, L = 25, r = 15;
+  const tip = { x: px - L * Math.sin(a), y: py - L * Math.cos(a) };
+  const arc = { x: px - r * Math.sin(a), y: py - r * Math.cos(a) };
+  return (
+    <span className="relative grid shrink-0 place-items-center rounded-xl" style={{ width: size, height: size, background: `color-mix(in oklab, ${color} 13%, transparent)` }} aria-hidden>
+      <svg viewBox="0 0 40 40" width={size - 6} height={size - 6}>
+        <line x1={px} y1={py} x2={px} y2={py - L - 2} stroke="rgb(255 255 255 / 0.35)" strokeWidth={1.4} strokeDasharray="2.5 2.5" strokeLinecap="round" />
+        <path d={`M ${px} ${py} L ${px} ${py - r} A ${r} ${r} 0 0 0 ${arc.x.toFixed(2)} ${arc.y.toFixed(2)} Z`} fill={color} fillOpacity={0.35} />
+        <line x1={px} y1={py} x2={tip.x.toFixed(2)} y2={tip.y.toFixed(2)} stroke={color} strokeWidth={2.6} strokeLinecap="round" />
+        <circle cx={tip.x} cy={tip.y} r={2.6} fill={color} />
+        <circle cx={px} cy={py} r={3.2} fill="#0b1222" stroke={color} strokeWidth={2} />
+      </svg>
+    </span>
+  );
+}
+
+/** thin bar: how far the angle goes, in the level's colour (full bar = 40°) */
+function AngleBar({ deg, color }: { deg: number; color: string }) {
+  return (
+    <span className="relative block h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]" aria-hidden>
+      <span className="ps-grow absolute inset-y-0 left-0 rounded-full" style={{ width: `${Math.min(100, (deg / 40) * 100)}%`, background: `linear-gradient(90deg, color-mix(in oklab, ${color} 45%, transparent), ${color})` }} />
+    </span>
+  );
+}
+
+const toneVar = (level: Level) => `var(--color-${levelTone[level]})`;
+const degOf = (s: string) => parseFloat(s) || 0;
+
 function BodyPartDetail() {
   const goBack = useGoBack("/");
   const { part } = useParams({ from: "/body-part/$part" });
@@ -101,16 +132,20 @@ function BodyPartDetail() {
           <p className="-mt-1 mb-3 text-xs leading-relaxed text-muted-foreground">{session ? "Average angle in this check, compared with the one before" : "Average angle in your latest check, compared with the one before"}</p>
           <ul className="grid gap-2">
             {d.angles.map((a) => (
-              <li key={a.name} className="grid gap-1.5 rounded-xl border border-white/[0.06] bg-white/[0.03] px-3 py-2.5">
-                <div className="flex items-center justify-between gap-2"><b className="text-[14px] font-semibold">{a.name}</b><LevelPill level={a.level} className="h-6 px-2 text-[11px]" /></div>
-                <div className="flex items-center justify-between gap-2 text-[13px]">
-                  <span className="text-muted-foreground">Average angle</span>
-                  <span className="flex items-center gap-2 tabular-nums">
-                    <b className="font-semibold">{a.avg}</b>
-                    <span className={cn("inline-flex items-center gap-0.5 text-[12px] font-semibold", a.worse ? "text-destructive" : "text-success")}>
-                      {a.worse ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />}{a.delta}
+              <li key={a.name} className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.03] px-3 py-2.5">
+                <AngleGlyph deg={degOf(a.avg)} color={toneVar(a.level)} />
+                <div className="grid min-w-0 flex-1 gap-1.5">
+                  <div className="flex items-center justify-between gap-2"><b className="truncate text-[14px] font-semibold">{a.name}</b><LevelPill level={a.level} className="h-6 px-2 text-[11px]" /></div>
+                  <div className="flex items-center justify-between gap-2 text-[12.5px]">
+                    <span className="text-muted-foreground">Average angle</span>
+                    <span className="flex items-center gap-2 tabular-nums">
+                      <b className="text-[14px] font-semibold">{a.avg}</b>
+                      <span className={cn("inline-flex items-center gap-0.5 rounded-full px-1.5 py-px text-[11.5px] font-semibold", a.worse ? "bg-destructive/[0.12] text-destructive" : "bg-success/[0.12] text-success")}>
+                        {a.worse ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}{a.delta}
+                      </span>
                     </span>
-                  </span>
+                  </div>
+                  <AngleBar deg={degOf(a.avg)} color={toneVar(a.level)} />
                 </div>
               </li>
             ))}
@@ -122,12 +157,15 @@ function BodyPartDetail() {
           <Card title="Joints at serious moment" icon={TriangleAlert}>
             <ul className="divide-y divide-border">
               {d.overview.serious.map((m, k) => (
-                <li key={k} className="flex min-h-12 items-center gap-2.5 py-2">
-                  <span className="min-w-0 flex-1"><span className="block text-[14px]">{m.name}</span><span className="block truncate text-[11.5px] text-muted-foreground">{m.when}</span></span>
-                  <b className="shrink-0 text-[14px] font-semibold tabular-nums">{m.deg}</b>
-                  <span className={cn("inline-flex h-[22px] w-[66px] shrink-0 items-center justify-center gap-1 rounded-full text-[11px] font-semibold",
-                    m.label === "Poor" ? "bg-destructive/[0.14] text-destructive" : "bg-warning/[0.14] text-warning")}>
-                    {m.label === "Poor" ? <TriangleAlert className="h-3 w-3" /> : <Eye className="h-3 w-3" />}{m.label}
+                <li key={k} className="flex min-h-12 items-center gap-3 py-2">
+                  <AngleGlyph deg={degOf(m.deg)} color={m.label === "Poor" ? "var(--color-destructive)" : "var(--color-warning)"} size={38} />
+                  <span className="min-w-0 flex-1"><span className="block text-[14px]">{m.name}</span><span className="block text-[11.5px] leading-snug text-muted-foreground">{m.when}</span></span>
+                  <span className="grid shrink-0 justify-items-end gap-1">
+                    <b className="text-[15px] font-semibold leading-none tabular-nums">{m.deg}</b>
+                    <span className={cn("inline-flex h-5 items-center gap-1 rounded-full px-1.5 text-[10.5px] font-semibold",
+                      m.label === "Poor" ? "bg-destructive/[0.14] text-destructive" : "bg-warning/[0.14] text-warning")}>
+                      {m.label === "Poor" ? <TriangleAlert className="h-3 w-3" /> : <Eye className="h-3 w-3" />}{m.label}
+                    </span>
                   </span>
                 </li>
               ))}
