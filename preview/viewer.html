@@ -540,7 +540,9 @@
   // a fresh load gets its start-up options through the frame's name
   function immersive(path) {
     var sc = document.querySelector(".screen");
-    if (sc) sc.classList.toggle("immersive", String(path || "").split("?")[0] === "/login");
+    if (!sc) return;
+    var p0 = String(path || "").split("?")[0];
+    sc.classList.toggle("immersive", p0 === "/login");
   }
   function go(path, reload) {
     state.path = path; save(); markActive(path); immersive(path);
