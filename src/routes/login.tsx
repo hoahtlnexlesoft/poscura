@@ -72,7 +72,15 @@ function LoginPage() {
           {/* brand mark: the logo leads the screen, soft glow behind it */}
           <div className="relative flex flex-col items-center pt-[clamp(8px,4dvh,40px)]">
             <span className="relative grid h-[92px] w-[92px] place-items-center rounded-[28px] bg-gradient-to-b from-[#173a7a] to-[#0a1636] shadow-[0_0_0_1px_rgb(255_255_255/0.10)_inset,0_1px_0_rgb(255_255_255/0.18)_inset,0_22px_50px_-14px_rgb(31_139_255/0.75),0_0_70px_-10px_rgb(31_139_255/0.55)]">
-              <img src={logo} alt="" className="h-[60px] w-[60px] drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]" />
+              {/* outer halo */}
+              <span aria-hidden className="absolute -inset-3 -z-10 rounded-[36px] bg-primary/25 blur-2xl" />
+              {/* glossy top light and a soft streak that sweeps across */}
+              <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[28px]">
+                <span className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/[0.22] to-transparent" />
+                <span className="absolute -left-1/2 -top-1/4 h-[150%] w-1/3 rotate-[25deg] bg-gradient-to-r from-transparent via-white/[0.18] to-transparent" />
+                <span className="lg-sheen absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+              </span>
+              <img src={logo} alt="" className="relative h-[60px] w-[60px] drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]" />
             </span>
             <span className="mt-4 pl-[0.4em] text-[13px] font-semibold tracking-[0.4em] text-foreground/85">POSCURA</span>
           </div>
@@ -167,23 +175,30 @@ function LoginPage() {
   );
 }
 
-/* two soft light arcs sweeping across the corners (decorative) */
+/* big glowing curves: a sphere edge sweeping in from the top right behind the logo, and a wave rising across the bottom (decorative) */
 function LightArcs() {
   return (
     <svg viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
       <defs>
-        <linearGradient id="lg-arc-a" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stopColor="#1f8bff" stopOpacity="0" /><stop offset="0.65" stopColor="#3d9bff" stopOpacity="0.55" /><stop offset="1" stopColor="#8fd0ff" stopOpacity="0.9" /></linearGradient>
-        <linearGradient id="lg-arc-b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#1f8bff" stopOpacity="0" /><stop offset="0.6" stopColor="#3d9bff" stopOpacity="0.5" /><stop offset="1" stopColor="#7cc6ff" stopOpacity="0.85" /></linearGradient>
-        <filter id="lg-arc-blur"><feGaussianBlur stdDeviation="6" /></filter>
+        <linearGradient id="lg-fill-top" x1="1" y1="0" x2="0.2" y2="0.6"><stop offset="0" stopColor="#2b6fe8" stopOpacity="0.55" /><stop offset="0.55" stopColor="#163f9c" stopOpacity="0.28" /><stop offset="1" stopColor="#0b1d4d" stopOpacity="0" /></linearGradient>
+        <linearGradient id="lg-fill-mid" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1e56c8" stopOpacity="0.35" /><stop offset="1" stopColor="#0b1d4d" stopOpacity="0" /></linearGradient>
+        <linearGradient id="lg-fill-bot" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2563eb" stopOpacity="0.45" /><stop offset="1" stopColor="#0a1a44" stopOpacity="0.1" /></linearGradient>
+        <linearGradient id="lg-rim-top" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#bfe3ff" /><stop offset="0.45" stopColor="#5aa8ff" /><stop offset="1" stopColor="#3d8bff" stopOpacity="0" /></linearGradient>
+        <linearGradient id="lg-rim-bot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#3d8bff" stopOpacity="0" /><stop offset="0.55" stopColor="#5aa8ff" stopOpacity="0.8" /><stop offset="1" stopColor="#cfeaff" /></linearGradient>
+        <filter id="lg-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5" /></filter>
       </defs>
-      {/* top right */}
-      <path d="M 60 300 C 170 260, 300 170, 420 40" fill="none" stroke="url(#lg-arc-a)" strokeWidth="10" filter="url(#lg-arc-blur)" />
-      <path d="M 60 300 C 170 260, 300 170, 420 40" fill="none" stroke="url(#lg-arc-a)" strokeWidth="1.4" />
-      <path d="M 0 360 C 140 330, 300 240, 420 150 L 420 0 L 0 0 Z" fill="#1f8bff" fillOpacity="0.035" />
-      {/* bottom */}
-      <path d="M -20 905 C 120 880, 260 835, 420 790" fill="none" stroke="url(#lg-arc-b)" strokeWidth="10" filter="url(#lg-arc-blur)" />
-      <path d="M -20 905 C 120 880, 260 835, 420 790" fill="none" stroke="url(#lg-arc-b)" strokeWidth="1.4" />
-      <path d="M -20 905 C 120 880, 260 835, 420 790 L 420 960 L -20 960 Z" fill="#1f8bff" fillOpacity="0.05" />
+      {/* top: outer sphere edge */}
+      <path d="M 400 50 C 330 120, 230 175, 120 205 C 70 218, 30 232, 0 250 L 0 0 L 400 0 Z" fill="url(#lg-fill-top)" />
+      <path d="M 400 50 C 330 120, 230 175, 120 205 C 70 218, 30 232, 0 250" fill="none" stroke="url(#lg-rim-top)" strokeWidth="7" filter="url(#lg-glow)" opacity="0.9" />
+      <path d="M 400 50 C 330 120, 230 175, 120 205 C 70 218, 30 232, 0 250" fill="none" stroke="url(#lg-rim-top)" strokeWidth="1.6" />
+      {/* top: inner band */}
+      <path d="M 400 150 C 320 175, 250 230, 190 300 C 140 360, 70 400, 0 420 L 0 250 C 30 232, 70 218, 120 205 C 230 175, 330 120, 400 50 Z" fill="url(#lg-fill-mid)" />
+      <path d="M 400 150 C 320 175, 250 230, 190 300 C 140 360, 70 400, 0 420" fill="none" stroke="url(#lg-rim-top)" strokeWidth="1" opacity="0.25" />
+      {/* bottom wave */}
+      <path d="M 0 850 C 110 862, 220 812, 300 782 C 340 767, 375 760, 400 757 L 400 920 L 0 920 Z" fill="url(#lg-fill-bot)" />
+      <path d="M 0 850 C 110 862, 220 812, 300 782 C 340 767, 375 760, 400 757" fill="none" stroke="url(#lg-rim-bot)" strokeWidth="7" filter="url(#lg-glow)" opacity="0.85" />
+      <path d="M 0 850 C 110 862, 220 812, 300 782 C 340 767, 375 760, 400 757" fill="none" stroke="url(#lg-rim-bot)" strokeWidth="1.6" />
+      <path d="M 90 900 C 180 872, 280 838, 400 815" fill="none" stroke="url(#lg-rim-bot)" strokeWidth="1" opacity="0.4" />
     </svg>
   );
 }
