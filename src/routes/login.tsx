@@ -71,16 +71,17 @@ function LoginPage() {
           <div aria-hidden className="pointer-events-none absolute left-1/2 top-[38%] h-[260px] w-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.16] blur-[70px]" />
           {/* brand mark: the logo leads the screen, soft glow behind it */}
           <div className="relative flex flex-col items-center pt-[clamp(8px,4dvh,40px)]">
-            <span className="relative grid h-[92px] w-[92px] place-items-center rounded-[28px] bg-gradient-to-b from-[#173a7a] to-[#0a1636] shadow-[0_0_0_1px_rgb(255_255_255/0.10)_inset,0_1px_0_rgb(255_255_255/0.18)_inset,0_22px_50px_-14px_rgb(31_139_255/0.75),0_0_70px_-10px_rgb(31_139_255/0.55)]">
-              {/* outer halo */}
-              <span aria-hidden className="absolute -inset-3 -z-10 rounded-[36px] bg-primary/25 blur-2xl" />
-              {/* glossy top light and a soft streak that sweeps across */}
-              <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[28px]">
-                <span className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/[0.22] to-transparent" />
-                <span className="absolute -left-1/2 -top-1/4 h-[150%] w-1/3 rotate-[25deg] bg-gradient-to-r from-transparent via-white/[0.18] to-transparent" />
-                <span className="lg-sheen absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+            {/* app-icon tile: a glowing blue rim that flares out around it */}
+            <span className="relative rounded-[30px] bg-gradient-to-b from-[#9ad4ff] via-[#2f7dff] to-[#1a4fd6] p-[1.5px] shadow-[0_0_0_1px_rgb(90_160_255/0.25),0_0_22px_2px_rgb(56_140_255/0.55),0_0_60px_6px_rgb(31_110_255/0.35),0_24px_50px_-16px_rgb(0_0_0/0.8)]">
+              <span className="relative grid h-[92px] w-[92px] place-items-center overflow-hidden rounded-[28.5px] bg-gradient-to-b from-[#16408a] via-[#0e2a63] to-[#0a1636]">
+                {/* glossy top light and a soft streak that sweeps across */}
+                <span aria-hidden className="pointer-events-none absolute inset-0">
+                  <span className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/[0.20] to-transparent" />
+                  <span className="absolute inset-x-3 bottom-0 h-1/3 rounded-full bg-primary/30 blur-xl" />
+                  <span className="lg-sheen absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+                </span>
+                <img src={logo} alt="" className="relative h-[60px] w-[60px] drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]" />
               </span>
-              <img src={logo} alt="" className="relative h-[60px] w-[60px] drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]" />
             </span>
             <span className="mt-4 pl-[0.4em] text-[13px] font-semibold tracking-[0.4em] text-foreground/85">POSCURA</span>
           </div>
