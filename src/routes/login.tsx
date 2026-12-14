@@ -60,8 +60,8 @@ function LoginPage() {
         <div aria-hidden className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgb(255_255_255/0.035)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.035)_1px,transparent_1px)] [background-size:32px_32px] [mask-image:radial-gradient(ellipse_at_50%_45%,black_25%,transparent_75%)]" />
         <div aria-hidden className="lg-breathe pointer-events-none absolute left-1/2 top-[45%] h-[460px] w-[460px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.08] blur-[110px]" />
         <div aria-hidden className="pointer-events-none absolute -bottom-32 -right-24 h-[340px] w-[340px] rounded-full bg-secondary/[0.05] blur-[100px]" />
-        <div className="relative flex min-h-0 flex-1 items-center py-6"><SiteHero className="aspect-square max-h-[min(66dvh,560px)] w-full" /></div>
-        <p className="relative max-w-[440px] px-10 pb-9 text-[12px] leading-relaxed text-muted-foreground">
+        <div className="relative flex min-h-0 flex-1 items-center pb-2 pt-6"><SiteHero className="w-full self-stretch" /></div>
+        <p className="relative max-w-[440px] px-10 pb-7 text-[12px] leading-relaxed text-muted-foreground">
           For wellness and habit awareness only. Based on <span className="text-foreground/80">MediaPipe Pose</span> and <span className="text-foreground/80">Digital Photogrammetry</span> research.
         </p>
       </aside>

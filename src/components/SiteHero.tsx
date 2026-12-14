@@ -28,8 +28,8 @@ export function SiteHero({ className, glow = true }: { className?: string; glow?
     if (!el) return;
     const fit = () => {
       const { width, height } = el.getBoundingClientRect();
-      const s = Math.min((height * 0.94) / (PHONE_H + BEZEL * 2), (width * 0.62) / (PHONE_W + BEZEL * 2));
-      if (s > 0) setScale(s);
+      const s = Math.min((height * 0.96) / (PHONE_H + BEZEL * 2), (width * 0.8) / (PHONE_W + BEZEL * 2));
+      if (s > 0) setScale(Math.min(s, 1.15)); // big on foldables, not oversized on desktops
     };
     fit();
     const ro = new ResizeObserver(fit);
