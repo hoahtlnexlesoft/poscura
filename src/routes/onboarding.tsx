@@ -12,14 +12,18 @@ export const Route = createFileRoute("/onboarding")({ component: OnboardingPage 
 type Gender = "female" | "male" | "others";
 type Duration = "30" | "60" | "custom";
 
+// one card per step; the side stepper uses the cards' own titles and hints
 const STEPS = [
-  { title: "Your profile", hint: "Basics that shape your plan" },
-  { title: "Tracking preferences", hint: "How you'd like to be monitored" },
+  { title: "About you", hint: "Basics that shape your plan" },
+  { title: "Your work day", hint: "Helps us tune alerts to how long you sit." },
+  { title: "Monitoring duration", hint: "How you'd like to be monitored" },
+  { title: "Current postural status", hint: "Any recent stiffness or pain in your neck, back or shoulders?" },
 ];
+type Step = 1 | 2 | 3 | 4;
 
 function OnboardingPage() {
   const navigate = useNavigate();
-  const [step, setStep] = useState<1 | 2>(1);
+  const [step, setStep] = useState<Step>(1);
 
   // Step 1
   const [firstName, setFirstName] = useState("");
@@ -39,8 +43,8 @@ function OnboardingPage() {
   const [referral, setReferral] = useState("");
 
   const next = () => {
-    if (step === 1) {
-      setStep(2);
+    if (step < 4) {
+      setStep((step + 1) as Step);
       window.scrollTo({ top: 0 });
     } else navigate({ to: "/posture-monitor" });
   };
@@ -63,34 +67,34 @@ function OnboardingPage() {
             <LogoTile />
             <span className="text-[15px] font-semibold tracking-tight">Poscura</span>
           </div>
-          <span className="rounded-full bg-white/[0.05] px-2.5 py-1 text-[11.5px] font-semibold text-foreground/80 ring-1 ring-inset ring-white/[0.08] fold:hidden">Step {step} of 2</span>
+          <span className="rounded-full bg-white/[0.05] px-2.5 py-1 text-[11.5px] font-semibold text-foreground/80 ring-1 ring-inset ring-white/[0.08] fold:hidden">Step {step} of 4</span>
         </div>
 
         {/* progress (phone) */}
-        <div className="mt-4 grid grid-cols-2 gap-1.5 fold:hidden">
-          {[1, 2].map((n) => (
+        <div className="mt-4 grid grid-cols-4 gap-1.5 fold:hidden">
+          {[1, 2, 3, 4].map((n) => (
             <span key={n} className={cn("h-1.5 rounded-full transition-colors", n <= step ? "bg-gradient-to-r from-primary to-secondary shadow-[0_0_12px_-2px_var(--color-primary)]" : "bg-white/[0.07]")} />
           ))}
         </div>
 
         <h1 className="relative mt-6 text-[28px] font-bold leading-tight tracking-tight fold:mt-10 fold:text-[34px] fold:leading-[1.1]">
-          {step === 1 ? (
+          {step <= 2 ? (
             <>Welcome to <span className="bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg, var(--primary), var(--secondary))" }}>Poscura</span></>
           ) : (
             "Tracking preferences"
           )}
         </h1>
         <p className="relative mt-1.5 text-sm leading-relaxed text-muted-foreground fold:mt-3 fold:text-[14.5px]">
-          {step === 1 ? "Let's set up your profile to personalise your posture plan." : "Tell us how you'd like to track your posture."}
+          {step <= 2 ? "Let's set up your profile to personalise your posture plan." : "Tell us how you'd like to track your posture."}
         </p>
 
         {/* progress + stepper (foldable) */}
         <div className="relative mt-8 hidden fold:mt-10 fold:block">
           <div className="mb-2 flex items-center justify-between text-[12px] font-medium text-muted-foreground">
-            <span>Step {step} of 2</span>
+            <span>Step {step} of 4</span>
           </div>
           <div className="h-1 overflow-hidden rounded-full bg-white/[0.06]">
-            <span className="block h-full rounded-full bg-gradient-to-r from-primary to-secondary shadow-[0_0_12px_-2px_var(--color-primary)] transition-[width] duration-500" style={{ width: `${step * 50}%` }} />
+            <span className="block h-full rounded-full bg-gradient-to-r from-primary to-secondary shadow-[0_0_12px_-2px_var(--color-primary)] transition-[width] duration-500" style={{ width: `${step * 25}%` }} />
           </div>
         </div>
         <ol className="relative mt-6 hidden fold:block">
@@ -102,7 +106,7 @@ function OnboardingPage() {
                 <button
                   type="button"
                   disabled={n > step}
-                  onClick={() => setStep(n as 1 | 2)}
+                  onClick={() => setStep(n as Step)}
                   className="group flex w-full items-start gap-3.5 text-left disabled:cursor-default"
                 >
                   <span
@@ -127,8 +131,8 @@ function OnboardingPage() {
 
       {/* ---------- form ---------- */}
       <div className="mt-6 space-y-3 fold:mt-0">
-        {step === 1 ? (
-          <>
+        <div key={step} className="ps-rise space-y-3">
+        {step === 1 && (<>
             <Card title="About you" icon={UserRound}>
               <div className="grid grid-cols-2 gap-3">
                 <Field label="First name" required>
@@ -154,6 +158,8 @@ function OnboardingPage() {
               </div>
             </Card>
 
+        </>)}
+        {step === 2 && (<>
             <Card title="Your work day" icon={Briefcase} hint="Helps us tune alerts to how long you sit.">
               <Field label="Occupation">
                 <Chips value={occupation} onChange={setOccupation} options={["Office Worker", "Student", "Driver", "Healthcare", "Other"]} min={150}
@@ -168,9 +174,8 @@ function OnboardingPage() {
                   icons={{ "Under 20 h": Clock3, "20–40 h": Clock6, "40+ h": Clock9 }} />
               </Field>
             </Card>
-          </>
-        ) : (
-          <>
+        </>)}
+        {step === 3 && (<>
             <Card title="Monitoring duration" icon={Timer}>
               <div className="grid grid-cols-3 gap-2">
                 {([
@@ -210,6 +215,8 @@ function OnboardingPage() {
               )}
             </Card>
 
+        </>)}
+        {step === 4 && (<>
             <Card title="Current postural status" icon={Activity} hint="Any recent stiffness or pain in your neck, back or shoulders?">
               <textarea
                 value={status}
@@ -233,16 +240,16 @@ function OnboardingPage() {
                 </div>
               </div>
             </div>
-          </>
-        )}
+        </>)}
+        </div>
 
         {/* actions: floats over a soft fade, full width of the form */}
         <div data-ob-footer className="fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-background via-background/90 to-transparent px-4 pb-4 pt-8 fold:sticky fold:inset-x-auto fold:mt-2 fold:!px-0 fold:pb-4 fold:pt-8">
           <div className="flex w-full gap-3">
-            {step === 2 && (
+            {step > 1 && (
               <button
                 type="button"
-                onClick={() => setStep(1)}
+                onClick={() => { setStep((step - 1) as Step); window.scrollTo({ top: 0 }); }}
                 className="flex h-[52px] items-center justify-center gap-1.5 rounded-full bg-white/[0.04] px-5 text-sm font-medium text-muted-foreground ring-1 ring-inset ring-white/10 transition hover:bg-white/[0.07] hover:text-foreground"
               >
                 <ArrowLeft className="h-4 w-4" /> Back
@@ -254,7 +261,7 @@ function OnboardingPage() {
               className="group relative flex h-[52px] min-w-0 flex-1 items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-[#4fb8ff] via-primary to-[#1a5cff] px-6 text-[15.5px] font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_16px_36px_-12px_rgb(31_139_255/0.85)] transition hover:brightness-110 active:scale-[0.98]"
             >
               <span aria-hidden className="lg-sheen pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent" />
-              {step === 1 ? "Continue" : "Start Posture Monitor"} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              {step < 4 ? "Continue" : "Start Posture Monitor"} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </button>
           </div>
         </div>
