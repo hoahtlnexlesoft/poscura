@@ -49,10 +49,10 @@ function LoginPage() {
       </div>
 
       {/* wide screens: the same light and curves, framed to the form pane */}
-      <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 hidden w-[calc(100%-50vw)] overflow-hidden land:block">
+      <div aria-hidden className="pointer-events-none fixed inset-y-0 left-[50vw] right-0 hidden overflow-hidden land:block">
         <div className="lg-breathe absolute -right-24 -top-32 h-[420px] w-[420px] rounded-full bg-primary/[0.22] blur-[110px]" />
         <div className="lg-breathe absolute -bottom-40 -left-24 h-[380px] w-[380px] rounded-full bg-primary/[0.16] blur-[120px]" style={{ animationDelay: "-3s" }} />
-        <LightArcs stretch />
+        <WideArcs />
       </div>
 
       {/* wide screens: a full-height brand pane, edge to edge, ending at the hinge / middle */}
@@ -172,11 +172,11 @@ function LoginPage() {
 }
 
 /* big glowing curves: a sphere edge sweeping in from the top right behind the logo, and a wave rising across the bottom (decorative) */
-function LightArcs({ stretch }: { stretch?: boolean }) {
+function LightArcs() {
   // ids are per instance: the phone copy is display:none on wide screens, and a gradient defined there would not paint
   const k = useId().replace(/:/g, "");
   return (
-    <svg viewBox="0 0 400 860" preserveAspectRatio={stretch ? "none" : "xMidYMid slice"} className="absolute inset-0 h-full w-full">
+    <svg viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
       <defs>
         <linearGradient id={`lg-fill-top-${k}`} x1="1" y1="0" x2="0.2" y2="0.6"><stop offset="0" stopColor="#2b6fe8" stopOpacity="0.55" /><stop offset="0.55" stopColor="#163f9c" stopOpacity="0.28" /><stop offset="1" stopColor="#0b1d4d" stopOpacity="0" /></linearGradient>
         <linearGradient id={`lg-fill-mid-${k}`} x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1e56c8" stopOpacity="0.35" /><stop offset="1" stopColor="#0b1d4d" stopOpacity="0" /></linearGradient>
@@ -193,12 +193,36 @@ function LightArcs({ stretch }: { stretch?: boolean }) {
       <path d="M 400 150 C 320 175, 250 230, 190 300 C 140 360, 70 400, 0 420 L 0 250 C 30 232, 70 218, 120 205 C 230 175, 330 120, 400 50 Z" fill={`url(#lg-fill-mid-${k})`} />
       <path d="M 400 150 C 320 175, 250 230, 190 300 C 140 360, 70 400, 0 420" fill="none" stroke={`url(#lg-rim-top-${k})`} strokeWidth="1" opacity="0.25" />
       {/* bottom wave (lower on the short form pane of wide screens) */}
-      <g transform={stretch ? "translate(0 50)" : undefined}>
+      <g>
       <path d="M 0 850 C 110 862, 220 812, 300 782 C 340 767, 375 760, 400 757 L 400 920 L 0 920 Z" fill={`url(#lg-fill-bot-${k})`} />
       <path d="M 0 850 C 110 862, 220 812, 300 782 C 340 767, 375 760, 400 757" fill="none" stroke={`url(#lg-rim-bot-${k})`} strokeWidth="7" filter={`url(#lg-glow-${k})`} opacity="0.85" />
       <path d="M 0 850 C 110 862, 220 812, 300 782 C 340 767, 375 760, 400 757" fill="none" stroke={`url(#lg-rim-bot-${k})`} strokeWidth="1.6" />
       <path d="M 90 900 C 180 872, 280 838, 400 815" fill="none" stroke={`url(#lg-rim-bot-${k})`} strokeWidth="1" opacity="0.4" />
       </g>
+    </svg>
+  );
+}
+
+/* wide screens: the same curves, kept to the corners of the form pane so they never cross the form */
+function WideArcs() {
+  const k = useId().replace(/:/g, "");
+  const top = "M 600 250 C 540 170, 450 80, 330 0", inner = "M 600 360 C 520 260, 450 130, 400 0", bot = "M 220 800 C 350 785, 480 762, 600 735";
+  return (
+    <svg viewBox="0 0 600 800" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+      <defs>
+        <linearGradient id={`wa-fill-${k}`} x1="1" y1="0" x2="0.3" y2="0.5"><stop offset="0" stopColor="#2b6fe8" stopOpacity="0.5" /><stop offset="1" stopColor="#0b1d4d" stopOpacity="0" /></linearGradient>
+        <linearGradient id={`wa-rim-${k}`} x1="1" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#bfe3ff" /><stop offset="0.5" stopColor="#5aa8ff" /><stop offset="1" stopColor="#3d8bff" stopOpacity="0" /></linearGradient>
+        <linearGradient id={`wa-rimb-${k}`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#3d8bff" stopOpacity="0" /><stop offset="0.6" stopColor="#5aa8ff" stopOpacity="0.8" /><stop offset="1" stopColor="#cfeaff" /></linearGradient>
+        <linearGradient id={`wa-fillb-${k}`} x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2563eb" stopOpacity="0.4" /><stop offset="1" stopColor="#0a1a44" stopOpacity="0.05" /></linearGradient>
+        <filter id={`wa-glow-${k}`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5" /></filter>
+      </defs>
+      <path d={`${top} L 600 0 Z`} fill={`url(#wa-fill-${k})`} />
+      <path d={top} fill="none" stroke={`url(#wa-rim-${k})`} strokeWidth="7" filter={`url(#wa-glow-${k})`} opacity="0.85" />
+      <path d={top} fill="none" stroke={`url(#wa-rim-${k})`} strokeWidth="1.6" />
+      <path d={inner} fill="none" stroke={`url(#wa-rim-${k})`} strokeWidth="1" opacity="0.35" />
+      <path d={`${bot} L 600 800 Z`} fill={`url(#wa-fillb-${k})`} />
+      <path d={bot} fill="none" stroke={`url(#wa-rimb-${k})`} strokeWidth="7" filter={`url(#wa-glow-${k})`} opacity="0.8" />
+      <path d={bot} fill="none" stroke={`url(#wa-rimb-${k})`} strokeWidth="1.6" />
     </svg>
   );
 }
