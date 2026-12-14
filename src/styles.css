@@ -24,6 +24,11 @@
   &:where(html[data-desktop], html[data-desktop] *) { @slot; }
 }
 
+/* Short phones (iPhone SE and similar): tighter vertical spacing so a screen fits without scrolling */
+@custom-variant short {
+  @media (max-height: 740px) and (max-width: 599px) { @slot; }
+}
+
 @custom-variant dark (&:is(.dark *));
 
 /* Open foldables in landscape: the left column ends exactly at the hinge, the right one takes the rest
