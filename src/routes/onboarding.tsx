@@ -1,7 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Activity, ArrowLeft, ArrowRight, Briefcase, Calendar as CalendarIcon, Car, Check, Gift, GraduationCap, Minus, MoreHorizontal, Plus, Stethoscope, Timer, UserRound } from "lucide-react";
+import { Activity, ArrowLeft, ArrowRight, Briefcase, Calendar as CalendarIcon, Car, Check, Gift, GraduationCap, Minus, Clock3, Clock6, Clock9, Leaf, Mars, MoreHorizontal, NonBinary, Sprout, TreeDeciduous, Trees, Plus, Ruler, Stethoscope, Timer, UserRound, Venus, Weight } from "lucide-react";
 import { LightArcs } from "@/components/LightArcs";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import logo from "@/assets/poscura-logo.png";
 import { cn } from "@/lib/utils";
 
@@ -137,25 +139,17 @@ function OnboardingPage() {
                 </Field>
               </div>
               <Field label="Gender">
-                <Segmented value={gender} onChange={(v) => setGender(v as Gender)} options={[["female", "Female"], ["male", "Male"], ["others", "Others"]]} />
+                <Segmented value={gender} onChange={(v) => setGender(v as Gender)} options={[["female", "Female", Venus], ["male", "Male", Mars], ["others", "Others", NonBinary]]} />
               </Field>
               <Field label="Date of birth">
-                <div className="relative">
-                  <input
-                    type="date"
-                    value={dob}
-                    onChange={(e) => setDob(e.target.value)}
-                    className={cn(inputCls, "pr-10 [color-scheme:dark] [&::-webkit-calendar-picker-indicator]:opacity-0")}
-                  />
-                  <CalendarIcon className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                </div>
+                <DobField value={dob} onChange={setDob} />
               </Field>
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Height">
-                  <TextInput value={height} onChange={setHeight} placeholder={"5' 7\""} unit="ft-in" />
+                  <TextInput value={height} onChange={setHeight} placeholder={"5' 7\""} unit="ft-in" icon={Ruler} />
                 </Field>
                 <Field label="Weight">
-                  <TextInput value={weight} onChange={setWeight} placeholder="65" unit="kg" inputMode="decimal" />
+                  <TextInput value={weight} onChange={setWeight} placeholder="65" unit="kg" inputMode="decimal" icon={Weight} />
                 </Field>
               </div>
             </Card>
@@ -166,10 +160,12 @@ function OnboardingPage() {
                   icons={{ "Office Worker": Briefcase, Student: GraduationCap, Driver: Car, Healthcare: Stethoscope, Other: MoreHorizontal }} />
               </Field>
               <Field label="Years in role">
-                <Chips value={years} onChange={setYears} options={["Under 1 year", "1–3 years", "3–5 years", "5+ years"]} min={110} />
+                <Chips value={years} onChange={setYears} options={["Under 1 year", "1–3 years", "3–5 years", "5+ years"]} min={110}
+                  icons={{ "Under 1 year": Sprout, "1–3 years": Leaf, "3–5 years": TreeDeciduous, "5+ years": Trees }} />
               </Field>
               <Field label="Hours seated per week">
-                <Chips value={hoursPerWeek} onChange={setHoursPerWeek} options={["Under 20 h", "20–40 h", "40+ h"]} min={92} />
+                <Chips value={hoursPerWeek} onChange={setHoursPerWeek} options={["Under 20 h", "20–40 h", "40+ h"]} min={84}
+                  icons={{ "Under 20 h": Clock3, "20–40 h": Clock6, "40+ h": Clock9 }} />
               </Field>
             </Card>
           </>
@@ -289,6 +285,37 @@ function Card({ title, hint, icon: Icon, children }: { title: string; hint?: str
   );
 }
 
+/* date of birth: tapping anywhere on the field opens a calendar (month and year dropdowns for quick jumps) */
+function DobField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const date = value ? new Date(value + "T00:00:00") : undefined;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const shown = date ? `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}` : "";
+  const today = new Date();
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button type="button" aria-label="Date of birth" className={cn(inputCls, "items-center justify-between text-left", open && "border-primary/60 bg-primary/[0.06] ring-4 ring-primary/10")}>
+          <span className={cn("tabular-nums", !shown && "text-muted-foreground/60")}>{shown || "dd/mm/yyyy"}</span>
+          <CalendarIcon className={cn("h-4 w-4 shrink-0", open ? "text-primary" : "text-muted-foreground")} />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" sideOffset={8} className="w-auto rounded-2xl border-white/[0.08] bg-[#121a2b] p-2 shadow-[0_24px_60px_-16px_rgba(0,0,0,0.85)]">
+        <Calendar
+          mode="single"
+          captionLayout="dropdown"
+          selected={date}
+          defaultMonth={date ?? new Date(today.getFullYear() - 30, today.getMonth(), 1)}
+          startMonth={new Date(today.getFullYear() - 100, 0)}
+          endMonth={today}
+          disabled={{ after: today }}
+          onSelect={(d) => { if (d) { onChange(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`); setOpen(false); } }}
+        />
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 /* the app icon as a small glowing tile (same look as Sign in) */
 function LogoTile() {
   return (
@@ -312,28 +339,30 @@ function Field({ label, required, children }: { label: string; required?: boolea
   );
 }
 
-function TextInput({ value, onChange, placeholder, unit, inputMode }: { value: string; onChange: (v: string) => void; placeholder?: string; unit?: string; inputMode?: "decimal" }) {
+function TextInput({ value, onChange, placeholder, unit, inputMode, icon: Icon }: { value: string; onChange: (v: string) => void; placeholder?: string; unit?: string; inputMode?: "decimal"; icon?: typeof Timer }) {
   return (
-    <div className="relative">
-      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} inputMode={inputMode} className={cn(inputCls, unit && "pr-12")} />
+    <div className="group relative">
+      {Icon && <Icon className="pointer-events-none absolute left-3.5 top-1/2 h-[17px] w-[17px] -translate-y-1/2 text-muted-foreground/80 transition-colors group-focus-within:text-primary" />}
+      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} inputMode={inputMode} className={cn(inputCls, unit && "pr-12", Icon && "pl-10")} />
       {unit && <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">{unit}</span>}
     </div>
   );
 }
 
-function Segmented({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: [string, string][] }) {
+function Segmented({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: [string, string, (typeof Timer)?][] }) {
   return (
     <div className="grid grid-cols-3 gap-1 rounded-2xl bg-white/[0.03] p-1 ring-1 ring-inset ring-white/[0.06]">
-      {options.map(([id, label]) => (
+      {options.map(([id, label, Icon]) => (
         <button
           key={id}
           type="button"
           onClick={() => onChange(id)}
           className={cn(
-            "h-10 rounded-xl text-sm font-medium transition",
+            "flex h-10 items-center justify-center gap-1.5 rounded-xl text-sm font-medium transition",
             value === id ? "bg-primary/[0.16] text-foreground ring-1 ring-inset ring-primary/50 shadow-[0_6px_16px_-8px_var(--color-primary)]" : "text-muted-foreground hover:text-foreground",
           )}
         >
+          {Icon && <Icon className={cn("h-4 w-4 shrink-0", value === id ? "text-primary" : "text-muted-foreground/80")} />}
           {label}
         </button>
       ))}
