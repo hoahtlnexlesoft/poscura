@@ -43,8 +43,8 @@ function LoginPage() {
     <div className="relative min-h-[calc(100dvh-2rem)] land:-m-4 land:grid land:h-[100dvh] land:min-h-0 land:grid-cols-[50vw_minmax(0,1fr)]">
       {/* ambient light (every device; on wide screens it shows behind the form pane): deep navy with two sweeping light arcs, top right and bottom */}
       <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden land:hidden">
-        <div className="lg-breathe absolute -right-24 -top-32 h-[420px] w-[420px] rounded-full bg-primary/[0.22] blur-[110px]" />
-        <div className="lg-breathe absolute -bottom-40 -left-24 h-[380px] w-[380px] rounded-full bg-primary/[0.16] blur-[120px]" style={{ animationDelay: "-3s" }} />
+        <div className="lg-breathe absolute -right-24 -top-32 h-[420px] w-[420px] rounded-full bg-primary/[0.09] blur-[110px]" />
+        <div className="lg-breathe absolute -bottom-40 -left-24 h-[380px] w-[380px] rounded-full bg-primary/[0.06] blur-[120px]" style={{ animationDelay: "-3s" }} />
         <LightArcs />
       </div>
 
@@ -178,9 +178,9 @@ function LightArcs() {
   return (
     <svg viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
       <defs>
-        <linearGradient id={`lg-fill-top-${k}`} x1="1" y1="0" x2="0.2" y2="0.6"><stop offset="0" stopColor="#2b6fe8" stopOpacity="0.55" /><stop offset="0.55" stopColor="#163f9c" stopOpacity="0.28" /><stop offset="1" stopColor="#0b1d4d" stopOpacity="0" /></linearGradient>
-        <linearGradient id={`lg-fill-mid-${k}`} x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1e56c8" stopOpacity="0.35" /><stop offset="1" stopColor="#0b1d4d" stopOpacity="0" /></linearGradient>
-        <linearGradient id={`lg-fill-bot-${k}`} x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2563eb" stopOpacity="0.45" /><stop offset="1" stopColor="#0a1a44" stopOpacity="0.1" /></linearGradient>
+        <linearGradient id={`lg-fill-top-${k}`} x1="1" y1="0" x2="0.2" y2="0.6"><stop offset="0" stopColor="#2b6fe8" stopOpacity="0.22" /><stop offset="0.55" stopColor="#163f9c" stopOpacity="0.1" /><stop offset="1" stopColor="#0b1d4d" stopOpacity="0" /></linearGradient>
+        <linearGradient id={`lg-fill-mid-${k}`} x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1e56c8" stopOpacity="0.12" /><stop offset="1" stopColor="#0b1d4d" stopOpacity="0" /></linearGradient>
+        <linearGradient id={`lg-fill-bot-${k}`} x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2563eb" stopOpacity="0.18" /><stop offset="1" stopColor="#0a1a44" stopOpacity="0" /></linearGradient>
         <linearGradient id={`lg-rim-top-${k}`} x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#bfe3ff" /><stop offset="0.45" stopColor="#5aa8ff" /><stop offset="1" stopColor="#3d8bff" stopOpacity="0" /></linearGradient>
         <linearGradient id={`lg-rim-bot-${k}`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#3d8bff" stopOpacity="0" /><stop offset="0.55" stopColor="#5aa8ff" stopOpacity="0.8" /><stop offset="1" stopColor="#cfeaff" /></linearGradient>
         <filter id={`lg-glow-${k}`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5" /></filter>
