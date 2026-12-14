@@ -41,11 +41,11 @@ function LoginPage() {
 
   return (
     <div className="relative min-h-[calc(100dvh-2rem)] land:-m-4 land:grid land:h-[100dvh] land:min-h-0 land:grid-cols-[50vw_minmax(0,1fr)]">
-      {/* ambient light (phones) */}
+      {/* ambient light (phones): deep navy with two sweeping light arcs, top right and bottom */}
       <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden land:hidden">
-        <div className="lg-breathe absolute -left-32 -top-40 h-[420px] w-[420px] rounded-full bg-primary/20 blur-[110px]" />
-        <div className="lg-breathe absolute -bottom-48 -right-32 h-[460px] w-[460px] rounded-full bg-secondary/[0.14] blur-[120px]" style={{ animationDelay: "-3s" }} />
-        <div className="absolute inset-0 opacity-[0.35] [background-image:radial-gradient(rgb(255_255_255/0.07)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]" />
+        <div className="lg-breathe absolute -right-24 -top-32 h-[420px] w-[420px] rounded-full bg-primary/[0.22] blur-[110px]" />
+        <div className="lg-breathe absolute -bottom-40 -left-24 h-[380px] w-[380px] rounded-full bg-primary/[0.16] blur-[120px]" style={{ animationDelay: "-3s" }} />
+        <LightArcs />
       </div>
 
       {/* wide screens: a full-height brand pane, edge to edge, ending at the hinge / middle */}
@@ -63,25 +63,27 @@ function LoginPage() {
         </p>
       </aside>
 
+      {/* wide screens: the same soft light behind the form */}
+      <div aria-hidden className="pointer-events-none absolute right-0 top-0 hidden h-[60%] w-[45%] rounded-full bg-primary/[0.10] blur-[120px] land:block" />
       <div className="relative mx-auto grid min-h-[calc(100dvh-2rem)] w-full max-w-[420px] content-center gap-7 py-4 land:min-h-0 land:max-w-[440px] land:gap-8 land:px-10 land:py-10">
         {/* phones: logo + title above the form */}
         <div className="ps-rise relative flex flex-col land:hidden">
           <div aria-hidden className="pointer-events-none absolute left-1/2 top-[38%] h-[260px] w-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.16] blur-[70px]" />
           {/* brand mark: the logo leads the screen, soft glow behind it */}
           <div className="relative flex flex-col items-center pt-[clamp(8px,4dvh,40px)]">
-            <span className="relative grid h-[76px] w-[76px] place-items-center rounded-[24px] bg-white/[0.04] ring-1 ring-inset ring-white/[0.08] shadow-[0_18px_40px_-16px_var(--color-primary)]">
-              <img src={logo} alt="" className="h-12 w-12" />
+            <span className="relative grid h-[92px] w-[92px] place-items-center rounded-[28px] bg-gradient-to-b from-[#173a7a] to-[#0a1636] shadow-[0_0_0_1px_rgb(255_255_255/0.10)_inset,0_1px_0_rgb(255_255_255/0.18)_inset,0_22px_50px_-14px_rgb(31_139_255/0.75),0_0_70px_-10px_rgb(31_139_255/0.55)]">
+              <img src={logo} alt="" className="h-[60px] w-[60px] drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]" />
             </span>
-            <span className="mt-3 text-[12px] font-semibold tracking-[0.3em] text-foreground/80">POSCURA</span>
+            <span className="mt-4 pl-[0.4em] text-[13px] font-semibold tracking-[0.4em] text-foreground/85">POSCURA</span>
           </div>
-          <div className="relative pt-4 text-center">
-            <h1 className="text-[24px] font-bold leading-tight tracking-tight">{signin ? "Welcome To Poscura" : "Create account"}</h1>
-            <p className="mt-0.5 text-[13px] text-muted-foreground">{signin ? "Continue your posture journey" : "Start your posture journey"}</p>
+          <div className="relative pt-6 text-center">
+            <h1 className="text-[28px] font-bold leading-tight tracking-tight">{signin ? <>Welcome To <span className="bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg, var(--primary), var(--secondary))" }}>Poscura</span></> : "Create account"}</h1>
+            <p className="mt-1 text-[14px] text-muted-foreground">{signin ? "Continue your posture journey" : "Start your posture journey"}</p>
           </div>
         </div>
         {/* wide screens: the title heads the form */}
         <div className="ps-rise hidden land:block">
-          <h1 className="text-[30px] font-bold leading-tight tracking-tight">{signin ? "Welcome To Poscura" : "Create account"}</h1>
+          <h1 className="text-[30px] font-bold leading-tight tracking-tight">{signin ? <>Welcome To <span className="bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg, var(--primary), var(--secondary))" }}>Poscura</span></> : "Create account"}</h1>
           <p className="mt-1.5 text-[15px] text-muted-foreground">{signin ? "Continue your posture journey" : "Start your posture journey"}</p>
         </div>
 
@@ -102,7 +104,7 @@ function LoginPage() {
             </div>
 
             <form onSubmit={handleSubmit} className="grid grid-cols-[minmax(0,1fr)] gap-3" noValidate>
-              <div className="overflow-hidden rounded-[20px] bg-white/[0.045] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] ring-1 ring-inset ring-transparent transition focus-within:ring-primary/45 focus-within:shadow-[0_0_0_4px_rgb(31_139_255/0.10)] [&>*+*]:border-t [&>*+*]:border-white/[0.06]">
+              <div className="overflow-hidden rounded-[22px] bg-gradient-to-b from-white/[0.06] to-white/[0.025] shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_18px_40px_-24px_rgba(0,0,0,0.8)] ring-1 ring-inset ring-white/[0.09] backdrop-blur-md transition focus-within:ring-primary/45 focus-within:shadow-[0_0_0_4px_rgb(31_139_255/0.10)] [&>*+*]:border-t [&>*+*]:border-white/[0.06]">
               <Field icon={Mail} label="Email" id="lg-email">
                 <input id="lg-email" type="email" placeholder=" " autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} />
               </Field>
@@ -146,7 +148,7 @@ function LoginPage() {
               )}
 
               <button type="submit"
-                className="group relative mt-1 flex h-[52px] w-full items-center justify-center gap-1.5 overflow-hidden rounded-full bg-gradient-to-r from-primary to-secondary text-[15px] font-semibold text-white shadow-[0_14px_30px_-14px] shadow-primary transition hover:brightness-110 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background">
+                className="group relative mt-2 flex h-[54px] w-full items-center justify-center gap-1.5 overflow-hidden rounded-full bg-gradient-to-r from-[#4fb8ff] via-primary to-[#1a5cff] text-[16px] font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_16px_36px_-12px_rgb(31_139_255/0.85)] transition hover:brightness-110 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background">
                 <span aria-hidden className="lg-sheen pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/35 to-transparent" />
                 {signin ? "Sign In" : "Create"}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </button>
@@ -162,6 +164,27 @@ function LoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+/* two soft light arcs sweeping across the corners (decorative) */
+function LightArcs() {
+  return (
+    <svg viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
+      <defs>
+        <linearGradient id="lg-arc-a" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stopColor="#1f8bff" stopOpacity="0" /><stop offset="0.65" stopColor="#3d9bff" stopOpacity="0.55" /><stop offset="1" stopColor="#8fd0ff" stopOpacity="0.9" /></linearGradient>
+        <linearGradient id="lg-arc-b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#1f8bff" stopOpacity="0" /><stop offset="0.6" stopColor="#3d9bff" stopOpacity="0.5" /><stop offset="1" stopColor="#7cc6ff" stopOpacity="0.85" /></linearGradient>
+        <filter id="lg-arc-blur"><feGaussianBlur stdDeviation="6" /></filter>
+      </defs>
+      {/* top right */}
+      <path d="M 60 300 C 170 260, 300 170, 420 40" fill="none" stroke="url(#lg-arc-a)" strokeWidth="10" filter="url(#lg-arc-blur)" />
+      <path d="M 60 300 C 170 260, 300 170, 420 40" fill="none" stroke="url(#lg-arc-a)" strokeWidth="1.4" />
+      <path d="M 0 360 C 140 330, 300 240, 420 150 L 420 0 L 0 0 Z" fill="#1f8bff" fillOpacity="0.035" />
+      {/* bottom */}
+      <path d="M -20 905 C 120 880, 260 835, 420 790" fill="none" stroke="url(#lg-arc-b)" strokeWidth="10" filter="url(#lg-arc-blur)" />
+      <path d="M -20 905 C 120 880, 260 835, 420 790" fill="none" stroke="url(#lg-arc-b)" strokeWidth="1.4" />
+      <path d="M -20 905 C 120 880, 260 835, 420 790 L 420 960 L -20 960 Z" fill="#1f8bff" fillOpacity="0.05" />
+    </svg>
   );
 }
 
@@ -185,7 +208,7 @@ function Field({ icon: Icon, label, id, children }: { icon: typeof Mail; label: 
 function SocialButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
   return (
     <button type="button" onClick={onClick} aria-label={label} title={label}
-      className="flex h-14 w-14 items-center justify-center rounded-full bg-white/[0.05] land:h-12 land:w-full land:rounded-xl land:bg-white/[0.04] land:ring-1 land:ring-inset land:ring-white/[0.08] land:hover:ring-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition hover:-translate-y-0.5 hover:bg-white/[0.09] active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 [&_svg]:h-[22px] [&_svg]:w-[22px]">
+      className="flex h-14 w-14 items-center justify-center rounded-full bg-white/[0.04] ring-1 ring-inset ring-white/[0.09] hover:ring-white/20 land:h-12 land:w-full land:rounded-xl land:bg-white/[0.04] land:ring-1 land:ring-inset land:ring-white/[0.08] land:hover:ring-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition hover:-translate-y-0.5 hover:bg-white/[0.09] active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 [&_svg]:h-[22px] [&_svg]:w-[22px]">
       <span className="flex items-center justify-center" aria-hidden>{children}</span>
     </button>
   );
