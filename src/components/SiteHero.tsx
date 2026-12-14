@@ -1,19 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { Activity, Bell, ClipboardList, Dumbbell, Home, Menu, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
-import logo from "@/assets/poscura-logo.png";
 import officePhoto from "@/assets/office-night.jpg"; // the wide night office: desk on the left, city on the right
 import { LivePostureView } from "@/components/LivePostureView";
 
 /*
- * Hero visual (sign-in pane, first-login card): the real Posture Monitor screen running inside a phone,
+ * Hero visual (sign-in pane): the real Posture Monitor camera view as a floating card (no device frame — it sits on foldables and desktops too),
  * with a desk scene on either side and soft network lines, so the picture always matches the app.
  * Purely decorative: inert, hidden from assistive tech.
  */
 
-// the phone is laid out at a fixed size and scaled to fit the box
-const PHONE_W = 390, PHONE_H = 844, BEZEL = 10;
+// the camera card is laid out at a fixed size and scaled to fit the box
 const CAM = { w: 340, h: Math.round((340 * 16) / 9) }; // 9:16 camera frame
+const PHONE_W = CAM.w, PHONE_H = CAM.h, BEZEL = 0;
 
 // network lines over the side panels (viewBox 1000 × 600)
 const NODES: [number, number][] = [
@@ -73,37 +71,10 @@ export function SiteHero({ className, glow = true }: { className?: string; glow?
         {NODES.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i % 3 === 0 ? 5 : 3.2} fill="#5fd3f3" fillOpacity={i % 3 === 0 ? 0.85 : 0.55} />)}
       </svg>
 
-      {/* phone, centred */}
-      <div className="absolute left-1/2 top-1/2" style={{ width: PHONE_W + BEZEL * 2, height: PHONE_H + BEZEL * 2, transform: `translate(-50%, -50%) scale(${scale})` }}>
-        <div className="relative h-full w-full rounded-[54px] bg-gradient-to-b from-[#4a55c8] via-[#2a3290] to-[#4a55c8] p-[3px] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9),0_0_60px_-10px_rgba(80,110,255,0.45)]">
-          <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[51px] bg-[#05080f] p-[7px]">
-            <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[44px] bg-background text-foreground">
-              {/* status bar */}
-              <div className="flex h-11 shrink-0 items-center justify-between px-7 pt-1 text-[15px] font-semibold">
-                <span>9:41</span>
-                <span className="absolute left-1/2 top-2.5 h-7 w-28 -translate-x-1/2 rounded-full bg-black" />
-                <span className="flex items-center gap-1.5"><span className="h-2.5 w-4 rounded-sm bg-foreground/90" /><span className="h-3 w-6 rounded-[4px] border border-foreground/70" /></span>
-              </div>
-              {/* app header */}
-              <div className="flex h-12 shrink-0 items-center gap-2.5 px-4">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10"><Menu className="h-4 w-4" /></span>
-                <img src={logo} alt="" className="h-7 w-7" />
-                <span className="text-[17px] font-semibold">Poscura</span>
-                <span className="ml-auto flex h-9 w-9 items-center justify-center rounded-full border border-white/10"><ClipboardList className="h-4 w-4" /></span>
-                <span className="relative flex h-9 w-9 items-center justify-center rounded-full border border-white/10"><Bell className="h-4 w-4" /><span className="absolute -right-0.5 -top-0.5 h-4 min-w-4 rounded-full bg-destructive px-1 text-center text-[10px] font-bold leading-4 text-white">3</span></span>
-              </div>
-              {/* the real live monitoring screen */}
-              <div className="mx-[25px] mt-2 overflow-hidden rounded-2xl border border-white/[0.07] [&_[data-screen]]:bg-transparent">
-                <LivePostureView timeLeft="19:15" onEnd={() => {}} frame={CAM} />
-              </div>
-              {/* tab bar */}
-              <div className="mt-auto grid h-[64px] shrink-0 grid-cols-4 border-t border-white/[0.06] pb-2 text-[10.5px]">
-                {[{ I: Home, t: "Dashboard" }, { I: Activity, t: "Monitor", on: true }, { I: Dumbbell, t: "Workout" }, { I: Users, t: "Community" }].map(({ I, t, on }) => (
-                  <span key={t} className={cn("flex flex-col items-center justify-center gap-1", on ? "text-primary" : "text-muted-foreground")}><I className="h-5 w-5" />{t}</span>
-                ))}
-              </div>
-            </div>
-          </div>
+      {/* camera card, centred */}
+      <div className="absolute left-1/2 top-1/2" style={{ width: CAM.w, height: CAM.h, transform: `translate(-50%, -50%) scale(${scale})` }}>
+        <div className="relative h-full w-full overflow-hidden rounded-[28px] border border-white/[0.10] bg-background shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9),0_0_60px_-10px_rgba(80,110,255,0.45)] [&_[data-screen]]:bg-transparent">
+          <LivePostureView timeLeft="19:15" onEnd={() => {}} frame={CAM} glassBar />
         </div>
       </div>
     </div>
