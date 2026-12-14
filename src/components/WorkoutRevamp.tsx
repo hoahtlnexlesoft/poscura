@@ -22,14 +22,15 @@ import {
 export type WorkoutState = "fresh" | "none" | "today" | "rest" | "mid" | "final";
 
 type Running = {
-  sub: string; week: number; done: number; pct: number; focus: string;
+  sub: string; week: number; done: number; pct: number;
+  /** results so far: only once a re-check has been done (none while the plan runs toward the mid check) */ focus?: string;
   recheck?: { title: string; text?: string; cta: string }; next?: string; rest?: boolean;
 };
 const RUN: Record<Exclude<WorkoutState, "fresh" | "none">, Running> = {
-  today: { sub: "Week 2 of 6 · about 28 days to go", week: 2, done: 172, pct: 32, focus: "Less pain and better posture overall. Watch your time in bad posture (32 min).", next: "Next re-check: mid, week 3" },
-  rest: { sub: "Week 3 of 6 · about 21 days to go", week: 3, done: 237, pct: 43, focus: "Less pain and better posture overall. Watch your time in bad posture (32 min).", rest: true,
+  today: { sub: "Week 2 of 6 · about 28 days to go", week: 2, done: 172, pct: 32, next: "Next re-check: mid, week 3" },
+  rest: { sub: "Week 3 of 6 · about 21 days to go", week: 3, done: 237, pct: 43, rest: true,
     recheck: { title: "Halfway! See what's changed.", cta: "Start monitoring" } },
-  mid: { sub: "Week 3 of 6 · about 21 days to go", week: 3, done: 254, pct: 47, focus: "Less pain and better posture overall. Watch your time in bad posture (32 min).",
+  mid: { sub: "Week 3 of 6 · about 21 days to go", week: 3, done: 254, pct: 47,
     recheck: { title: "Halfway! See what's changed.", cta: "Start monitoring" } },
   final: { sub: "Week 6 of 6 · final week", week: 6, done: 488, pct: 89, focus: "Less time in bad posture and less pain than at the start.",
     recheck: { title: "Almost done! See how far you've come.", cta: "Start monitoring" } },
@@ -145,10 +146,10 @@ function Current({ r, onReschedule, onCancel }: { r: Running; onReschedule: () =
       <PlanHead meta={r.sub} desc="Built for your head & neck." />
       <div className="mt-3"><WhyPlan collapsible bullets={[WHY.pain, WHY.moves]} from="Check on Nov 3" /></div>
       <div className="mt-3"><StatTiles done={r.done} total={546} pct={r.pct} /></div>
-      <FocusNote className="mt-3" title="Focus: Head & Neck"
+      {r.focus && <FocusNote className="mt-3" title="Focus: Head & Neck"
         action={<button onClick={() => navigate({ to: "/workout", search: { results: "current" } })} className={cn(linkCls, "shrink-0 text-[12.5px]")}>See results<ChevronRight className="h-3.5 w-3.5" /></button>}>
         {r.focus}
-      </FocusNote>
+      </FocusNote>}
       {r.recheck ? (
         <RecheckCard className="mt-3" title={r.recheck.title} text={r.recheck.text} cta={r.recheck.cta} />
       ) : r.next && <div className="mt-3"><RecheckRow>{r.next}</RecheckRow></div>}
