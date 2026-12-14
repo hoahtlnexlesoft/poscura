@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Mail, Lock, Eye, EyeOff, CircleAlert, ArrowRight } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import logo from "@/assets/poscura-logo.png";
@@ -41,72 +41,67 @@ function LoginPage() {
 
   return (
     <div className="relative min-h-[calc(100dvh-2rem)] land:-m-4 land:grid land:h-[100dvh] land:min-h-0 land:grid-cols-[50vw_minmax(0,1fr)]">
-      {/* ambient light (phones): deep navy with two sweeping light arcs, top right and bottom */}
+      {/* ambient light (every device; on wide screens it shows behind the form pane): deep navy with two sweeping light arcs, top right and bottom */}
       <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden land:hidden">
         <div className="lg-breathe absolute -right-24 -top-32 h-[420px] w-[420px] rounded-full bg-primary/[0.22] blur-[110px]" />
         <div className="lg-breathe absolute -bottom-40 -left-24 h-[380px] w-[380px] rounded-full bg-primary/[0.16] blur-[120px]" style={{ animationDelay: "-3s" }} />
         <LightArcs />
       </div>
 
+      {/* wide screens: the same light and curves, framed to the form pane */}
+      <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 hidden w-[calc(100%-50vw)] overflow-hidden land:block">
+        <div className="lg-breathe absolute -right-24 -top-32 h-[420px] w-[420px] rounded-full bg-primary/[0.22] blur-[110px]" />
+        <div className="lg-breathe absolute -bottom-40 -left-24 h-[380px] w-[380px] rounded-full bg-primary/[0.16] blur-[120px]" style={{ animationDelay: "-3s" }} />
+        <LightArcs stretch />
+      </div>
+
       {/* wide screens: a full-height brand pane, edge to edge, ending at the hinge / middle */}
-      <aside className="relative hidden flex-col overflow-hidden border-r border-white/[0.06] bg-gradient-to-br from-[#0c1a33] via-[#08111f] to-[#06191b] land:flex">
+      <aside className="relative hidden flex-col overflow-hidden border-r border-white/[0.06] bg-gradient-to-br from-[#0e2250] via-[#091633] to-[#060c1c] land:flex">
         <div aria-hidden className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgb(255_255_255/0.035)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.035)_1px,transparent_1px)] [background-size:32px_32px] [mask-image:radial-gradient(ellipse_at_50%_45%,black_25%,transparent_75%)]" />
         <div aria-hidden className="lg-breathe pointer-events-none absolute left-1/2 top-[45%] h-[460px] w-[460px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.18] blur-[110px]" />
         <div aria-hidden className="pointer-events-none absolute -bottom-32 -right-24 h-[340px] w-[340px] rounded-full bg-secondary/[0.10] blur-[100px]" />
-        <div className="relative flex items-center gap-2.5 px-10 pt-9">
-          <img src={logo} alt="" className="h-8 w-8" />
-          <span className="text-[15px] font-semibold tracking-[0.22em]">POSCURA</span>
-        </div>
         <div className="relative flex min-h-0 flex-1 items-center py-6"><SiteHero className="aspect-square max-h-[min(66dvh,560px)] w-full" /></div>
         <p className="relative max-w-[440px] px-10 pb-9 text-[12px] leading-relaxed text-muted-foreground">
           For wellness and habit awareness only. Based on <span className="text-foreground/80">MediaPipe Pose</span> and <span className="text-foreground/80">Digital Photogrammetry</span> research.
         </p>
       </aside>
 
-      {/* wide screens: the same soft light behind the form */}
-      <div aria-hidden className="pointer-events-none absolute right-0 top-0 hidden h-[60%] w-[45%] rounded-full bg-primary/[0.10] blur-[120px] land:block" />
-      <div className="relative mx-auto grid min-h-[calc(100dvh-2rem)] w-full max-w-[420px] content-center gap-7 py-4 land:min-h-0 land:max-w-[440px] land:gap-8 land:px-10 land:py-10">
-        {/* phones: logo + title above the form */}
-        <div className="ps-rise relative flex flex-col land:hidden">
+      <div className="relative mx-auto grid min-h-[calc(100dvh-2rem)] w-full max-w-[420px] content-center gap-7 py-4 land:min-h-0 land:max-w-[440px] land:gap-5 land:px-10 land:py-6">
+        {/* logo + title above the form (same on every device) */}
+        <div className="ps-rise relative flex flex-col">
           <div aria-hidden className="pointer-events-none absolute left-1/2 top-[38%] h-[260px] w-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.16] blur-[70px]" />
           {/* brand mark: the logo leads the screen, soft glow behind it */}
-          <div className="relative flex flex-col items-center pt-[clamp(8px,4dvh,40px)]">
+          <div className="relative flex flex-col items-center pt-[clamp(8px,4dvh,40px)] land:pt-0">
             {/* app-icon tile: a glowing blue rim that flares out around it */}
-            <span className="relative rounded-[30px] bg-gradient-to-b from-[#9ad4ff] via-[#2f7dff] to-[#1a4fd6] p-[1.5px] shadow-[0_0_0_1px_rgb(90_160_255/0.25),0_0_22px_2px_rgb(56_140_255/0.55),0_0_60px_6px_rgb(31_110_255/0.35),0_24px_50px_-16px_rgb(0_0_0/0.8)]">
-              <span className="relative grid h-[92px] w-[92px] place-items-center overflow-hidden rounded-[28.5px] bg-gradient-to-b from-[#16408a] via-[#0e2a63] to-[#0a1636]">
+            <span className="relative rounded-[30px] land:rounded-[24px] bg-gradient-to-b from-[#9ad4ff] via-[#2f7dff] to-[#1a4fd6] p-[1.5px] shadow-[0_0_0_1px_rgb(90_160_255/0.25),0_0_22px_2px_rgb(56_140_255/0.55),0_0_60px_6px_rgb(31_110_255/0.35),0_24px_50px_-16px_rgb(0_0_0/0.8)]">
+              <span className="relative grid h-[92px] w-[92px] place-items-center overflow-hidden rounded-[28.5px] land:h-[72px] land:w-[72px] land:rounded-[22.5px] bg-gradient-to-b from-[#16408a] via-[#0e2a63] to-[#0a1636]">
                 {/* glossy top light and a soft streak that sweeps across */}
                 <span aria-hidden className="pointer-events-none absolute inset-0">
                   <span className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/[0.20] to-transparent" />
                   <span className="absolute inset-x-3 bottom-0 h-1/3 rounded-full bg-primary/30 blur-xl" />
                   <span className="lg-sheen absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent" />
                 </span>
-                <img src={logo} alt="" className="relative h-[60px] w-[60px] drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]" />
+                <img src={logo} alt="" className="relative h-[60px] w-[60px] land:h-[46px] land:w-[46px] drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]" />
               </span>
             </span>
-            <span className="mt-4 pl-[0.4em] text-[13px] font-semibold tracking-[0.4em] text-foreground/85">POSCURA</span>
+            <span className="mt-4 pl-[0.4em] text-[13px] land:mt-3 land:text-[12px] font-semibold tracking-[0.4em] text-foreground/85">POSCURA</span>
           </div>
-          <div className="relative pt-6 text-center">
-            <h1 className="text-[28px] font-bold leading-tight tracking-tight">{signin ? <>Welcome To <span className="bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg, var(--primary), var(--secondary))" }}>Poscura</span></> : "Create account"}</h1>
+          <div className="relative pt-6 text-center land:pt-4">
+            <h1 className="text-[28px] font-bold leading-tight tracking-tight land:text-[26px]">{signin ? <>Welcome To <span className="bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg, var(--primary), var(--secondary))" }}>Poscura</span></> : "Create account"}</h1>
             <p className="mt-1 text-[14px] text-muted-foreground">{signin ? "Continue your posture journey" : "Start your posture journey"}</p>
           </div>
         </div>
-        {/* wide screens: the title heads the form */}
-        <div className="ps-rise hidden land:block">
-          <h1 className="text-[30px] font-bold leading-tight tracking-tight">{signin ? <>Welcome To <span className="bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg, var(--primary), var(--secondary))" }}>Poscura</span></> : "Create account"}</h1>
-          <p className="mt-1.5 text-[15px] text-muted-foreground">{signin ? "Continue your posture journey" : "Start your posture journey"}</p>
-        </div>
-
         {/* form */}
         <div className="ps-rise w-full" style={{ animationDelay: "120ms" }}>
           <div>
 
-            <div className="flex items-center justify-center gap-4 land:grid land:grid-cols-3 land:gap-3">
+            <div className="flex items-center justify-center gap-4">
               <SocialButton label="Google" onClick={() => handleSocial("google")}><GoogleMark /></SocialButton>
               <SocialButton label="Facebook" onClick={() => handleSocial("facebook")}><FacebookMark /></SocialButton>
               <SocialButton label="Apple" onClick={() => handleSocial("apple")}><AppleMark /></SocialButton>
             </div>
 
-            <div className="my-5 flex items-center gap-3 text-[12px] text-muted-foreground">
+            <div className="my-5 flex items-center gap-3 text-[12px] text-muted-foreground land:my-4">
               <div className="h-px flex-1 bg-gradient-to-r from-transparent to-white/10" />
               <span>or email</span>
               <div className="h-px flex-1 bg-gradient-to-l from-transparent to-white/10" />
@@ -177,29 +172,33 @@ function LoginPage() {
 }
 
 /* big glowing curves: a sphere edge sweeping in from the top right behind the logo, and a wave rising across the bottom (decorative) */
-function LightArcs() {
+function LightArcs({ stretch }: { stretch?: boolean }) {
+  // ids are per instance: the phone copy is display:none on wide screens, and a gradient defined there would not paint
+  const k = useId().replace(/:/g, "");
   return (
-    <svg viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
+    <svg viewBox="0 0 400 860" preserveAspectRatio={stretch ? "none" : "xMidYMid slice"} className="absolute inset-0 h-full w-full">
       <defs>
-        <linearGradient id="lg-fill-top" x1="1" y1="0" x2="0.2" y2="0.6"><stop offset="0" stopColor="#2b6fe8" stopOpacity="0.55" /><stop offset="0.55" stopColor="#163f9c" stopOpacity="0.28" /><stop offset="1" stopColor="#0b1d4d" stopOpacity="0" /></linearGradient>
-        <linearGradient id="lg-fill-mid" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1e56c8" stopOpacity="0.35" /><stop offset="1" stopColor="#0b1d4d" stopOpacity="0" /></linearGradient>
-        <linearGradient id="lg-fill-bot" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2563eb" stopOpacity="0.45" /><stop offset="1" stopColor="#0a1a44" stopOpacity="0.1" /></linearGradient>
-        <linearGradient id="lg-rim-top" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#bfe3ff" /><stop offset="0.45" stopColor="#5aa8ff" /><stop offset="1" stopColor="#3d8bff" stopOpacity="0" /></linearGradient>
-        <linearGradient id="lg-rim-bot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#3d8bff" stopOpacity="0" /><stop offset="0.55" stopColor="#5aa8ff" stopOpacity="0.8" /><stop offset="1" stopColor="#cfeaff" /></linearGradient>
-        <filter id="lg-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5" /></filter>
+        <linearGradient id={`lg-fill-top-${k}`} x1="1" y1="0" x2="0.2" y2="0.6"><stop offset="0" stopColor="#2b6fe8" stopOpacity="0.55" /><stop offset="0.55" stopColor="#163f9c" stopOpacity="0.28" /><stop offset="1" stopColor="#0b1d4d" stopOpacity="0" /></linearGradient>
+        <linearGradient id={`lg-fill-mid-${k}`} x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1e56c8" stopOpacity="0.35" /><stop offset="1" stopColor="#0b1d4d" stopOpacity="0" /></linearGradient>
+        <linearGradient id={`lg-fill-bot-${k}`} x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2563eb" stopOpacity="0.45" /><stop offset="1" stopColor="#0a1a44" stopOpacity="0.1" /></linearGradient>
+        <linearGradient id={`lg-rim-top-${k}`} x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#bfe3ff" /><stop offset="0.45" stopColor="#5aa8ff" /><stop offset="1" stopColor="#3d8bff" stopOpacity="0" /></linearGradient>
+        <linearGradient id={`lg-rim-bot-${k}`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#3d8bff" stopOpacity="0" /><stop offset="0.55" stopColor="#5aa8ff" stopOpacity="0.8" /><stop offset="1" stopColor="#cfeaff" /></linearGradient>
+        <filter id={`lg-glow-${k}`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5" /></filter>
       </defs>
       {/* top: outer sphere edge */}
-      <path d="M 400 50 C 330 120, 230 175, 120 205 C 70 218, 30 232, 0 250 L 0 0 L 400 0 Z" fill="url(#lg-fill-top)" />
-      <path d="M 400 50 C 330 120, 230 175, 120 205 C 70 218, 30 232, 0 250" fill="none" stroke="url(#lg-rim-top)" strokeWidth="7" filter="url(#lg-glow)" opacity="0.9" />
-      <path d="M 400 50 C 330 120, 230 175, 120 205 C 70 218, 30 232, 0 250" fill="none" stroke="url(#lg-rim-top)" strokeWidth="1.6" />
+      <path d="M 400 50 C 330 120, 230 175, 120 205 C 70 218, 30 232, 0 250 L 0 0 L 400 0 Z" fill={`url(#lg-fill-top-${k})`} />
+      <path d="M 400 50 C 330 120, 230 175, 120 205 C 70 218, 30 232, 0 250" fill="none" stroke={`url(#lg-rim-top-${k})`} strokeWidth="7" filter={`url(#lg-glow-${k})`} opacity="0.9" />
+      <path d="M 400 50 C 330 120, 230 175, 120 205 C 70 218, 30 232, 0 250" fill="none" stroke={`url(#lg-rim-top-${k})`} strokeWidth="1.6" />
       {/* top: inner band */}
-      <path d="M 400 150 C 320 175, 250 230, 190 300 C 140 360, 70 400, 0 420 L 0 250 C 30 232, 70 218, 120 205 C 230 175, 330 120, 400 50 Z" fill="url(#lg-fill-mid)" />
-      <path d="M 400 150 C 320 175, 250 230, 190 300 C 140 360, 70 400, 0 420" fill="none" stroke="url(#lg-rim-top)" strokeWidth="1" opacity="0.25" />
-      {/* bottom wave */}
-      <path d="M 0 850 C 110 862, 220 812, 300 782 C 340 767, 375 760, 400 757 L 400 920 L 0 920 Z" fill="url(#lg-fill-bot)" />
-      <path d="M 0 850 C 110 862, 220 812, 300 782 C 340 767, 375 760, 400 757" fill="none" stroke="url(#lg-rim-bot)" strokeWidth="7" filter="url(#lg-glow)" opacity="0.85" />
-      <path d="M 0 850 C 110 862, 220 812, 300 782 C 340 767, 375 760, 400 757" fill="none" stroke="url(#lg-rim-bot)" strokeWidth="1.6" />
-      <path d="M 90 900 C 180 872, 280 838, 400 815" fill="none" stroke="url(#lg-rim-bot)" strokeWidth="1" opacity="0.4" />
+      <path d="M 400 150 C 320 175, 250 230, 190 300 C 140 360, 70 400, 0 420 L 0 250 C 30 232, 70 218, 120 205 C 230 175, 330 120, 400 50 Z" fill={`url(#lg-fill-mid-${k})`} />
+      <path d="M 400 150 C 320 175, 250 230, 190 300 C 140 360, 70 400, 0 420" fill="none" stroke={`url(#lg-rim-top-${k})`} strokeWidth="1" opacity="0.25" />
+      {/* bottom wave (lower on the short form pane of wide screens) */}
+      <g transform={stretch ? "translate(0 50)" : undefined}>
+      <path d="M 0 850 C 110 862, 220 812, 300 782 C 340 767, 375 760, 400 757 L 400 920 L 0 920 Z" fill={`url(#lg-fill-bot-${k})`} />
+      <path d="M 0 850 C 110 862, 220 812, 300 782 C 340 767, 375 760, 400 757" fill="none" stroke={`url(#lg-rim-bot-${k})`} strokeWidth="7" filter={`url(#lg-glow-${k})`} opacity="0.85" />
+      <path d="M 0 850 C 110 862, 220 812, 300 782 C 340 767, 375 760, 400 757" fill="none" stroke={`url(#lg-rim-bot-${k})`} strokeWidth="1.6" />
+      <path d="M 90 900 C 180 872, 280 838, 400 815" fill="none" stroke={`url(#lg-rim-bot-${k})`} strokeWidth="1" opacity="0.4" />
+      </g>
     </svg>
   );
 }
@@ -224,7 +223,7 @@ function Field({ icon: Icon, label, id, children }: { icon: typeof Mail; label: 
 function SocialButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
   return (
     <button type="button" onClick={onClick} aria-label={label} title={label}
-      className="flex h-14 w-14 items-center justify-center rounded-full bg-white/[0.04] ring-1 ring-inset ring-white/[0.09] hover:ring-white/20 land:h-12 land:w-full land:rounded-xl land:bg-white/[0.04] land:ring-1 land:ring-inset land:ring-white/[0.08] land:hover:ring-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition hover:-translate-y-0.5 hover:bg-white/[0.09] active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 [&_svg]:h-[22px] [&_svg]:w-[22px]">
+      className="flex h-14 w-14 items-center justify-center rounded-full bg-white/[0.04] land:h-12 land:w-12 ring-1 ring-inset ring-white/[0.09] hover:ring-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition hover:-translate-y-0.5 hover:bg-white/[0.09] active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 [&_svg]:h-[22px] [&_svg]:w-[22px]">
       <span className="flex items-center justify-center" aria-hidden>{children}</span>
     </button>
   );
