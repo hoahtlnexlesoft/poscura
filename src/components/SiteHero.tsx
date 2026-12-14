@@ -41,7 +41,7 @@ export function SiteHero({ className, glow = true }: { className?: string; glow?
 
   return (
     <div ref={boxRef} className={cn("relative overflow-hidden", className)} aria-hidden inert>
-      {glow && <div className="pointer-events-none absolute left-1/2 top-1/2 h-[75%] w-[42%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/25 blur-3xl" />}
+      {glow && <div className="pointer-events-none absolute left-1/2 top-1/2 h-[75%] w-[42%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.12] blur-3xl" />}
 
       {/* side panels: the same night office as the phone's photo — the glowing desk on the left, the city window on the right */}
       {(["left", "right"] as const).map((side) => (

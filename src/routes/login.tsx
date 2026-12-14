@@ -50,16 +50,16 @@ function LoginPage() {
 
       {/* wide screens: the same light and curves, framed to the form pane */}
       <div aria-hidden className="pointer-events-none fixed inset-y-0 left-[50vw] right-0 hidden overflow-hidden land:block">
-        <div className="lg-breathe absolute -right-24 -top-32 h-[420px] w-[420px] rounded-full bg-primary/[0.22] blur-[110px]" />
-        <div className="lg-breathe absolute -bottom-40 -left-24 h-[380px] w-[380px] rounded-full bg-primary/[0.16] blur-[120px]" style={{ animationDelay: "-3s" }} />
+        <div className="lg-breathe absolute -right-24 -top-32 h-[420px] w-[420px] rounded-full bg-primary/[0.09] blur-[110px]" />
+        <div className="lg-breathe absolute -bottom-40 -left-24 h-[380px] w-[380px] rounded-full bg-primary/[0.06] blur-[120px]" style={{ animationDelay: "-3s" }} />
         <WideArcs />
       </div>
 
       {/* wide screens: a full-height brand pane, edge to edge, ending at the hinge / middle */}
-      <aside className="relative hidden flex-col overflow-hidden border-r border-white/[0.06] bg-gradient-to-br from-[#0e2250] via-[#091633] to-[#060c1c] land:flex">
+      <aside className="relative hidden flex-col overflow-hidden border-r border-white/[0.06] bg-gradient-to-br from-[#0b1426] via-[#080e1b] to-[#060912] land:flex">
         <div aria-hidden className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgb(255_255_255/0.035)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.035)_1px,transparent_1px)] [background-size:32px_32px] [mask-image:radial-gradient(ellipse_at_50%_45%,black_25%,transparent_75%)]" />
-        <div aria-hidden className="lg-breathe pointer-events-none absolute left-1/2 top-[45%] h-[460px] w-[460px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.18] blur-[110px]" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-32 -right-24 h-[340px] w-[340px] rounded-full bg-secondary/[0.10] blur-[100px]" />
+        <div aria-hidden className="lg-breathe pointer-events-none absolute left-1/2 top-[45%] h-[460px] w-[460px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.08] blur-[110px]" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-32 -right-24 h-[340px] w-[340px] rounded-full bg-secondary/[0.05] blur-[100px]" />
         <div className="relative flex min-h-0 flex-1 items-center py-6"><SiteHero className="aspect-square max-h-[min(66dvh,560px)] w-full" /></div>
         <p className="relative max-w-[440px] px-10 pb-9 text-[12px] leading-relaxed text-muted-foreground">
           For wellness and habit awareness only. Based on <span className="text-foreground/80">MediaPipe Pose</span> and <span className="text-foreground/80">Digital Photogrammetry</span> research.
@@ -210,10 +210,10 @@ function WideArcs() {
   return (
     <svg viewBox="0 0 600 800" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
       <defs>
-        <linearGradient id={`wa-fill-${k}`} x1="1" y1="0" x2="0.3" y2="0.5"><stop offset="0" stopColor="#2b6fe8" stopOpacity="0.5" /><stop offset="1" stopColor="#0b1d4d" stopOpacity="0" /></linearGradient>
+        <linearGradient id={`wa-fill-${k}`} x1="1" y1="0" x2="0.3" y2="0.5"><stop offset="0" stopColor="#2b6fe8" stopOpacity="0.22" /><stop offset="1" stopColor="#0b1d4d" stopOpacity="0" /></linearGradient>
         <linearGradient id={`wa-rim-${k}`} x1="1" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#bfe3ff" /><stop offset="0.5" stopColor="#5aa8ff" /><stop offset="1" stopColor="#3d8bff" stopOpacity="0" /></linearGradient>
         <linearGradient id={`wa-rimb-${k}`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#3d8bff" stopOpacity="0" /><stop offset="0.6" stopColor="#5aa8ff" stopOpacity="0.8" /><stop offset="1" stopColor="#cfeaff" /></linearGradient>
-        <linearGradient id={`wa-fillb-${k}`} x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2563eb" stopOpacity="0.4" /><stop offset="1" stopColor="#0a1a44" stopOpacity="0.05" /></linearGradient>
+        <linearGradient id={`wa-fillb-${k}`} x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2563eb" stopOpacity="0.18" /><stop offset="1" stopColor="#0a1a44" stopOpacity="0" /></linearGradient>
         <filter id={`wa-glow-${k}`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5" /></filter>
       </defs>
       <path d={`${top} L 600 0 Z`} fill={`url(#wa-fill-${k})`} />
