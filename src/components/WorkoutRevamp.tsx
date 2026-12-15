@@ -146,11 +146,11 @@ function FreshArt({ onSeeAll }: { onSeeAll: () => void }) {
   return (
     <div className="relative mx-auto aspect-[440/456] w-full max-w-[480px] select-none [container-type:inline-size] land:max-w-none">
       {/* video */}
-      <div aria-hidden className="absolute overflow-hidden border border-white/[0.12] shadow-[0_26px_50px_-26px_rgba(0,0,0,0.95)]" style={{ ...at(44, 0, 352, 185), borderRadius: u(22) }}>
+      <div aria-hidden className="absolute overflow-hidden border border-white/[0.12] shadow-[0_26px_50px_-26px_rgba(0,0,0,0.95)]" style={{ ...at(44, 4, 352, 185), borderRadius: u(22), transform: "perspective(1000px) rotateY(-7deg) rotate(-2deg)" }}>
         <img src={workoutHero} alt="" draggable={false} className="h-full w-full object-cover" />
       </div>
       {/* exercise goal, on glass, sitting over the video's top-right edge */}
-      <div aria-hidden className="absolute flex items-center border border-white/[0.16] bg-[#0b1220]/60 backdrop-blur-md shadow-[0_16px_30px_-18px_rgba(0,0,0,0.9)]" style={{ ...at(268, 16, 172), gap: u(9), padding: `${u(8)} ${u(8)} ${u(8)} ${u(9)}`, borderRadius: u(16) }}>
+      <div aria-hidden className="absolute flex items-center border border-white/[0.16] bg-[#0b1220]/60 backdrop-blur-md shadow-[0_16px_30px_-18px_rgba(0,0,0,0.9)]" style={{ ...at(266, 10, 172), transform: "rotate(3deg)", gap: u(9), padding: `${u(8)} ${u(8)} ${u(8)} ${u(9)}`, borderRadius: u(16) }}>
         <span className="grid shrink-0 place-items-center rounded-full border-2 border-[#34d399]/80" style={{ width: u(30), height: u(30) }}><Target className="text-[#34d399]" style={{ width: u(15), height: u(15) }} /></span>
         <div className="min-w-0 flex-1 whitespace-nowrap leading-tight">
           <div className="font-semibold text-white" style={{ fontSize: u(13.5) }}>Exercise goal</div>
@@ -159,7 +159,7 @@ function FreshArt({ onSeeAll }: { onSeeAll: () => void }) {
         <ChevronRight className="shrink-0 text-white/50" style={{ width: u(14), height: u(14) }} />
       </div>
       {/* the plan */}
-      <div className={freshCard.replace("overflow-hidden ", "")} style={{ ...at(0, 156, 230), padding: u(12), paddingBottom: u(20), borderRadius: u(20) }}>
+      <div className={freshCard.replace("overflow-hidden ", "")} style={{ ...at(4, 160, 230), padding: u(12), paddingBottom: u(20), borderRadius: u(20), transform: "perspective(1000px) rotateY(9deg) rotate(-3deg)" }}>
         <div className="flex items-center justify-between whitespace-nowrap" style={{ gap: u(6), paddingInline: u(2) }}>
           <span className="font-semibold text-white" style={{ fontSize: u(15) }}>Your Workout Plan</span>
           <button onClick={onSeeAll} className="flex items-center text-white/55 hover:text-white" style={{ gap: u(3), fontSize: u(11) }}>See all<ArrowRight style={{ width: u(11), height: u(11) }} /></button>
@@ -179,13 +179,13 @@ function FreshArt({ onSeeAll }: { onSeeAll: () => void }) {
         <span className="absolute flex items-center whitespace-nowrap rounded-full border border-white/[0.1] bg-[#0d131d] font-semibold uppercase text-white/80" style={{ left: u(14), bottom: u(-12), gap: u(6), padding: `${u(5)} ${u(11)}`, fontSize: u(10), letterSpacing: "0.16em" }}><i className="rounded-full bg-[#34d399]" style={{ width: u(6), height: u(6) }} />Your plan</span>
       </div>
       {/* equipment */}
-      <div aria-hidden className={cn(freshCard, "flex flex-col")} style={{ ...at(232, 180, 176, 160), padding: u(12), borderRadius: u(20) }}>
+      <div aria-hidden className={cn(freshCard, "flex flex-col")} style={{ ...at(240, 170, 176, 160), padding: u(12), borderRadius: u(20), transform: "perspective(1000px) rotateY(-9deg) rotate(4deg)" }}>
         <span className="font-bold leading-tight text-white" style={{ fontSize: u(14.5) }}>Necessary Equipment</span>
         <img src={workoutEquipment} alt="" draggable={false} className="mx-auto w-[86%] flex-1 object-contain" style={{ marginTop: u(2) }} />
         <span className="mx-auto flex items-center whitespace-nowrap rounded-full border border-white/[0.1] bg-white/[0.04] text-white/80" style={{ gap: u(5), padding: `${u(3)} ${u(9)}`, fontSize: u(10) }}><CircleCheck className="text-[#34d399]" style={{ width: u(12), height: u(12) }} />Mat • Dumbbells</span>
       </div>
       {/* short sessions */}
-      <div aria-hidden className={freshCard} style={{ ...at(204, 352, 184, 96), padding: u(13), borderRadius: u(20) }}>
+      <div aria-hidden className={freshCard} style={{ ...at(210, 350, 184, 96), padding: u(13), borderRadius: u(20), transform: "perspective(1000px) rotateY(-6deg) rotate(-3.5deg)" }}>
         <div className="pointer-events-none absolute rotate-[-20deg] rounded-full bg-primary/25 blur-2xl" style={{ right: u(-30), top: u(-34), width: u(120), height: u(80) }} />
         <Clock className="relative text-primary" style={{ width: u(22), height: u(22) }} />
         <div className="relative whitespace-nowrap font-semibold text-white" style={{ fontSize: u(13.5), marginTop: u(8) }}>Short daily sessions</div>
