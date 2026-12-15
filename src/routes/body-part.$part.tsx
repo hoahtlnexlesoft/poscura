@@ -116,8 +116,12 @@ function BodyPartDetail() {
 
       <div className="space-y-4">
         {/* insights */}
-        <div className="grid gap-0.5 px-1">
-          <h2 className="text-[17px] font-semibold">{session ? "Insights" : "Latest insights"}</h2>
+        {/* a section label anchored by a hairline, so it reads as the heading of the cards below instead of floating */}
+        <div className="grid gap-1 px-1 land:pt-1">
+          <div className="flex items-center gap-3">
+            <h2 className="shrink-0 text-[11.5px] font-semibold uppercase tracking-[0.18em] text-primary">{session ? "Insights" : "Latest insights"}</h2>
+            <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-primary/40 via-white/10 to-transparent" />
+          </div>
           {!session && <p className="text-xs text-muted-foreground">From your latest check, {OVERVIEW_META.latest}</p>}
         </div>
 
