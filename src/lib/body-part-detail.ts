@@ -4,6 +4,7 @@ import type { Level, PartId } from "@/components/PostureSummary";
  * Two views: from a Session Report (one check) and from the Dashboard (last 30 days). */
 
 export type JointAngle = { name: string; level: Level; avg: string; delta: string; worse: boolean };
+/** serious moments: from the latest check only (Dec 11, 11:00–12:30) */
 export type SeriousMoment = { name: string; when: string; deg: string; label: "Adjust" | "Poor" };
 export type PartDetail = {
   name: string;
@@ -46,11 +47,7 @@ export const PART_DETAIL: Record<PartId, PartDetail> = {
       score: 84, yMax: 20,
       series: [[8, 11, 12, 11, 10, 8, 7], [12, 9, 10, 11, 9, 8, 7], [16, 15, 13, 14, 8, 18, 13]],
       serious: [
-        { name: "Neck bend", when: "Today, 09:18 · for 15 min 50 s", deg: "24°", label: "Adjust" },
-        { name: "Neck bend", when: "Yesterday, 14:22 · for 1 min 30 s", deg: "33°", label: "Poor" },
-        { name: "Neck bend", when: "Sat, Nov 14, 10:40 · for 15 min 50 s", deg: "21°", label: "Adjust" },
-        { name: "Neck bend", when: "Mon, Nov 9, 14:52 · for 1 min 30 s", deg: "31°", label: "Poor" },
-        { name: "Neck bend", when: "Tue, Nov 3, 09:02 · for 1 min 30 s", deg: "36°", label: "Poor" },
+        { name: "Neck bend", when: "Today, 11:18 · for 15 min 50 s", deg: "24°", label: "Adjust" },
       ],
     },
     workplace: ["Keep your head back over your shoulders to ease your neck."],
@@ -76,12 +73,8 @@ export const PART_DETAIL: Record<PartId, PartDetail> = {
       score: 85, yMax: 28,
       series: [[7, 7, 12, 7, 14, 13, 7], [27, 19, 13, 23, 8, 26, 12]],
       serious: [
-        { name: "Shoulder alignment", when: "Today, 09:40 · for 15 min 50 s", deg: "23°", label: "Adjust" },
-        { name: "Rounded shoulders", when: "Today, 09:47 · for 1 min 30 s", deg: "49°", label: "Poor" },
-        { name: "Rounded shoulders", when: "Yesterday, 14:05 · for 1 min 30 s", deg: "47°", label: "Poor" },
-        { name: "Shoulder alignment", when: "Yesterday, 19:32 · for 15 min 50 s", deg: "24°", label: "Adjust" },
-        { name: "Shoulder alignment", when: "Sat, Nov 14, 11:02 · for 15 min 50 s", deg: "21°", label: "Adjust" },
-        { name: "Rounded shoulders", when: "Mon, Nov 9, 15:20 · for 15 min 50 s", deg: "33°", label: "Adjust" },
+        { name: "Shoulder alignment", when: "Today, 11:40 · for 15 min 50 s", deg: "23°", label: "Adjust" },
+        { name: "Rounded shoulders", when: "Today, 11:47 · for 1 min 30 s", deg: "49°", label: "Poor" },
       ],
     },
     habits: [HABIT_REST, { k: "Posture", v: "Forearms on the desk, elbows near 90°." }, HABIT_SIT],
@@ -101,7 +94,6 @@ export const PART_DETAIL: Record<PartId, PartDetail> = {
       series: [[11, 7, 4, 7, 4, 7, 9]],
       serious: [
         { name: "Spine lean", when: "Today, 11:52 · for 15 min 50 s", deg: "18°", label: "Adjust" },
-        { name: "Spine lean", when: "Tue, Nov 3, 09:30 · for 15 min 50 s", deg: "18°", label: "Adjust" },
       ],
     },
     workplace: ["Sit tall with weight on both hips to rest your lower back."],
