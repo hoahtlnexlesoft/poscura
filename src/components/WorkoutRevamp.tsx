@@ -53,9 +53,8 @@ export function WorkoutRevamp({ state: initial = "today", noHistory: noHistoryPr
   return (
     <div className={wrap}>
       {title}
-      {/* no plan, no history: the suggestion is the whole page, so it takes both panes on wide landscape */}
-      <div className={cn("space-y-4", state === "none" && noHistory && initial === "none" && "land:col-span-2")}>
-        {state === "none" ? (initial === "none" && hasHistory ? <Fresh stacked /> : <Suggested wide={state === "none" && noHistory && initial === "none"} onStart={() => setAskTime(true)} />) : <Current r={RUN[state]} onReschedule={() => setAskTime(true)} onCancel={() => setState("none")} />}
+      <div className="space-y-4">
+        {state === "none" ? (initial === "none" && hasHistory ? <Fresh stacked /> : <Suggested onStart={() => setAskTime(true)} />) : <Current r={RUN[state]} onReschedule={() => setAskTime(true)} onCancel={() => setState("none")} />}
       </div>
       <div className="space-y-4">
         {state !== "none" && <Sessions r={RUN[state]} onChange={() => setAskTime(true)} />}
@@ -212,30 +211,13 @@ function FreshArt({ onSeeAll }: { onSeeAll: () => void }) {
 }
 
 /* ---------- suggested plan, no schedule ---------- */
-/* wide: alone on the page (no plan, no history) — on wide landscape it spans both panes: the plan and its
-   details link on the left, "Why this plan" open on the right (same copy, nothing added) */
-function Suggested({ onStart, wide = false }: { onStart: () => void; wide?: boolean }) {
+function Suggested({ onStart }: { onStart: () => void }) {
   const navigate = useNavigate();
-  const why = { bullets: [WHY.pain, WHY.check, WHY.moves], from: "Today's check, 11:00" };
-  const details = <button onClick={() => navigate({ to: "/workout", search: { exercises: "true" } })} className={cn(ghostBtn, "group mt-3 h-11 w-full text-[14px]")}>Exercise details<ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></button>;
-  if (!wide) return (
-    <Card title="Suggested workout" icon={Sparkles}>
-      <PlanHead meta="4 weeks · 4 exercises" desc={PLAN.desc} />
-      <div className="mt-3"><WhyPlan collapsible {...why} /></div>
-      {details}
-      <ReadyBar onStart={onStart} />
-    </Card>
-  );
   return (
     <Card title="Suggested workout" icon={Sparkles}>
-      <div className="land:grid land:grid-cols-2 land:items-start land:gap-x-5">
-        <div>
-          <PlanHead meta="4 weeks · 4 exercises" desc={PLAN.desc} />
-          <div className="mt-3 land:hidden"><WhyPlan collapsible {...why} /></div>
-          {details}
-        </div>
-        <div className="hidden land:block"><WhyPlan {...why} /></div>
-      </div>
+      <PlanHead meta="4 weeks · 4 exercises" desc={PLAN.desc} />
+      <div className="mt-3"><WhyPlan collapsible bullets={[WHY.pain, WHY.check, WHY.moves]} from="Today's check, 11:00" /></div>
+      <button onClick={() => navigate({ to: "/workout", search: { exercises: "true" } })} className={cn(ghostBtn, "group mt-3 h-11 w-full text-[14px]")}>Exercise details<ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></button>
       <ReadyBar onStart={onStart} />
     </Card>
   );
