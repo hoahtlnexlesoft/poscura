@@ -128,12 +128,14 @@ function Net({ w, h, pts, edges, bright, className }: { w: number; h: number; pt
 }
 const NET_L = { w: 170, h: 400, pts: [[8, 24], [70, 70], [20, 150], [104, 178], [6, 250], [62, 236], [150, 300], [30, 352], [96, 384]] as Pt[], edges: [[0, 1], [0, 2], [1, 2], [1, 3], [2, 3], [2, 4], [2, 5], [3, 5], [4, 5], [5, 6], [5, 7], [4, 7], [7, 8], [5, 8], [6, 8]] as Pt[], bright: [2, 5] };
 const NET_R = { w: 180, h: 230, pts: [[40, 8], [120, 30], [172, 10], [92, 96], [176, 112], [140, 170], [60, 150], [170, 222]] as Pt[], edges: [[0, 1], [1, 2], [0, 3], [1, 3], [2, 4], [3, 4], [3, 5], [4, 5], [3, 6], [6, 5], [5, 7], [4, 7]] as Pt[], bright: [3, 5] };
+/* the lines melt into the backdrop at the left and right edges */
+const NET_FADE = "linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)";
 function Nets() {
   return (
-    <>
+    <div aria-hidden className="pointer-events-none absolute inset-0" style={{ maskImage: NET_FADE, WebkitMaskImage: NET_FADE }}>
       <Net {...NET_L} className="left-[-2%] top-[6%] h-[90%]" />
       <Net {...NET_R} className="right-[-2%] top-[-4%] h-[58%]" />
-    </>
+    </div>
   );
 }
 
