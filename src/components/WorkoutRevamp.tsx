@@ -69,72 +69,94 @@ const FRESH_PLAN = [
   { n: "Neck Rotation", m: "8 min • 3 sets", Icon: RotateCw, c: "from-[#ff5b86] to-[#d42a5c]" },
   { n: "Squeeze Blades", m: "10 min • 3 sets", Icon: Activity, c: "from-[#3fd6a0] to-[#159e72]" },
 ];
-const freshCard = "relative overflow-hidden rounded-[22px] border border-white/[0.08] bg-gradient-to-b from-white/[0.06] to-white/[0.02] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]";
+const freshCard = "absolute overflow-hidden border border-white/[0.09] bg-gradient-to-b from-[#161d2b] to-[#0e1420] shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_22px_44px_-26px_rgba(0,0,0,0.95)]";
 
 function Fresh() {
   const navigate = useNavigate();
   return (
-    <section className="ps-rise -mt-2 space-y-4 land:col-span-2 land:grid land:grid-cols-2 land:items-center land:gap-x-6 land:space-y-0 hinge-split">
-      {/* the workout preview (video, plan, equipment, short sessions), then the intro and the button.
-          open foldables / desktop: the preview on the left pane, the intro and the button on the right */}
-      <p className="text-[14px] text-muted-foreground land:col-span-2 land:-mt-3 land:pb-4">Your personal fitness journey</p>
-      <div className="@container space-y-3">
-        {/* the workout video, with the exercise goal on glass */}
-        <div aria-hidden className="relative aspect-[724/380] overflow-hidden rounded-[24px] border border-white/[0.1] shadow-[0_24px_50px_-28px_rgba(0,0,0,0.9)]">
-          <img src={workoutHero} alt="" draggable={false} className="absolute inset-0 h-full w-full select-none object-cover" />
-          <div className="absolute right-2.5 top-2.5 flex items-center gap-2.5 rounded-2xl border border-white/[0.14] bg-[#0b1220]/55 py-2 pl-2.5 pr-2 backdrop-blur-md">
-            <span className="grid h-8 w-8 place-items-center rounded-full border-2 border-[#34d399]/80"><Target className="h-4 w-4 text-[#34d399]" /></span>
-            <div className="leading-tight">
-              <div className="text-[13px] font-semibold text-white">Exercise goal</div>
-              <div className="mt-0.5 text-[11px] text-white/65">Focus on flexibility</div>
-            </div>
-            <ChevronRight className="h-4 w-4 text-white/50" />
-          </div>
-        </div>
-        <div className="grid gap-3 @[380px]:grid-cols-[1.3fr_1fr]">
-          {/* the plan */}
-          <div className={cn(freshCard, "p-3")}>
-            <div className="flex items-center justify-between gap-2 px-0.5">
-              <h3 className="text-[14.5px] font-semibold">Your Workout Plan</h3>
-              <button onClick={() => navigate({ to: "/workout", search: { exercises: "true" } })} className="flex shrink-0 items-center gap-1 text-[11.5px] text-muted-foreground hover:text-foreground">See all<ArrowRight className="h-3 w-3" /></button>
-            </div>
-            <div className="mt-2.5 space-y-1.5">
-              {FRESH_PLAN.map(({ n, m, Icon, c }) => (
-                <div key={n} className="flex items-center gap-2.5 rounded-2xl border border-white/[0.06] bg-white/[0.03] p-2">
-                  <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]", c)}><Icon className="h-[18px] w-[18px] text-white" /></span>
-                  <div className="min-w-0 flex-1 leading-tight">
-                    <div className="truncate text-[13px] font-medium">{n}</div>
-                    <div className="mt-0.5 truncate text-[11px] text-muted-foreground">{m}</div>
-                  </div>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-white/40" />
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-3 @[380px]:flex @[380px]:flex-col">
-            {/* equipment */}
-            <div className={cn(freshCard, "flex flex-1 flex-col p-3")}>
-              <h3 className="text-[15px] font-bold leading-tight">Necessary Equipment</h3>
-              <img src={workoutEquipment} alt="" aria-hidden draggable={false} className="mx-auto my-auto w-full max-w-[200px] select-none" />
-              <span className="mx-auto mt-1 flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/[0.1] bg-white/[0.04] px-2.5 py-1 text-[10.5px] text-white/80"><CircleCheck className="h-3.5 w-3.5 text-[#34d399]" />Mat • Dumbbells</span>
-            </div>
-            {/* short sessions */}
-            <div className={cn(freshCard, "p-3")}>
-              <div aria-hidden className="pointer-events-none absolute -right-8 -top-10 h-24 w-32 rotate-[-20deg] rounded-full bg-primary/25 blur-2xl" />
-              <Clock className="relative h-6 w-6 text-primary" />
-              <div className="relative mt-2 text-[13px] font-semibold leading-tight">Short daily sessions</div>
-              <div className="relative mt-0.5 text-[11px] text-muted-foreground">Just 10–15 min a day</div>
-            </div>
-          </div>
-        </div>
+    <section className="ps-rise relative overflow-hidden rounded-[28px] border border-white/[0.08] bg-gradient-to-br from-primary/[0.16] via-[#0b1322] to-secondary/[0.10] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] land:col-span-2 land:grid land:min-h-[calc(100dvh-230px)] land:grid-cols-2 land:items-stretch land:gap-x-6 land:overflow-visible land:rounded-none land:border-0 land:bg-none land:p-0 land:shadow-none hinge-split">
+      {/* phones: one framed card (as Dashboard first login) — the workout preview, then the intro and the button.
+          open foldables / desktop: the preview in its own framed panel on the left, intro and button on the right */}
+      <Glow className="land:hidden" />
+      <div className="relative -mx-1 land:mx-0 land:flex land:items-center land:overflow-hidden land:rounded-[28px] land:border land:border-white/[0.08] land:bg-gradient-to-br land:from-primary/[0.16] land:via-[#0b1322] land:to-secondary/[0.10] land:px-5 land:py-6 land:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+        <Glow className="hidden land:block" />
+        <FreshArt onSeeAll={() => navigate({ to: "/workout", search: { exercises: "true" } })} />
       </div>
-      <div className="pt-2 land:pt-0">
+      <div className="relative mt-5 land:mt-0 land:self-center">
         <span className="border-l-2 border-primary pl-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">Your workout plan</span>
         <h2 className="mt-2.5 text-[24px] font-bold leading-tight tracking-tight land:text-[30px]">It starts with one check</h2>
         <p className="mt-2 max-w-[420px] text-[14px] leading-relaxed text-muted-foreground land:text-[15px]">Poscura builds your plan from how you actually sit, so the exercises fit you, not everyone.</p>
         <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "mt-5 h-12 w-full text-[15px] land:mt-6 land:max-w-[420px]")}><Play className="h-4 w-4" />Start your first check</button>
       </div>
     </section>
+  );
+}
+
+/* the soft top highlight and colour glows of the Dashboard first-login card */
+function Glow({ className }: { className?: string }) {
+  return (
+    <div aria-hidden className={cn("pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]", className)}>
+      <div className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
+      <div className="absolute -right-20 -top-24 h-64 w-64 rounded-full bg-primary/20 blur-3xl" />
+      <div className="absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-secondary/[0.10] blur-3xl" />
+    </div>
+  );
+}
+
+/* the workout preview as a layered cluster: the video on top with the goal on glass, the plan overlapping its lower left,
+   equipment its lower right, short sessions below; drawn on a 440 × 446 canvas that scales with its width */
+const AW = 440, AH = 446;
+const u = (n: number) => `${(n * 100) / AW}cqw`;
+const at = (x: number, y: number, w: number, h?: number) => ({ left: `${(x * 100) / AW}%`, top: `${(y * 100) / AH}%`, width: `${(w * 100) / AW}%`, ...(h ? { height: `${(h * 100) / AH}%` } : {}) });
+function FreshArt({ onSeeAll }: { onSeeAll: () => void }) {
+  return (
+    <div className="relative mx-auto aspect-[440/446] w-full max-w-[480px] select-none [container-type:inline-size] land:max-w-none">
+      {/* video */}
+      <div aria-hidden className="absolute overflow-hidden border border-white/[0.12] shadow-[0_26px_50px_-26px_rgba(0,0,0,0.95)]" style={{ ...at(44, 0, 352, 185), borderRadius: u(22) }}>
+        <img src={workoutHero} alt="" draggable={false} className="h-full w-full object-cover" />
+      </div>
+      {/* exercise goal, on glass, sitting over the video's top-right edge */}
+      <div aria-hidden className="absolute flex items-center border border-white/[0.16] bg-[#0b1220]/60 backdrop-blur-md shadow-[0_16px_30px_-18px_rgba(0,0,0,0.9)]" style={{ ...at(268, 16, 172), gap: u(9), padding: `${u(8)} ${u(8)} ${u(8)} ${u(9)}`, borderRadius: u(16) }}>
+        <span className="grid shrink-0 place-items-center rounded-full border-2 border-[#34d399]/80" style={{ width: u(30), height: u(30) }}><Target className="text-[#34d399]" style={{ width: u(15), height: u(15) }} /></span>
+        <div className="min-w-0 flex-1 whitespace-nowrap leading-tight">
+          <div className="font-semibold text-white" style={{ fontSize: u(13.5) }}>Exercise goal</div>
+          <div className="text-white/65" style={{ fontSize: u(11), marginTop: u(2) }}>Focus on flexibility</div>
+        </div>
+        <ChevronRight className="shrink-0 text-white/50" style={{ width: u(14), height: u(14) }} />
+      </div>
+      {/* the plan */}
+      <div className={freshCard} style={{ ...at(0, 150, 236), padding: u(12), borderRadius: u(20) }}>
+        <div className="flex items-center justify-between whitespace-nowrap" style={{ gap: u(6), paddingInline: u(2) }}>
+          <span className="font-semibold text-white" style={{ fontSize: u(15) }}>Your Workout Plan</span>
+          <button onClick={onSeeAll} className="flex items-center text-white/55 hover:text-white" style={{ gap: u(3), fontSize: u(11) }}>See all<ArrowRight style={{ width: u(11), height: u(11) }} /></button>
+        </div>
+        <div style={{ marginTop: u(10) }}>
+          {FRESH_PLAN.map(({ n, m, Icon, c }) => (
+            <div key={n} className="flex items-center border border-white/[0.06] bg-white/[0.035]" style={{ gap: u(9), padding: u(7), borderRadius: u(14), marginTop: u(6) }}>
+              <span className={cn("grid shrink-0 place-items-center bg-gradient-to-br shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]", c)} style={{ width: u(32), height: u(32), borderRadius: u(10) }}><Icon className="text-white" style={{ width: u(16), height: u(16) }} /></span>
+              <div className="min-w-0 flex-1 whitespace-nowrap leading-tight">
+                <div className="font-medium text-white" style={{ fontSize: u(13.5) }}>{n}</div>
+                <div className="text-white/55" style={{ fontSize: u(10.5), marginTop: u(2) }}>{m}</div>
+              </div>
+              <ChevronRight className="shrink-0 text-white/40" style={{ width: u(13), height: u(13) }} />
+            </div>
+          ))}
+        </div>
+      </div>
+      {/* equipment */}
+      <div aria-hidden className={cn(freshCard, "flex flex-col")} style={{ ...at(252, 162, 176, 162), padding: u(12), borderRadius: u(20) }}>
+        <span className="font-bold leading-tight text-white" style={{ fontSize: u(14.5) }}>Necessary Equipment</span>
+        <img src={workoutEquipment} alt="" draggable={false} className="mx-auto w-[86%] flex-1 object-contain" style={{ marginTop: u(2) }} />
+        <span className="mx-auto flex items-center whitespace-nowrap rounded-full border border-white/[0.1] bg-white/[0.04] text-white/80" style={{ gap: u(5), padding: `${u(3)} ${u(9)}`, fontSize: u(10) }}><CircleCheck className="text-[#34d399]" style={{ width: u(12), height: u(12) }} />Mat • Dumbbells</span>
+      </div>
+      {/* short sessions */}
+      <div aria-hidden className={freshCard} style={{ ...at(246, 338, 182, 96), padding: u(13), borderRadius: u(20) }}>
+        <div className="pointer-events-none absolute rotate-[-20deg] rounded-full bg-primary/25 blur-2xl" style={{ right: u(-30), top: u(-34), width: u(120), height: u(80) }} />
+        <Clock className="relative text-primary" style={{ width: u(22), height: u(22) }} />
+        <div className="relative whitespace-nowrap font-semibold text-white" style={{ fontSize: u(13.5), marginTop: u(8) }}>Short daily sessions</div>
+        <div className="relative whitespace-nowrap text-white/55" style={{ fontSize: u(10.5), marginTop: u(2) }}>Just 10–15 min a day</div>
+      </div>
+    </div>
   );
 }
 
