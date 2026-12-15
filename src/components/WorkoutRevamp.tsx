@@ -78,7 +78,7 @@ const freshCard = "absolute overflow-hidden border border-white/[0.09] bg-gradie
 function Fresh() {
   const navigate = useNavigate();
   return (
-    <section className="ps-rise relative overflow-hidden rounded-[28px] p-5 land:col-span-2 land:grid land:min-h-[calc(100dvh-230px)] land:grid-cols-2 land:items-center land:gap-x-6 land:overflow-visible land:rounded-none land:p-0 hinge-split">
+    <section className="ps-rise relative overflow-hidden rounded-[28px] p-5 [@media(max-height:760px)]:px-4 [@media(max-height:760px)]:py-3 land:col-span-2 land:grid land:min-h-[calc(100dvh-230px)] land:grid-cols-2 land:items-center land:gap-x-6 land:overflow-visible land:rounded-none land:p-0 hinge-split">
       <Backdrop className="land:hidden" />
       {/* the workout preview over constellation lines on a borderless backdrop, then the intro and the button.
           open foldables / desktop: the preview on the left pane, intro and button on the right */}
@@ -87,10 +87,10 @@ function Fresh() {
         <Nets />
         <FreshArt onSeeAll={() => navigate({ to: "/workout", search: { exercises: "true" } })} />
       </div>
-      <div className="relative mt-5 land:mt-0 land:self-center">
-        <h2 className="text-[24px] font-bold leading-tight tracking-tight land:text-[30px]">Personalized Workouts <span className="block w-fit bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg, var(--primary), var(--secondary))" }}>Built Just For You</span></h2>
-        <p className="mt-2 max-w-[420px] text-[14px] leading-relaxed text-muted-foreground land:text-[15px]">Poscura builds custom mobility, stretching, and strength plans tailored to your posture results, discomfort history, and goals.</p>
-        <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "mt-5 h-12 w-full text-[15px] land:mt-6 land:max-w-[420px]")}><Video className="h-4 w-4" />Start monitoring</button>
+      <div className="relative mt-5 [@media(max-height:760px)]:mt-3 land:mt-0 land:self-center">
+        <h2 className="text-[24px] font-bold leading-tight tracking-tight [@media(max-height:760px)]:text-[21px] land:text-[30px]">Personalized Workouts <span className="block w-fit bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg, var(--primary), var(--secondary))" }}>Built Just For You</span></h2>
+        <p className="mt-2 max-w-[420px] text-[14px] leading-relaxed text-muted-foreground [@media(max-height:760px)]:mt-1.5 [@media(max-height:760px)]:text-[13px] [@media(max-height:760px)]:leading-snug land:text-[15px]">Poscura builds custom mobility, stretching, and strength plans tailored to your posture results, discomfort history, and goals.</p>
+        <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "mt-5 h-12 w-full text-[15px] [@media(max-height:760px)]:mt-3.5 land:mt-6 land:max-w-[420px]")}><Video className="h-4 w-4" />Start monitoring</button>
       </div>
     </section>
   );
@@ -151,7 +151,7 @@ const u = (n: number) => `${(n * 100) / AW}cqw`;
 const at = (x: number, y: number, w: number, h?: number) => ({ left: `${(x * 100) / AW}%`, top: `${(y * 100) / AH}%`, width: `${(w * 100) / AW}%`, ...(h ? { height: `${(h * 100) / AH}%` } : {}) });
 function FreshArt({ onSeeAll }: { onSeeAll: () => void }) {
   return (
-    <div className="relative mx-auto aspect-[440/456] w-full max-w-[480px] select-none [container-type:inline-size] land:max-w-[340px]">
+    <div className="relative mx-auto aspect-[440/456] w-full max-w-[min(480px,calc((100dvh-486px)*0.965))] [@media(max-height:760px)]:max-w-[calc((100dvh-432px)*0.965)] select-none [container-type:inline-size] land:!max-w-[340px]">
       {/* video */}
       <div aria-hidden className="absolute overflow-hidden border border-white/[0.12] shadow-[0_26px_50px_-26px_rgba(0,0,0,0.95)]" style={{ ...at(44, 4, 352, 185), borderRadius: u(22), transform: "perspective(1000px) rotateY(-7deg) rotate(-2deg)" }}>
         <img src={workoutHero} alt="" draggable={false} className="h-full w-full object-cover object-[50%_30%]" />
