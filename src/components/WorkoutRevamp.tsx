@@ -90,7 +90,7 @@ function Fresh() {
       <div className="relative mt-5 land:mt-0 land:self-center">
         <h2 className="text-[24px] font-bold leading-tight tracking-tight land:text-[30px]">Personalized Workouts <span className="block w-fit bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg, var(--primary), var(--secondary))" }}>Built Just For You</span></h2>
         <p className="mt-2 max-w-[420px] text-[14px] leading-relaxed text-muted-foreground land:text-[15px]">Poscura builds custom mobility, stretching, and strength plans tailored to your posture results, discomfort history, and goals.</p>
-        <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "mt-5 h-12 w-full text-[15px] land:mt-6 land:max-w-[420px]")}><Video className="h-4 w-4" />Start your first check</button>
+        <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "mt-5 h-12 w-full text-[15px] land:mt-6 land:max-w-[420px]")}><Video className="h-4 w-4" />Start monitoring</button>
       </div>
     </section>
   );
