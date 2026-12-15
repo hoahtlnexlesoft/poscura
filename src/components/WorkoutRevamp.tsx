@@ -93,10 +93,12 @@ function Fresh() {
 }
 
 /* the preview's backdrop, borderless: deep graphite, a cool light from the top, a soft light sweep and faint cyan glows */
+/* every edge of the backdrop melts into the page */
+const EDGE_FADE = "linear-gradient(to right, transparent, black 14%, black 86%, transparent), linear-gradient(to bottom, transparent, black 12%, black 88%, transparent)";
 function Backdrop({ className }: { className?: string }) {
   return (
     <div aria-hidden className={cn("pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]", className)}
-      style={{ background: "radial-gradient(120% 70% at 50% -10%, rgba(125,211,252,0.10), transparent 60%), radial-gradient(90% 60% at 100% 100%, rgba(56,189,248,0.06), transparent 70%), linear-gradient(180deg, #121a27 0%, #0d131d 55%, #0a0f17 100%)" }}>
+      style={{ background: "radial-gradient(120% 70% at 50% -10%, rgba(125,211,252,0.10), transparent 60%), radial-gradient(90% 60% at 100% 100%, rgba(56,189,248,0.06), transparent 70%), linear-gradient(180deg, #121a27 0%, #0d131d 55%, #0a0f17 100%)", maskImage: EDGE_FADE, WebkitMaskImage: EDGE_FADE, maskComposite: "intersect", WebkitMaskComposite: "source-in" }}>
       <div className="absolute -left-1/4 top-0 h-[140%] w-[55%] rotate-[24deg] bg-gradient-to-r from-transparent via-white/[0.035] to-transparent blur-xl" />
       <div className="absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[#38bdf8]/[0.10] blur-3xl" />
       <div className="absolute -bottom-28 -left-20 h-64 w-64 rounded-full bg-[#22d3ee]/[0.06] blur-3xl" />
