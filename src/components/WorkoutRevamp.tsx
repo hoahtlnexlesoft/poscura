@@ -54,7 +54,7 @@ export function WorkoutRevamp({ state: initial = "today", noHistory: noHistoryPr
     <div className={wrap}>
       {title}
       <div className="space-y-4">
-        {state === "none" ? (initial === "none" && hasHistory ? <Fresh /> : <Suggested onStart={() => setAskTime(true)} />) : <Current r={RUN[state]} onReschedule={() => setAskTime(true)} onCancel={() => setState("none")} />}
+        {state === "none" ? (initial === "none" && hasHistory ? <Fresh stacked /> : <Suggested onStart={() => setAskTime(true)} />) : <Current r={RUN[state]} onReschedule={() => setAskTime(true)} onCancel={() => setState("none")} />}
       </div>
       <div className="space-y-4">
         {state !== "none" && <Sessions r={RUN[state]} onChange={() => setAskTime(true)} />}
@@ -79,22 +79,24 @@ const FRESH_PLAN = [
 ];
 const freshCard = "absolute overflow-hidden border border-white/[0.09] bg-gradient-to-b from-[#161d2b] to-[#0e1420] shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_22px_44px_-26px_rgba(0,0,0,0.95)]";
 
-function Fresh() {
+/* stacked: one column at every size (used beside Workout History), so the open-foldable split never squeezes it */
+function Fresh({ stacked = false }: { stacked?: boolean }) {
+  const L = (c: string) => (stacked ? "" : c);
   const navigate = useNavigate();
   return (
-    <section className="ps-rise relative overflow-hidden rounded-[28px] p-5 [@media(max-height:760px)]:px-4 [@media(max-height:760px)]:py-3 land:col-span-2 land:grid land:min-h-[calc(100dvh-230px)] land:grid-cols-2 land:items-center land:gap-x-6 land:overflow-visible land:rounded-none land:p-0 hinge-split">
-      <Backdrop className="land:hidden" />
+    <section className={cn("ps-rise relative overflow-hidden rounded-[28px] p-5 [@media(max-height:760px)]:px-4 [@media(max-height:760px)]:py-3", L("land:col-span-2 land:grid land:min-h-[calc(100dvh-230px)] land:grid-cols-2 land:items-center land:gap-x-6 land:overflow-visible land:rounded-none land:p-0 hinge-split"))}>
+      <Backdrop className={cn("", L("land:hidden"))} />
       {/* the workout preview over constellation lines on a borderless backdrop, then the intro and the button.
           open foldables / desktop: the preview on the left pane, intro and button on the right */}
-      <div className="relative -mx-1 land:mx-0 land:flex land:items-center land:overflow-hidden land:rounded-[28px] land:px-5 land:py-4">
-        <Backdrop className="hidden land:block" />
+      <div className={cn("relative -mx-1", L("land:mx-0 land:flex land:items-center land:overflow-hidden land:rounded-[28px] land:px-5 land:py-4"))}>
+        <Backdrop className={cn("hidden", L("land:block"))} />
         <Nets />
         <FreshArt onSeeAll={() => navigate({ to: "/workout", search: { exercises: "true" } })} />
       </div>
-      <div className="relative mt-5 [@media(max-height:760px)]:mt-3 land:mt-0 land:self-center">
-        <h2 className="text-[24px] font-bold leading-tight tracking-tight [@media(max-height:760px)]:text-[21px] land:text-[30px]">Personalized Workouts <span className="block w-fit bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg, var(--primary), var(--secondary))" }}>Built Just For You</span></h2>
-        <p className="mt-2 max-w-[420px] text-[14px] leading-relaxed text-muted-foreground [@media(max-height:760px)]:mt-1.5 [@media(max-height:760px)]:text-[13px] [@media(max-height:760px)]:leading-snug land:text-[15px]">Poscura builds custom mobility, stretching, and strength plans tailored to your posture results, discomfort history, and goals.</p>
-        <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "mt-5 h-12 w-full text-[15px] [@media(max-height:760px)]:mt-3.5 land:mt-6 land:max-w-[420px]")}><Video className="h-4 w-4" />Start monitoring</button>
+      <div className={cn("relative mt-5 [@media(max-height:760px)]:mt-3", L("land:mt-0 land:self-center"))}>
+        <h2 className={cn("text-[24px] font-bold leading-tight tracking-tight [@media(max-height:760px)]:text-[21px]", L("land:text-[30px]"))}>Personalized Workouts <span className="block w-fit bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg, var(--primary), var(--secondary))" }}>Built Just For You</span></h2>
+        <p className={cn("mt-2 max-w-[420px] text-[14px] leading-relaxed text-muted-foreground [@media(max-height:760px)]:mt-1.5 [@media(max-height:760px)]:text-[13px] [@media(max-height:760px)]:leading-snug", L("land:text-[15px]"))}>Poscura builds custom mobility, stretching, and strength plans tailored to your posture results, discomfort history, and goals.</p>
+        <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "mt-5 h-12 w-full text-[15px] [@media(max-height:760px)]:mt-3.5", L("land:mt-6 land:max-w-[420px]"))}><Video className="h-4 w-4" />Start monitoring</button>
       </div>
     </section>
   );
