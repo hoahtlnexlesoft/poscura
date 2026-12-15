@@ -6,12 +6,12 @@
  *   mid   → halfway: mid re-check
  *   final → last week: final re-check
  * Copy is verbatim from the revamp. */
-import workoutVideo from "@/assets/workout-video.webp";
+import workoutHero from "@/assets/workout-hero.webp";
 import workoutEquipment from "@/assets/workout-equipment.webp";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
-  CalendarCheck, ChevronRight, Play, Target, Clock, Dumbbell, History, ListChecks, Leaf, MoreHorizontal, RefreshCw, Share2, Video, X, CalendarClock, Sparkles,
+  Activity, ArrowRight, CalendarCheck, ChevronRight, CircleCheck, PersonStanding, Play, RotateCw, Target, Clock, Dumbbell, History, ListChecks, Leaf, MoreHorizontal, RefreshCw, Share2, Video, X, CalendarClock, Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Card, StartPlanDialog } from "@/components/PostureSummary";
@@ -63,85 +63,78 @@ export function WorkoutRevamp({ state: initial = "today" }: { state?: WorkoutSta
 }
 
 /* ---------- no check yet ---------- */
+const FRESH_PLAN = [
+  { n: "Neck Relief", m: "10 min • 4 exercises", Icon: PersonStanding, c: "from-[#3b9dff] to-[#1f5fe6]" },
+  { n: "Chin Tucks", m: "10 min • 3 sets", Icon: Dumbbell, c: "from-[#8b6bff] to-[#5b35e0]" },
+  { n: "Neck Rotation", m: "8 min • 3 sets", Icon: RotateCw, c: "from-[#ff5b86] to-[#d42a5c]" },
+  { n: "Squeeze Blades", m: "10 min • 3 sets", Icon: Activity, c: "from-[#3fd6a0] to-[#159e72]" },
+];
+const freshCard = "relative overflow-hidden rounded-[22px] border border-white/[0.08] bg-gradient-to-b from-white/[0.06] to-white/[0.02] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]";
+
 function Fresh() {
   const navigate = useNavigate();
   return (
-    <section className="ps-rise relative overflow-hidden rounded-[28px] border border-white/[0.08] bg-gradient-to-br from-primary/[0.16] via-[#0b1322] to-secondary/[0.10] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] land:col-span-2 land:grid land:min-h-[calc(100dvh-230px)] land:grid-cols-2 land:items-stretch land:gap-x-6 land:overflow-visible land:rounded-none land:border-0 land:bg-none land:p-0 land:shadow-none hinge-split">
-      {/* phones: one framed card (as Dashboard first login) — the picture, then the intro and the button.
-          open foldables / desktop: the picture in its own framed panel on the left, intro and button on the right */}
-      <Glow className="land:hidden" />
-      <div className="relative -mx-2 mt-1 land:mx-0 land:mt-0 land:flex land:items-center land:overflow-hidden land:rounded-[28px] land:border land:border-white/[0.08] land:bg-gradient-to-br land:from-primary/[0.16] land:via-[#0b1322] land:to-secondary/[0.10] land:px-4 land:py-6 land:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-        <Glow className="hidden land:block" />
-        <FreshArt />
-      </div>
-      <div className="relative mt-4 land:mt-0 land:self-center">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">Your workout plan</span>
-        <h2 className="mt-2 text-[24px] font-bold leading-tight tracking-tight land:text-[30px]">It starts with one check</h2>
-        <p className="mt-2 max-w-[420px] text-[14px] leading-relaxed text-muted-foreground land:text-[15px]">Poscura builds your plan from how you actually sit, so the exercises fit you, not everyone.</p>
-        <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "mt-5 h-12 w-full text-[15px] land:mt-6 land:max-w-[420px]")}><Video className="h-4 w-4" />Start your first check</button>
-      </div>
-    </section>
-  );
-}
-
-/* the soft top highlight and colour glows of the Dashboard first-login card */
-function Glow({ className }: { className?: string }) {
-  return (
-    <div aria-hidden className={cn("pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]", className)}>
-      <div className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
-      <div className="absolute -right-20 -top-24 h-64 w-64 rounded-full bg-primary/20 blur-3xl" />
-      <div className="absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-secondary/[0.10] blur-3xl" />
-    </div>
-  );
-}
-
-/* the workout video on top; goal and equipment to its right, plan card and short sessions below; laid out on a 430 × 462 canvas that scales with its width */
-const ART_W = 430, ART_H = 462, ART_X = 0, ART_Y = 0; // a compact, tall cluster so every piece is drawn large
-const cu = (n: number) => `${(n * 130) / ART_W}cqw`; // card sizes are drawn at 1.3× on the canvas
-const box = (x: number, y: number, w: number, h?: number) => ({ left: `${((x - ART_X) * 100) / ART_W}%`, top: `${((y - ART_Y) * 100) / ART_H}%`, width: `${(w * 100) / ART_W}%`, ...(h ? { height: `${(h * 100) / ART_H}%` } : {}) });
-const ART_ROWS = [
-  { n: "Chin Tucks", k: "Mobility", c: "from-[#2f7bff] to-[#1d4fd8]" },
-  { n: "Neck Rotation", k: "Stretch", c: "from-[#e0456f] to-[#9b1d48]" },
-  { n: "Squeeze Blades", k: "Strength", c: "from-[#8a5cff] to-[#5a2fd6]" },
-];
-const artCard = "absolute rounded-[1.9cqw] border border-white/[0.09] bg-[#0d1424]/95 shadow-[0_18px_40px_-22px_rgba(0,0,0,0.9)]";
-function FreshArt() {
-  return (
-    <div aria-hidden inert className="relative mx-auto aspect-[430/462] w-full max-w-[460px] select-none [container-type:inline-size] land:max-w-none">
-      <img src={workoutVideo} alt="" draggable={false} className="absolute rounded-[3cqw] shadow-[0_24px_50px_-24px_rgba(0,0,0,0.9)]" style={box(64, 0, 200)} />
-      <img src={workoutEquipment} alt="" draggable={false} className="absolute" style={box(300, 150, 128)} />
-      <div className={artCard} style={{ ...box(0, 234, 207), padding: cu(9), paddingBottom: cu(16) }}>
-        <div className="flex items-center" style={{ gap: cu(8) }}>
-          <span className="grid shrink-0 place-items-center bg-gradient-to-br from-[#38a8ff] to-[#1d5fe0]" style={{ width: cu(28), height: cu(28), borderRadius: cu(8) }}><Dumbbell className="text-white" style={{ width: cu(14), height: cu(14) }} /></span>
-          <div className="min-w-0 leading-tight">
-            <div className="font-bold text-white" style={{ fontSize: cu(12.5) }}>Neck Relief</div>
-            <div className="whitespace-nowrap text-white/55" style={{ fontSize: cu(8.5), marginTop: cu(1) }}>Week 1 of 4 · 5 exercises</div>
+    <section className="ps-rise -mt-2 space-y-4 land:col-span-2 land:grid land:grid-cols-2 land:items-center land:gap-x-6 land:space-y-0 hinge-split">
+      {/* the workout preview (video, plan, equipment, short sessions), then the intro and the button.
+          open foldables / desktop: the preview on the left pane, the intro and the button on the right */}
+      <p className="text-[14px] text-muted-foreground land:col-span-2 land:-mt-3 land:pb-4">Your personal fitness journey</p>
+      <div className="@container space-y-3">
+        {/* the workout video, with the exercise goal on glass */}
+        <div aria-hidden className="relative aspect-[724/380] overflow-hidden rounded-[24px] border border-white/[0.1] shadow-[0_24px_50px_-28px_rgba(0,0,0,0.9)]">
+          <img src={workoutHero} alt="" draggable={false} className="absolute inset-0 h-full w-full select-none object-cover" />
+          <div className="absolute right-2.5 top-2.5 flex items-center gap-2.5 rounded-2xl border border-white/[0.14] bg-[#0b1220]/55 py-2 pl-2.5 pr-2 backdrop-blur-md">
+            <span className="grid h-8 w-8 place-items-center rounded-full border-2 border-[#34d399]/80"><Target className="h-4 w-4 text-[#34d399]" /></span>
+            <div className="leading-tight">
+              <div className="text-[13px] font-semibold text-white">Exercise goal</div>
+              <div className="mt-0.5 text-[11px] text-white/65">Focus on flexibility</div>
+            </div>
+            <ChevronRight className="h-4 w-4 text-white/50" />
           </div>
         </div>
-        <div style={{ marginTop: cu(7) }}>
-          {ART_ROWS.map((r) => (
-            <div key={r.n} className="flex items-center bg-white/[0.05]" style={{ gap: cu(7), padding: cu(5), borderRadius: cu(8), marginTop: cu(4) }}>
-              <span className={cn("grid shrink-0 place-items-center bg-gradient-to-br", r.c)} style={{ width: cu(22), height: cu(22), borderRadius: cu(6) }}><Play className="fill-white text-white" style={{ width: cu(8), height: cu(8) }} /></span>
-              <div className="min-w-0 whitespace-nowrap leading-tight">
-                <div className="font-semibold text-white" style={{ fontSize: cu(10.5) }}>{r.n}</div>
-                <div className="text-white/50" style={{ fontSize: cu(8), marginTop: cu(1) }}>{r.k} · 3 a day</div>
-              </div>
+        <div className="grid gap-3 @[380px]:grid-cols-[1.3fr_1fr]">
+          {/* the plan */}
+          <div className={cn(freshCard, "p-3")}>
+            <div className="flex items-center justify-between gap-2 px-0.5">
+              <h3 className="text-[14.5px] font-semibold">Your Workout Plan</h3>
+              <button onClick={() => navigate({ to: "/workout", search: { exercises: "true" } })} className="flex shrink-0 items-center gap-1 text-[11.5px] text-muted-foreground hover:text-foreground">See all<ArrowRight className="h-3 w-3" /></button>
             </div>
-          ))}
+            <div className="mt-2.5 space-y-1.5">
+              {FRESH_PLAN.map(({ n, m, Icon, c }) => (
+                <div key={n} className="flex items-center gap-2.5 rounded-2xl border border-white/[0.06] bg-white/[0.03] p-2">
+                  <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]", c)}><Icon className="h-[18px] w-[18px] text-white" /></span>
+                  <div className="min-w-0 flex-1 leading-tight">
+                    <div className="truncate text-[13px] font-medium">{n}</div>
+                    <div className="mt-0.5 truncate text-[11px] text-muted-foreground">{m}</div>
+                  </div>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-white/40" />
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3 @[380px]:flex @[380px]:flex-col">
+            {/* equipment */}
+            <div className={cn(freshCard, "flex flex-1 flex-col p-3")}>
+              <h3 className="text-[15px] font-bold leading-tight">Necessary Equipment</h3>
+              <img src={workoutEquipment} alt="" aria-hidden draggable={false} className="mx-auto my-auto w-full max-w-[200px] select-none" />
+              <span className="mx-auto mt-1 flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/[0.1] bg-white/[0.04] px-2.5 py-1 text-[10.5px] text-white/80"><CircleCheck className="h-3.5 w-3.5 text-[#34d399]" />Mat • Dumbbells</span>
+            </div>
+            {/* short sessions */}
+            <div className={cn(freshCard, "p-3")}>
+              <div aria-hidden className="pointer-events-none absolute -right-8 -top-10 h-24 w-32 rotate-[-20deg] rounded-full bg-primary/25 blur-2xl" />
+              <Clock className="relative h-6 w-6 text-primary" />
+              <div className="relative mt-2 text-[13px] font-semibold leading-tight">Short daily sessions</div>
+              <div className="relative mt-0.5 text-[11px] text-muted-foreground">Just 10–15 min a day</div>
+            </div>
+          </div>
         </div>
-        <span className="absolute flex items-center whitespace-nowrap rounded-full border border-white/[0.1] bg-[#0b1220] font-semibold uppercase text-white/80" style={{ left: cu(16), bottom: cu(-10), gap: cu(5), padding: `${cu(4)} ${cu(9)}`, fontSize: cu(8), letterSpacing: "0.16em" }}><i className="rounded-full bg-[#34d399]" style={{ width: cu(5), height: cu(5) }} />Your plan</span>
       </div>
-      <div className={cn(artCard, "flex flex-col items-center justify-center whitespace-nowrap text-center")} style={box(252, 30, 116, 94)}>
-        <span className="grid place-items-center rounded-full border-2 border-[#34d399]/80" style={{ width: cu(24), height: cu(24) }}><Target className="text-[#34d399]" style={{ width: cu(13), height: cu(13) }} /></span>
-        <div className="font-semibold text-white" style={{ fontSize: cu(10.5), marginTop: cu(6) }}>Exercise goal</div>
-        <div className="text-white/50" style={{ fontSize: cu(8), marginTop: cu(1) }}>Ease your neck</div>
+      <div className="pt-2 land:pt-0">
+        <span className="border-l-2 border-primary pl-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">Your workout plan</span>
+        <h2 className="mt-2.5 text-[24px] font-bold leading-tight tracking-tight land:text-[30px]">It starts with one check</h2>
+        <p className="mt-2 max-w-[420px] text-[14px] leading-relaxed text-muted-foreground land:text-[15px]">Poscura builds your plan from how you actually sit, so the exercises fit you, not everyone.</p>
+        <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "mt-5 h-12 w-full text-[15px] land:mt-6 land:max-w-[420px]")}><Play className="h-4 w-4" />Start your first check</button>
       </div>
-      <div className={cn(artCard, "flex flex-col items-center justify-center whitespace-nowrap text-center")} style={box(232, 302, 152, 96)}>
-        <Clock className="text-[#4f8dff]" style={{ width: cu(20), height: cu(20) }} />
-        <div className="font-semibold text-white" style={{ fontSize: cu(10.5), marginTop: cu(6) }}>Short daily sessions</div>
-        <div className="text-white/50" style={{ fontSize: cu(8), marginTop: cu(1) }}>A few min each</div>
-      </div>
-    </div>
+    </section>
   );
 }
 
