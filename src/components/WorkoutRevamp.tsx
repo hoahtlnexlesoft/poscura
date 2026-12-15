@@ -6,7 +6,7 @@
  *   mid   → halfway: mid re-check
  *   final → last week: final re-check
  * Copy is verbatim from the revamp. */
-import { LivePostureView } from "@/components/LivePostureView";
+import { ExerciseVideo } from "@/components/ExerciseVideo";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
@@ -66,12 +66,9 @@ function Fresh() {
   const navigate = useNavigate();
   return (
     <section className="ps-rise land:col-span-2 land:grid land:min-h-[calc(100dvh-230px)] land:grid-cols-2 land:items-center land:gap-x-6 hinge-split">
-      {/* the live check picture, the intro, then the button (open foldables / desktop: picture left, intro and button right) */}
-      <div aria-hidden inert className="relative aspect-[16/10] overflow-hidden rounded-[24px] border border-white/[0.08] bg-[#070b14] shadow-[0_24px_50px_-30px_rgba(0,0,0,0.8),0_0_40px_-20px_rgba(80,110,255,0.45)] land:aspect-[4/5]">
-        <LivePostureView media timeLeft="" onEnd={() => {}} />
-        <span className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-[10.5px] font-semibold tracking-[0.12em] text-white/85 backdrop-blur-md">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-destructive" />LIVE
-        </span>
+      {/* a sample workout video, the intro, then the button (open foldables / desktop: video left, intro and button right) */}
+      <div aria-hidden inert className="relative aspect-[16/10] overflow-hidden rounded-[24px] border border-white/[0.08] bg-[#070b14] shadow-[0_24px_50px_-30px_rgba(0,0,0,0.8),0_0_40px_-20px_rgba(80,110,255,0.45)] land:aspect-[4/3]">
+        <ExerciseVideo />
       </div>
       <div className="mt-5 land:mt-0">
         <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">Your workout plan</span>
