@@ -41,7 +41,7 @@ const RUN: Record<Exclude<WorkoutState, "fresh" | "none">, Running> = {
 export function WorkoutRevamp({ state: initial = "today", noHistory: noHistoryProp = false, hasHistory = false }: { state?: WorkoutState; noHistory?: boolean; hasHistory?: boolean }) {
   const [state, setState] = useState<WorkoutState>(initial);
   // "no current plan" (opened as state "none") has no history by default; ?history=some keeps the list there,
-  // ?history=none empties it for any state.
+  // ?history=none empties it for any state. With history, no current plan opens on the workout banner (Fresh) instead of a suggested plan.
   // Taken from the opening state, so cancelling a plan here doesn't wipe the list.
   const noHistory = noHistoryProp || (initial === "none" && !hasHistory);
   const [askTime, setAskTime] = useState(false);
@@ -54,7 +54,7 @@ export function WorkoutRevamp({ state: initial = "today", noHistory: noHistoryPr
     <div className={wrap}>
       {title}
       <div className="space-y-4">
-        {state === "none" ? <Suggested onStart={() => setAskTime(true)} /> : <Current r={RUN[state]} onReschedule={() => setAskTime(true)} onCancel={() => setState("none")} />}
+        {state === "none" ? (initial === "none" && hasHistory ? <Fresh /> : <Suggested onStart={() => setAskTime(true)} />) : <Current r={RUN[state]} onReschedule={() => setAskTime(true)} onCancel={() => setState("none")} />}
       </div>
       <div className="space-y-4">
         {state !== "none" && <Sessions r={RUN[state]} onChange={() => setAskTime(true)} />}
