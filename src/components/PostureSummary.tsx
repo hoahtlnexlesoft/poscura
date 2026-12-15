@@ -433,7 +433,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
               <ul className="-mt-1 grid gap-0 px-3 pb-2 text-[12.5px] leading-[1.45] text-foreground/85">{s.advice.map((a) => <li key={a}>• {a}</li>)}</ul>
             </details>
             <div className="grid gap-2">
-              <span className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">With your plan:</span>
+              <span className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">Workout Plan</span>
               {/* plan card: what the plan is, how far today, the one action — the whole card waits for the AI answer */}
               {!aiReady ? <PlanCardLoading /> :
               <div className="ps-rise relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/[0.12] via-white/[0.02] to-secondary/[0.08] p-3.5">
