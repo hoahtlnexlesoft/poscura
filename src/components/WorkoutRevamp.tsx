@@ -153,7 +153,9 @@ function FreshArt({ onSeeAll }: { onSeeAll: () => void }) {
     <div className="relative mx-auto aspect-[440/456] w-full max-w-[480px] select-none [container-type:inline-size] land:max-w-none">
       {/* video */}
       <div aria-hidden className="absolute overflow-hidden border border-white/[0.12] shadow-[0_26px_50px_-26px_rgba(0,0,0,0.95)]" style={{ ...at(44, 4, 352, 185), borderRadius: u(22), transform: "perspective(1000px) rotateY(-7deg) rotate(-2deg)" }}>
-        <img src={workoutHero} alt="" draggable={false} className="h-full w-full object-cover" />
+        <img src={workoutHero} alt="" draggable={false} className="h-full w-full object-cover object-[50%_30%]" />
+        <span className="absolute left-1/2 top-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/25 bg-black/35 backdrop-blur-md" style={{ width: u(40), height: u(40) }}><Play className="fill-white text-white" style={{ width: u(15), height: u(15), marginLeft: u(2) }} /></span>
+        <span className="absolute flex items-center" style={{ left: u(14), bottom: u(12), gap: u(5) }}><i className="rounded-full bg-primary" style={{ width: u(16), height: u(5) }} /><i className="rounded-full bg-white/60" style={{ width: u(5), height: u(5) }} /><i className="rounded-full bg-white/60" style={{ width: u(5), height: u(5) }} /></span>
       </div>
       {/* exercise goal, on glass, sitting over the video's top-right edge */}
       <div aria-hidden className="absolute flex items-center border border-white/[0.16] bg-[#0b1220]/60 backdrop-blur-md shadow-[0_16px_30px_-18px_rgba(0,0,0,0.9)]" style={{ ...at(266, 10, 172), transform: "rotate(3deg)", gap: u(9), padding: `${u(8)} ${u(8)} ${u(8)} ${u(9)}`, borderRadius: u(16) }}>
