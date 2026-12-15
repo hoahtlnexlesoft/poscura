@@ -58,9 +58,12 @@ export function WorkoutRevamp({ state: initial = "today", noHistory: noHistoryPr
       </div>
       <div className="space-y-4">
         {state !== "none" && <Sessions r={RUN[state]} onChange={() => setAskTime(true)} />}
-        <Card title="Workout History" icon={History} aside={noHistory ? undefined : <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[11.5px] font-semibold tabular-nums text-muted-foreground">{HISTORY.length}</span>}>
-          {noHistory ? <NoHistory /> : <HistoryList />}
-        </Card>
+        {/* no current plan and nothing done yet: no history card at all (per review); with a plan, an empty history says so */}
+        {!(noHistory && initial === "none") && (
+          <Card title="Workout History" icon={History} aside={noHistory ? undefined : <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[11.5px] font-semibold tabular-nums text-muted-foreground">{HISTORY.length}</span>}>
+            {noHistory ? <NoHistory /> : <HistoryList />}
+          </Card>
+        )}
       </div>
       <StartPlanDialog open={askTime} onOpenChange={setAskTime} planName={PLAN.name} onStart={() => state === "none" && setState("today")} />
     </div>

@@ -133,7 +133,6 @@ function BodyPartDetail() {
           <ul className="grid gap-2">
             {d.angles.map((a) => (
               <li key={a.name} className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.03] px-3 py-2.5">
-                <AngleGlyph deg={degOf(a.avg)} color={toneVar(a.level)} />
                 <div className="grid min-w-0 flex-1 gap-1.5">
                   <div className="flex items-center justify-between gap-2"><b className="truncate text-[14px] font-semibold">{a.name}</b><LevelPill level={a.level} small /></div>
                   <div className="flex items-center justify-between gap-2 text-[12.5px]">
@@ -152,8 +151,8 @@ function BodyPartDetail() {
           </ul>
         </Card>
 
-        {/* last 30 days: the moments a joint went past its limit */}
-        {!session && (
+        {/* the moments a joint went past its limit (latest check) — in both views */}
+        {(
           <Card title="Joints at serious moment" icon={TriangleAlert}>
             <ul className="divide-y divide-border">
               {d.overview.serious.map((m, k) => (
