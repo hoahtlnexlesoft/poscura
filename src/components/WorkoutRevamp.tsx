@@ -14,6 +14,7 @@ import {
   Activity, ArrowRight, CalendarCheck, ChevronRight, CircleCheck, PersonStanding, Play, RotateCw, Target, Clock, Dumbbell, History, ListChecks, Leaf, MoreHorizontal, RefreshCw, Share2, Video, X, CalendarClock, Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { NoHistory } from "@/components/NoHistory";
 import { Card, StartPlanDialog } from "@/components/PostureSummary";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
@@ -37,8 +38,11 @@ const RUN: Record<Exclude<WorkoutState, "fresh" | "none">, Running> = {
     recheck: { title: "Almost done! See how far you've come.", cta: "Start monitoring" } },
 };
 
-export function WorkoutRevamp({ state: initial = "today" }: { state?: WorkoutState }) {
+export function WorkoutRevamp({ state: initial = "today", noHistory: noHistoryProp = false }: { state?: WorkoutState; noHistory?: boolean }) {
   const [state, setState] = useState<WorkoutState>(initial);
+  // "no current plan" (opened as state "none") has no history either; ?history=none forces it for any state.
+  // Taken from the opening state, so cancelling a plan here doesn't wipe the list.
+  const noHistory = noHistoryProp || initial === "none";
   const [askTime, setAskTime] = useState(false);
   const title = <h1 className="text-[24px] font-bold tracking-tight land:col-span-2">Workout</h1>;
   const wrap = "mx-auto w-full max-w-md space-y-4 fold:max-w-none land:grid land:grid-cols-2 hinge-split land:items-start land:gap-x-6 land:gap-y-4 land:space-y-0";
@@ -53,8 +57,8 @@ export function WorkoutRevamp({ state: initial = "today" }: { state?: WorkoutSta
       </div>
       <div className="space-y-4">
         {state !== "none" && <Sessions r={RUN[state]} onChange={() => setAskTime(true)} />}
-        <Card title="Workout History" icon={History} aside={<span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[11.5px] font-semibold tabular-nums text-muted-foreground">{HISTORY.length}</span>}>
-          <HistoryList />
+        <Card title="Workout History" icon={History} aside={noHistory ? undefined : <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[11.5px] font-semibold tabular-nums text-muted-foreground">{HISTORY.length}</span>}>
+          {noHistory ? <NoHistory /> : <HistoryList />}
         </Card>
       </div>
       <StartPlanDialog open={askTime} onOpenChange={setAskTime} planName={PLAN.name} onStart={() => state === "none" && setState("today")} />

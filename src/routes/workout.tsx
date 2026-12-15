@@ -134,7 +134,7 @@ function WorkoutPage() {
   // revamped workout home: no check / suggested / today / rest day / mid re-check / final re-check
   const wstate = demo ?? (fresh ? "fresh" : empty ? "none" : demoStage("workout") ?? "today");
   rememberStage(wstate);
-  if (view.kind === "list") return <WorkoutRevamp key={wstate} state={wstate} />;
+  if (view.kind === "list") return <WorkoutRevamp key={`${wstate}|${history ?? ""}`} state={wstate} noHistory={history === "none"} />;
   // never scanned: no plan yet, monitoring creates it
   if (fresh) return desk ? <Page><PageHead title="Workout" subtitle="Personalized workout plans" /><NoWorkoutPlan /></Page> : (
     <div className="space-y-4">
@@ -142,7 +142,7 @@ function WorkoutPage() {
       <NoWorkoutPlan />
     </div>
   );
-  if (desk) return <DeskWorkoutHome empty={!!empty} noHistory={history === "none"} onProgram={() => go({ kind: "program" })} onExercise={(name) => go({ kind: "exercise", name })} onStart={(name) => go({ kind: "intro", name })} />;
+  if (desk) return <DeskWorkoutHome empty={!!empty} noHistory={history === "none" || !!empty || demo === "none"} onProgram={() => go({ kind: "program" })} onExercise={(name) => go({ kind: "exercise", name })} onStart={(name) => go({ kind: "intro", name })} />;
 
   return (
     <div className="space-y-4 fold:grid fold:grid-cols-2 fold:gap-4 land:gap-x-6 hinge-split fold:space-y-0 fold:items-start">
