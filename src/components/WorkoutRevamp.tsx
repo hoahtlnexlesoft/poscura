@@ -74,10 +74,12 @@ const freshCard = "absolute overflow-hidden border border-white/[0.09] bg-gradie
 function Fresh() {
   const navigate = useNavigate();
   return (
-    <section className="ps-rise relative land:col-span-2 land:grid land:min-h-[calc(100dvh-230px)] land:grid-cols-2 land:items-stretch land:gap-x-6 hinge-split">
-      {/* the workout preview floating over constellation lines (no frame), then the intro and the button.
+    <section className="ps-rise relative overflow-hidden rounded-[28px] p-5 land:col-span-2 land:grid land:min-h-[calc(100dvh-230px)] land:grid-cols-2 land:items-stretch land:gap-x-6 land:overflow-visible land:rounded-none land:p-0 hinge-split">
+      <Backdrop className="land:hidden" />
+      {/* the workout preview over constellation lines on a borderless backdrop, then the intro and the button.
           open foldables / desktop: the preview on the left pane, intro and button on the right */}
-      <div className="relative py-2 land:flex land:items-center">
+      <div className="relative -mx-1 land:mx-0 land:flex land:items-center land:overflow-hidden land:rounded-[28px] land:px-5 land:py-6">
+        <Backdrop className="hidden land:block" />
         <Nets />
         <FreshArt onSeeAll={() => navigate({ to: "/workout", search: { exercises: "true" } })} />
       </div>
@@ -88,6 +90,18 @@ function Fresh() {
         <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "mt-5 h-12 w-full text-[15px] land:mt-6 land:max-w-[420px]")}><Play className="h-4 w-4" />Start your first check</button>
       </div>
     </section>
+  );
+}
+
+/* the preview's backdrop, borderless: deep graphite, a cool light from the top, a soft light sweep and faint cyan glows */
+function Backdrop({ className }: { className?: string }) {
+  return (
+    <div aria-hidden className={cn("pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]", className)}
+      style={{ background: "radial-gradient(120% 70% at 50% -10%, rgba(125,211,252,0.10), transparent 60%), radial-gradient(90% 60% at 100% 100%, rgba(56,189,248,0.06), transparent 70%), linear-gradient(180deg, #121a27 0%, #0d131d 55%, #0a0f17 100%)" }}>
+      <div className="absolute -left-1/4 top-0 h-[140%] w-[55%] rotate-[24deg] bg-gradient-to-r from-transparent via-white/[0.035] to-transparent blur-xl" />
+      <div className="absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[#38bdf8]/[0.10] blur-3xl" />
+      <div className="absolute -bottom-28 -left-20 h-64 w-64 rounded-full bg-[#22d3ee]/[0.06] blur-3xl" />
+    </div>
   );
 }
 
