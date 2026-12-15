@@ -501,5 +501,3 @@ main > div:has(> [data-page-wide]) { max-width: none !important; }
 @keyframes ps-shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 @media (prefers-reduced-motion: reduce) { .ps-shimmer { animation: none; } }
 
-/* sample workout video: slow push-in per exercise */
-@keyframes exzoom { from { transform: scale(1); } to { transform: scale(1.06); } }
