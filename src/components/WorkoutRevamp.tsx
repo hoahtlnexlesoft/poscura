@@ -6,7 +6,8 @@
  *   mid   → halfway: mid re-check
  *   final → last week: final re-check
  * Copy is verbatim from the revamp. */
-import workoutPhone from "@/assets/workout-phone.webp";
+import workoutVideo from "@/assets/workout-video.webp";
+import workoutEquipment from "@/assets/workout-equipment.webp";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
@@ -78,7 +79,7 @@ function Fresh() {
   );
 }
 
-/* plan cards (Neck Relief, Exercise goal, Short daily sessions) beside the phone playing the workout; laid out on a 600 × 440 canvas that scales with its width */
+/* the workout video in the middle; plan card left, goal and equipment right, short sessions below; laid out on a 600 × 440 canvas that scales with its width */
 const cu = (n: number) => `${(n * 130) / 600}cqw`; // card sizes are drawn at 1.3× on the canvas
 const box = (x: number, y: number, w: number, h?: number) => ({ left: `${(x * 100) / 600}%`, top: `${(y * 100) / 440}%`, width: `${(w * 100) / 600}%`, ...(h ? { height: `${(h * 100) / 440}%` } : {}) });
 const ART_ROWS = [
@@ -90,8 +91,9 @@ const artCard = "absolute rounded-[1.9cqw] border border-white/[0.09] bg-[#0d142
 function FreshArt() {
   return (
     <div aria-hidden inert className="relative mx-auto aspect-[600/440] w-full max-w-[520px] select-none [container-type:inline-size] land:max-w-none">
-      <img src={workoutPhone} alt="" draggable={false} className="absolute" style={box(330, 53, 270)} />
-      <div className={artCard} style={{ ...box(5, 112, 213), padding: cu(9), paddingBottom: cu(16) }}>
+      <img src={workoutVideo} alt="" draggable={false} className="absolute rounded-[3cqw] shadow-[0_24px_50px_-24px_rgba(0,0,0,0.9)]" style={box(220, 50, 200)} />
+      <img src={workoutEquipment} alt="" draggable={false} className="absolute" style={box(442, 206, 128)} />
+      <div className={artCard} style={{ ...box(26, 108, 207), padding: cu(9), paddingBottom: cu(16) }}>
         <div className="flex items-center" style={{ gap: cu(8) }}>
           <span className="grid shrink-0 place-items-center bg-gradient-to-br from-[#38a8ff] to-[#1d5fe0]" style={{ width: cu(28), height: cu(28), borderRadius: cu(8) }}><Dumbbell className="text-white" style={{ width: cu(14), height: cu(14) }} /></span>
           <div className="min-w-0 leading-tight">
@@ -112,12 +114,12 @@ function FreshArt() {
         </div>
         <span className="absolute flex items-center whitespace-nowrap rounded-full border border-white/[0.1] bg-[#0b1220] font-semibold uppercase text-white/80" style={{ left: cu(16), bottom: cu(-10), gap: cu(5), padding: `${cu(4)} ${cu(9)}`, fontSize: cu(8), letterSpacing: "0.16em" }}><i className="rounded-full bg-[#34d399]" style={{ width: cu(5), height: cu(5) }} />Your plan</span>
       </div>
-      <div className={cn(artCard, "flex flex-col items-center justify-center whitespace-nowrap text-center")} style={box(214, 100, 112, 92)}>
+      <div className={cn(artCard, "flex flex-col items-center justify-center whitespace-nowrap text-center")} style={box(400, 82, 116, 94)}>
         <span className="grid place-items-center rounded-full border-2 border-[#34d399]/80" style={{ width: cu(24), height: cu(24) }}><Target className="text-[#34d399]" style={{ width: cu(13), height: cu(13) }} /></span>
         <div className="font-semibold text-white" style={{ fontSize: cu(10.5), marginTop: cu(6) }}>Exercise goal</div>
         <div className="text-white/50" style={{ fontSize: cu(8), marginTop: cu(1) }}>Ease your neck</div>
       </div>
-      <div className={cn(artCard, "flex flex-col items-center justify-center whitespace-nowrap text-center")} style={box(190, 232, 150, 96)}>
+      <div className={cn(artCard, "flex flex-col items-center justify-center whitespace-nowrap text-center")} style={box(244, 306, 152, 96)}>
         <Clock className="text-[#4f8dff]" style={{ width: cu(20), height: cu(20) }} />
         <div className="font-semibold text-white" style={{ fontSize: cu(10.5), marginTop: cu(6) }}>Short daily sessions</div>
         <div className="text-white/50" style={{ fontSize: cu(8), marginTop: cu(1) }}>A few min each</div>
