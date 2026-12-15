@@ -74,12 +74,13 @@ const freshCard = "absolute overflow-hidden border border-white/[0.09] bg-gradie
 function Fresh() {
   const navigate = useNavigate();
   return (
-    <section className="ps-rise relative overflow-hidden rounded-[28px] border border-white/[0.08] bg-gradient-to-br from-primary/[0.16] via-[#0b1322] to-secondary/[0.10] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] land:col-span-2 land:grid land:min-h-[calc(100dvh-230px)] land:grid-cols-2 land:items-stretch land:gap-x-6 land:overflow-visible land:rounded-none land:border-0 land:bg-none land:p-0 land:shadow-none hinge-split">
+    <section className="ps-rise relative overflow-hidden rounded-[28px] border border-white/[0.08] bg-gradient-to-br from-[#101826] via-[#0a0f18] to-[#0c121c] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] land:col-span-2 land:grid land:min-h-[calc(100dvh-230px)] land:grid-cols-2 land:items-stretch land:gap-x-6 land:overflow-visible land:rounded-none land:border-0 land:bg-none land:p-0 land:shadow-none hinge-split">
       {/* phones: one framed card (as Dashboard first login) — the workout preview, then the intro and the button.
           open foldables / desktop: the preview in its own framed panel on the left, intro and button on the right */}
       <Glow className="land:hidden" />
-      <div className="relative -mx-1 land:mx-0 land:flex land:items-center land:overflow-hidden land:rounded-[28px] land:border land:border-white/[0.08] land:bg-gradient-to-br land:from-primary/[0.16] land:via-[#0b1322] land:to-secondary/[0.10] land:px-5 land:py-6 land:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+      <div className="relative -mx-1 land:mx-0 land:flex land:items-center land:overflow-hidden land:rounded-[28px] land:border land:border-white/[0.08] land:bg-gradient-to-br land:from-[#101826] land:via-[#0a0f18] land:to-[#0c121c] land:px-5 land:py-6 land:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
         <Glow className="hidden land:block" />
+        <Nets />
         <FreshArt onSeeAll={() => navigate({ to: "/workout", search: { exercises: "true" } })} />
       </div>
       <div className="relative mt-5 land:mt-0 land:self-center">
@@ -92,14 +93,46 @@ function Fresh() {
   );
 }
 
-/* the soft top highlight and colour glows of the Dashboard first-login card */
+/* the frame's light: a soft top highlight and a faint cyan glow */
 function Glow({ className }: { className?: string }) {
   return (
     <div aria-hidden className={cn("pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]", className)}>
       <div className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
-      <div className="absolute -right-20 -top-24 h-64 w-64 rounded-full bg-primary/20 blur-3xl" />
-      <div className="absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-secondary/[0.10] blur-3xl" />
+      <div className="absolute -right-24 -top-28 h-64 w-64 rounded-full bg-[#38bdf8]/[0.09] blur-3xl" />
+      <div className="absolute -bottom-28 -left-20 h-60 w-60 rounded-full bg-[#38bdf8]/[0.07] blur-3xl" />
     </div>
+  );
+}
+
+/* constellation lines with glowing nodes, as on the hero's left and right, behind the preview */
+type Pt = [number, number];
+function Net({ w, h, pts, edges, bright, className }: { w: number; h: number; pts: Pt[]; edges: Pt[]; bright: number[]; className: string }) {
+  const hi = (i: number) => bright.includes(i);
+  return (
+    <svg aria-hidden className={cn("pointer-events-none absolute", className)} viewBox={`0 0 ${w} ${h}`} style={{ aspectRatio: `${w} / ${h}` }}>
+      <defs>
+        <radialGradient id="wf-node-glow"><stop offset="0" stopColor="#8fe3ff" stopOpacity="0.7" /><stop offset="1" stopColor="#8fe3ff" stopOpacity="0" /></radialGradient>
+      </defs>
+      {edges.map(([a, b], i) => (
+        <line key={i} x1={pts[a][0]} y1={pts[a][1]} x2={pts[b][0]} y2={pts[b][1]} stroke={hi(a) || hi(b) ? "#7fdcff" : "#5f9fbd"} strokeOpacity={hi(a) && hi(b) ? 0.75 : hi(a) || hi(b) ? 0.5 : 0.28} strokeWidth={hi(a) || hi(b) ? 1.1 : 0.8} />
+      ))}
+      {pts.map(([x, y], i) => (
+        <g key={i}>
+          {hi(i) && <circle cx={x} cy={y} r={10} fill="url(#wf-node-glow)" />}
+          <circle cx={x} cy={y} r={hi(i) ? 3.4 : 2.3} fill={hi(i) ? "#a5eaff" : "#5a93b0"} />
+        </g>
+      ))}
+    </svg>
+  );
+}
+const NET_L = { w: 170, h: 400, pts: [[8, 24], [70, 70], [20, 150], [104, 178], [6, 250], [62, 236], [150, 300], [30, 352], [96, 384]] as Pt[], edges: [[0, 1], [0, 2], [1, 2], [1, 3], [2, 3], [2, 4], [2, 5], [3, 5], [4, 5], [5, 6], [5, 7], [4, 7], [7, 8], [5, 8], [6, 8]] as Pt[], bright: [2, 5] };
+const NET_R = { w: 180, h: 230, pts: [[40, 8], [120, 30], [172, 10], [92, 96], [176, 112], [140, 170], [60, 150], [170, 222]] as Pt[], edges: [[0, 1], [1, 2], [0, 3], [1, 3], [2, 4], [3, 4], [3, 5], [4, 5], [3, 6], [6, 5], [5, 7], [4, 7]] as Pt[], bright: [3, 5] };
+function Nets() {
+  return (
+    <>
+      <Net {...NET_L} className="left-[-2%] top-[6%] h-[90%]" />
+      <Net {...NET_R} className="right-[-2%] top-[-4%] h-[58%]" />
+    </>
   );
 }
 
