@@ -74,12 +74,10 @@ const freshCard = "absolute overflow-hidden border border-white/[0.09] bg-gradie
 function Fresh() {
   const navigate = useNavigate();
   return (
-    <section className="ps-rise relative overflow-hidden rounded-[28px] border border-white/[0.08] bg-gradient-to-br from-[#101826] via-[#0a0f18] to-[#0c121c] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] land:col-span-2 land:grid land:min-h-[calc(100dvh-230px)] land:grid-cols-2 land:items-stretch land:gap-x-6 land:overflow-visible land:rounded-none land:border-0 land:bg-none land:p-0 land:shadow-none hinge-split">
-      {/* phones: one framed card (as Dashboard first login) — the workout preview, then the intro and the button.
-          open foldables / desktop: the preview in its own framed panel on the left, intro and button on the right */}
-      <Glow className="land:hidden" />
-      <div className="relative -mx-1 land:mx-0 land:flex land:items-center land:overflow-hidden land:rounded-[28px] land:border land:border-white/[0.08] land:bg-gradient-to-br land:from-[#101826] land:via-[#0a0f18] land:to-[#0c121c] land:px-5 land:py-6 land:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-        <Glow className="hidden land:block" />
+    <section className="ps-rise relative land:col-span-2 land:grid land:min-h-[calc(100dvh-230px)] land:grid-cols-2 land:items-stretch land:gap-x-6 hinge-split">
+      {/* the workout preview floating over constellation lines (no frame), then the intro and the button.
+          open foldables / desktop: the preview on the left pane, intro and button on the right */}
+      <div className="relative py-2 land:flex land:items-center">
         <Nets />
         <FreshArt onSeeAll={() => navigate({ to: "/workout", search: { exercises: "true" } })} />
       </div>
@@ -90,17 +88,6 @@ function Fresh() {
         <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "mt-5 h-12 w-full text-[15px] land:mt-6 land:max-w-[420px]")}><Play className="h-4 w-4" />Start your first check</button>
       </div>
     </section>
-  );
-}
-
-/* the frame's light: a soft top highlight and a faint cyan glow */
-function Glow({ className }: { className?: string }) {
-  return (
-    <div aria-hidden className={cn("pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]", className)}>
-      <div className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
-      <div className="absolute -right-24 -top-28 h-64 w-64 rounded-full bg-[#38bdf8]/[0.09] blur-3xl" />
-      <div className="absolute -bottom-28 -left-20 h-60 w-60 rounded-full bg-[#38bdf8]/[0.07] blur-3xl" />
-    </div>
   );
 }
 
