@@ -139,12 +139,12 @@ function Nets() {
 
 /* the workout preview as a layered cluster: the video on top with the goal on glass, the plan overlapping its lower left,
    equipment its lower right, short sessions below; drawn on a 440 × 446 canvas that scales with its width */
-const AW = 440, AH = 446;
+const AW = 440, AH = 456;
 const u = (n: number) => `${(n * 100) / AW}cqw`;
 const at = (x: number, y: number, w: number, h?: number) => ({ left: `${(x * 100) / AW}%`, top: `${(y * 100) / AH}%`, width: `${(w * 100) / AW}%`, ...(h ? { height: `${(h * 100) / AH}%` } : {}) });
 function FreshArt({ onSeeAll }: { onSeeAll: () => void }) {
   return (
-    <div className="relative mx-auto aspect-[440/446] w-full max-w-[480px] select-none [container-type:inline-size] land:max-w-none">
+    <div className="relative mx-auto aspect-[440/456] w-full max-w-[480px] select-none [container-type:inline-size] land:max-w-none">
       {/* video */}
       <div aria-hidden className="absolute overflow-hidden border border-white/[0.12] shadow-[0_26px_50px_-26px_rgba(0,0,0,0.95)]" style={{ ...at(44, 0, 352, 185), borderRadius: u(22) }}>
         <img src={workoutHero} alt="" draggable={false} className="h-full w-full object-cover" />
@@ -159,7 +159,7 @@ function FreshArt({ onSeeAll }: { onSeeAll: () => void }) {
         <ChevronRight className="shrink-0 text-white/50" style={{ width: u(14), height: u(14) }} />
       </div>
       {/* the plan */}
-      <div className={freshCard} style={{ ...at(0, 150, 236), padding: u(12), borderRadius: u(20) }}>
+      <div className={freshCard.replace("overflow-hidden ", "")} style={{ ...at(0, 156, 230), padding: u(12), paddingBottom: u(20), borderRadius: u(20) }}>
         <div className="flex items-center justify-between whitespace-nowrap" style={{ gap: u(6), paddingInline: u(2) }}>
           <span className="font-semibold text-white" style={{ fontSize: u(15) }}>Your Workout Plan</span>
           <button onClick={onSeeAll} className="flex items-center text-white/55 hover:text-white" style={{ gap: u(3), fontSize: u(11) }}>See all<ArrowRight style={{ width: u(11), height: u(11) }} /></button>
@@ -176,15 +176,16 @@ function FreshArt({ onSeeAll }: { onSeeAll: () => void }) {
             </div>
           ))}
         </div>
+        <span className="absolute flex items-center whitespace-nowrap rounded-full border border-white/[0.1] bg-[#0d131d] font-semibold uppercase text-white/80" style={{ left: u(14), bottom: u(-12), gap: u(6), padding: `${u(5)} ${u(11)}`, fontSize: u(10), letterSpacing: "0.16em" }}><i className="rounded-full bg-[#34d399]" style={{ width: u(6), height: u(6) }} />Your plan</span>
       </div>
       {/* equipment */}
-      <div aria-hidden className={cn(freshCard, "flex flex-col")} style={{ ...at(252, 162, 176, 162), padding: u(12), borderRadius: u(20) }}>
+      <div aria-hidden className={cn(freshCard, "flex flex-col")} style={{ ...at(232, 180, 176, 160), padding: u(12), borderRadius: u(20) }}>
         <span className="font-bold leading-tight text-white" style={{ fontSize: u(14.5) }}>Necessary Equipment</span>
         <img src={workoutEquipment} alt="" draggable={false} className="mx-auto w-[86%] flex-1 object-contain" style={{ marginTop: u(2) }} />
         <span className="mx-auto flex items-center whitespace-nowrap rounded-full border border-white/[0.1] bg-white/[0.04] text-white/80" style={{ gap: u(5), padding: `${u(3)} ${u(9)}`, fontSize: u(10) }}><CircleCheck className="text-[#34d399]" style={{ width: u(12), height: u(12) }} />Mat • Dumbbells</span>
       </div>
       {/* short sessions */}
-      <div aria-hidden className={freshCard} style={{ ...at(246, 338, 182, 96), padding: u(13), borderRadius: u(20) }}>
+      <div aria-hidden className={freshCard} style={{ ...at(204, 352, 184, 96), padding: u(13), borderRadius: u(20) }}>
         <div className="pointer-events-none absolute rotate-[-20deg] rounded-full bg-primary/25 blur-2xl" style={{ right: u(-30), top: u(-34), width: u(120), height: u(80) }} />
         <Clock className="relative text-primary" style={{ width: u(22), height: u(22) }} />
         <div className="relative whitespace-nowrap font-semibold text-white" style={{ fontSize: u(13.5), marginTop: u(8) }}>Short daily sessions</div>
