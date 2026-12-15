@@ -58,6 +58,9 @@ function AngleBar({ deg, color }: { deg: number; color: string }) {
 const toneVar = (level: Level) => `var(--color-${levelTone[level]})`;
 const degOf = (s: string) => parseFloat(s) || 0;
 
+/* "Today, 11:52 · for 15 min 50 s" → "15 min 50 s" (a session shows how long, not when) */
+const durOnly = (when: string) => when.match(/for\s+(.+)$/)?.[1] ?? when;
+
 function BodyPartDetail() {
   const goBack = useGoBack("/");
   const { part } = useParams({ from: "/body-part/$part" });
@@ -157,11 +160,11 @@ function BodyPartDetail() {
             <ul className="divide-y divide-border">
               {d.overview.serious.map((m, k) => (
                 <li key={k} className="flex min-h-12 items-center gap-3 py-2">
-                  <AngleGlyph deg={degOf(m.deg)} color={m.label === "Poor" ? "var(--color-destructive)" : "var(--color-warning)"} size={38} />
-                  <span className="min-w-0 flex-1"><span className="block text-[14px]">{m.name}</span><span className="block text-[11.5px] leading-snug text-muted-foreground">{m.when}</span></span>
+                  {!session && <AngleGlyph deg={degOf(m.deg)} color={m.label === "Poor" ? "var(--color-destructive)" : "var(--color-warning)"} size={38} />}
+                  <span className="min-w-0 flex-1"><span className="block text-[14px]">{m.name}</span><span className="block text-[11.5px] leading-snug text-muted-foreground">{session ? durOnly(m.when) : m.when}</span></span>
                   {/* angle and level side by side; equal-width chips keep the column aligned */}
                   <span className="flex shrink-0 items-center gap-2">
-                    <b className="text-[15px] font-semibold tabular-nums">{m.deg}</b>
+                    <b className="text-[15px] font-semibold tabular-nums">{session && <span className="mr-1 text-[12px] font-normal text-muted-foreground">Up to</span>}{m.deg}</b>
                     <span className={cn("inline-flex h-7 w-[74px] items-center justify-center gap-1 rounded-full border text-[12px] font-semibold",
                       m.label === "Poor" ? "border-destructive/35 bg-destructive/[0.12] text-destructive" : "border-warning/35 bg-warning/[0.12] text-warning")}>
                       {m.label === "Poor" ? <TriangleAlert className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}{m.label}
