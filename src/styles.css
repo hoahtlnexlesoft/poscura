@@ -501,3 +501,17 @@ main > div:has(> [data-page-wide]) { max-width: none !important; }
 @keyframes ps-shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 @media (prefers-reduced-motion: reduce) { .ps-shimmer { animation: none; } }
 
+
+/* No history yet: animated rewind-clock badge and the ghost rows' sheen */
+@keyframes nh-ripple { 0% { opacity: .7; scale: 1; } 100% { opacity: 0; scale: 1.7; } }
+@keyframes nh-spin { to { rotate: 360deg; } }
+@keyframes nh-draw { 0% { stroke-dasharray: 0 100; opacity: 1; } 45% { stroke-dasharray: 100 0; opacity: 1; } 85% { stroke-dasharray: 100 0; opacity: 1; } 100% { stroke-dasharray: 100 0; opacity: 0; } }
+@keyframes nh-back { 0%, 20% { rotate: 0deg; } 60%, 100% { rotate: -360deg; } }
+@keyframes nh-sheen { 0% { translate: -120% 0; } 60%, 100% { translate: 320% 0; } }
+.nh-ripple { animation: nh-ripple 2.8s cubic-bezier(.2,.6,.3,1) infinite; }
+.nh-spin { animation: nh-spin 3.2s linear infinite; }
+.nh-draw { animation: nh-draw 4s ease-out infinite; }
+.nh-min { animation: nh-back 4s cubic-bezier(.65,0,.35,1) infinite; }
+.nh-hour { animation: nh-back 16s cubic-bezier(.65,0,.35,1) infinite; }
+.nh-sheen { animation: nh-sheen 3.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .nh-ripple, .nh-spin, .nh-draw, .nh-min, .nh-hour, .nh-sheen { animation: none; } .nh-sheen, .nh-ripple { display: none; } }
