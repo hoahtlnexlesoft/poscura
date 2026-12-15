@@ -10,10 +10,16 @@ import chinTuck from "@/assets/exercise/chin-tuck.mp4";
 import chinTuckPoster from "@/assets/exercise/chin-tuck.jpg";
 import neckFlexion from "@/assets/exercise/neck-flexion.mp4";
 import neckFlexionPoster from "@/assets/exercise/neck-flexion.jpg";
+import sideBend from "@/assets/exercise/side-bend.mp4";
+import sideBendPoster from "@/assets/exercise/side-bend.jpg";
+import neckStretch from "@/assets/exercise/neck-stretch.mp4";
+import neckStretchPoster from "@/assets/exercise/neck-stretch.jpg";
 
 const CLIPS = [
   { name: "Chin Tuck", src: chinTuck, poster: chinTuckPoster },
   { name: "Neck Flexion", src: neckFlexion, poster: neckFlexionPoster },
+  { name: "Side Neck Bend", src: sideBend, poster: sideBendPoster },
+  { name: "Neck Stretch", src: neckStretch, poster: neckStretchPoster },
 ];
 const LEN = 8; // seconds per clip
 const clock = (s: number) => `00:${String(Math.floor(s)).padStart(2, "0")}`;
