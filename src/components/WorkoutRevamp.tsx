@@ -78,11 +78,11 @@ const freshCard = "absolute overflow-hidden border border-white/[0.09] bg-gradie
 function Fresh() {
   const navigate = useNavigate();
   return (
-    <section className="ps-rise relative overflow-hidden rounded-[28px] p-5 land:col-span-2 land:grid land:min-h-[calc(100dvh-230px)] land:grid-cols-2 land:items-stretch land:gap-x-6 land:overflow-visible land:rounded-none land:p-0 hinge-split">
+    <section className="ps-rise relative overflow-hidden rounded-[28px] p-5 land:col-span-2 land:grid land:min-h-[calc(100dvh-230px)] land:grid-cols-2 land:items-center land:gap-x-6 land:overflow-visible land:rounded-none land:p-0 hinge-split">
       <Backdrop className="land:hidden" />
       {/* the workout preview over constellation lines on a borderless backdrop, then the intro and the button.
           open foldables / desktop: the preview on the left pane, intro and button on the right */}
-      <div className="relative -mx-1 land:mx-0 land:flex land:items-center land:overflow-hidden land:rounded-[28px] land:px-5 land:py-6">
+      <div className="relative -mx-1 land:mx-0 land:flex land:items-center land:overflow-hidden land:rounded-[28px] land:px-5 land:py-4">
         <Backdrop className="hidden land:block" />
         <Nets />
         <FreshArt onSeeAll={() => navigate({ to: "/workout", search: { exercises: "true" } })} />
@@ -96,15 +96,16 @@ function Fresh() {
   );
 }
 
-/* the preview's backdrop, borderless: deep graphite, a cool light from the top, a soft light sweep and faint cyan glows */
-/* every edge of the backdrop melts into the page */
+/* the preview's backdrop: no border, no hard corners — a deep graphite glow with a cool light from the top that
+   melts into the page on every side (an elliptical vignette), plus a soft light sweep and faint cyan glows */
+const SOFT_EDGE = "radial-gradient(ellipse 66% 62% at 50% 50%, black 46%, rgba(0,0,0,0.5) 72%, transparent 96%)";
 function Backdrop({ className }: { className?: string }) {
   return (
-    <div aria-hidden className={cn("pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit] border border-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]", className)}
-      style={{ background: "radial-gradient(120% 70% at 50% -10%, rgba(125,211,252,0.16), transparent 60%), radial-gradient(90% 60% at 100% 100%, rgba(56,189,248,0.09), transparent 70%), linear-gradient(180deg, #172133 0%, #111a28 55%, #0c131e 100%)" }}>
+    <div aria-hidden className={cn("pointer-events-none absolute -inset-x-3 -inset-y-4", className)} style={{ maskImage: SOFT_EDGE, WebkitMaskImage: SOFT_EDGE }}>
+      <div className="absolute inset-0" style={{ background: "radial-gradient(90% 60% at 50% 0%, rgba(125,211,252,0.16), transparent 65%), radial-gradient(70% 55% at 85% 90%, rgba(56,189,248,0.08), transparent 70%), linear-gradient(180deg, #172133 0%, #111a28 55%, #0c131e 100%)" }} />
       <div className="absolute -left-1/4 top-0 h-[140%] w-[55%] rotate-[24deg] bg-gradient-to-r from-transparent via-white/[0.035] to-transparent blur-xl" />
-      <div className="absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[#38bdf8]/[0.10] blur-3xl" />
-      <div className="absolute -bottom-28 -left-20 h-64 w-64 rounded-full bg-[#22d3ee]/[0.06] blur-3xl" />
+      <div className="absolute right-[6%] top-[4%] h-56 w-56 rounded-full bg-[#38bdf8]/[0.10] blur-3xl" />
+      <div className="absolute bottom-[6%] left-[6%] h-56 w-56 rounded-full bg-[#22d3ee]/[0.06] blur-3xl" />
     </div>
   );
 }
@@ -133,7 +134,7 @@ function Net({ w, h, pts, edges, bright, className }: { w: number; h: number; pt
 const NET_L = { w: 170, h: 400, pts: [[8, 24], [70, 70], [20, 150], [104, 178], [6, 250], [62, 236], [150, 300], [30, 352], [96, 384]] as Pt[], edges: [[0, 1], [0, 2], [1, 2], [1, 3], [2, 3], [2, 4], [2, 5], [3, 5], [4, 5], [5, 6], [5, 7], [4, 7], [7, 8], [5, 8], [6, 8]] as Pt[], bright: [2, 5] };
 const NET_R = { w: 180, h: 230, pts: [[40, 8], [120, 30], [172, 10], [92, 96], [176, 112], [140, 170], [60, 150], [170, 222]] as Pt[], edges: [[0, 1], [1, 2], [0, 3], [1, 3], [2, 4], [3, 4], [3, 5], [4, 5], [3, 6], [6, 5], [5, 7], [4, 7]] as Pt[], bright: [3, 5] };
 /* the lines melt into the backdrop at the left and right edges */
-const NET_FADE = "linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)";
+const NET_FADE = "radial-gradient(ellipse 75% 70% at 50% 48%, black 55%, transparent 100%)";
 function Nets() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0" style={{ maskImage: NET_FADE, WebkitMaskImage: NET_FADE }}>
@@ -150,7 +151,7 @@ const u = (n: number) => `${(n * 100) / AW}cqw`;
 const at = (x: number, y: number, w: number, h?: number) => ({ left: `${(x * 100) / AW}%`, top: `${(y * 100) / AH}%`, width: `${(w * 100) / AW}%`, ...(h ? { height: `${(h * 100) / AH}%` } : {}) });
 function FreshArt({ onSeeAll }: { onSeeAll: () => void }) {
   return (
-    <div className="relative mx-auto aspect-[440/456] w-full max-w-[480px] select-none [container-type:inline-size] land:max-w-none">
+    <div className="relative mx-auto aspect-[440/456] w-full max-w-[480px] select-none [container-type:inline-size] land:max-w-[340px]">
       {/* video */}
       <div aria-hidden className="absolute overflow-hidden border border-white/[0.12] shadow-[0_26px_50px_-26px_rgba(0,0,0,0.95)]" style={{ ...at(44, 4, 352, 185), borderRadius: u(22), transform: "perspective(1000px) rotateY(-7deg) rotate(-2deg)" }}>
         <img src={workoutHero} alt="" draggable={false} className="h-full w-full object-cover object-[50%_30%]" />
