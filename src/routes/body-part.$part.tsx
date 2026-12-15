@@ -46,16 +46,6 @@ function AngleGlyph({ deg, color, size = 44 }: { deg: number; color: string; siz
   );
 }
 
-/** thin bar: how far the angle goes, in the level's colour (full bar = 40°) */
-function AngleBar({ deg, color }: { deg: number; color: string }) {
-  return (
-    <span className="relative block h-1 w-full overflow-hidden rounded-full bg-white/[0.07]" aria-hidden>
-      <span className="ps-grow absolute inset-y-0 left-0 rounded-full" style={{ width: `${Math.min(100, (deg / 40) * 100)}%`, background: `linear-gradient(90deg, color-mix(in oklab, ${color} 45%, transparent), ${color})` }} />
-    </span>
-  );
-}
-
-const toneVar = (level: Level) => `var(--color-${levelTone[level]})`;
 const degOf = (s: string) => parseFloat(s) || 0;
 
 /* "Today, 11:52 · for 15 min 50 s" → "15 min 50 s" (a session shows how long, not when) */
@@ -147,7 +137,6 @@ function BodyPartDetail() {
                       </span>
                     </span>
                   </div>
-                  <AngleBar deg={degOf(a.avg)} color={toneVar(a.level)} />
                 </div>
               </li>
             ))}
