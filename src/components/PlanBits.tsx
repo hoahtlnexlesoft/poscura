@@ -228,8 +228,8 @@ const whyMark = (b: string) => /pain|hurt/i.test(b) ? [HeartPulse, "bg-destructi
   : /serious angles/i.test(b) ? [Timer, "bg-warning/[0.12] text-warning", "ring-warning/30"] as const
   : [Dumbbell, "bg-primary/[0.12] text-primary", "ring-primary/30"] as const;
 /* collapsible: starts folded to one row (title + the reasons' marks), tap to read — same copy, less to scan */
-export function WhyPlan({ bullets, from, collapsible = false }: { bullets: string[]; from?: string; collapsible?: boolean }) {
-  const [open, setOpen] = useState(!collapsible);
+export function WhyPlan({ bullets, from, collapsible = false, defaultOpen = false }: { bullets: string[]; from?: string; collapsible?: boolean; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(!collapsible || defaultOpen);
   const id = useId();
   const head = (
     <>

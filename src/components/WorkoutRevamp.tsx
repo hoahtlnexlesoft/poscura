@@ -56,13 +56,15 @@ export function WorkoutRevamp({ state: initial = "today", noHistory: noHistoryPr
       <div className="space-y-4">
         {state === "none" ? (initial === "none" && hasHistory ? <Fresh stacked /> : <Suggested onStart={() => setAskTime(true)} />) : <Current r={RUN[state]} onReschedule={() => setAskTime(true)} onCancel={() => setState("none")} />}
       </div>
-      <div className="space-y-4">
-        {state !== "none" && <Sessions r={RUN[state]} onChange={() => setAskTime(true)} />}
-        {/* nothing done yet: the card stays, with its empty state */}
-        <Card title="Workout History" icon={History} aside={noHistory ? undefined : <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[11.5px] font-semibold tabular-nums text-muted-foreground">{HISTORY.length}</span>}>
-          {noHistory ? <NoHistory /> : <HistoryList />}
-        </Card>
-      </div>
+      {/* a suggested plan with nothing done yet shows no Workout History card at all */}
+      {!(state === "none" && noHistory) && (
+        <div className="space-y-4">
+          {state !== "none" && <Sessions r={RUN[state]} onChange={() => setAskTime(true)} />}
+          <Card title="Workout History" icon={History} aside={noHistory ? undefined : <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[11.5px] font-semibold tabular-nums text-muted-foreground">{HISTORY.length}</span>}>
+            {noHistory ? <NoHistory /> : <HistoryList />}
+          </Card>
+        </div>
+      )}
       <StartPlanDialog open={askTime} onOpenChange={setAskTime} planName={PLAN.name} onStart={() => state === "none" && setState("today")} />
     </div>
   );
@@ -214,7 +216,7 @@ function Suggested({ onStart }: { onStart: () => void }) {
   return (
     <Card title="Suggested workout" icon={Sparkles}>
       <PlanHead meta="4 weeks · 4 exercises" desc={PLAN.desc} />
-      <div className="mt-3"><WhyPlan collapsible bullets={[WHY.pain, WHY.check, WHY.moves]} from="Today's check, 11:00" /></div>
+      <div className="mt-3"><WhyPlan collapsible defaultOpen bullets={[WHY.pain, WHY.check, WHY.moves]} from="Today's check, 11:00" /></div>
       <button onClick={() => navigate({ to: "/workout", search: { exercises: "true" } })} className={cn(ghostBtn, "group mt-3 h-11 w-full text-[14px]")}>Exercise details<ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></button>
       <ReadyBar onStart={onStart} />
     </Card>
