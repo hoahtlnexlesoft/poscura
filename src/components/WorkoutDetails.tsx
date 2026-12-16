@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Card, ProgressRows, PrototypeOption, StartPlanDialog, TrendStrip, type ProgressRow } from "@/components/PostureSummary";
-import { Bar, PLAN, WhyPlan, linkCls } from "@/components/PlanBits";
+import { Bar, PLAN, ReadyBar, WhyPlan, linkCls } from "@/components/PlanBits";
 
 /* ---------- header shared by the detail pages ---------- */
 function Head({ title, onBack, option = false }: { title: string; onBack: () => void; option?: boolean }) {
@@ -223,8 +223,11 @@ function ExerciseList({ items }: { items: Exercise[] }) {
 }
 
 /* ---------- Workout's Exercise ---------- */
-export function WorkoutExercises({ onBack }: { onBack: () => void }) {
+/** the plan's exercises. Opened from a suggested plan that hasn't started (notStarted): no routine time or today's counts yet,
+ *  and the hero ends with the same "Ready when you are · Start plan" bar as the Workout and Dashboard cards */
+export function WorkoutExercises({ onBack, notStarted = false }: { onBack: () => void; notStarted?: boolean }) {
   const [askTime, setAskTime] = useState(false);
+  const navigate = useNavigate();
   const stats = [["546", "sessions", Activity], ["5", "exercises", Dumbbell], ["6", "weeks", CalendarDays]] as const;
   return (
     <div className={wrap}>
@@ -240,13 +243,13 @@ export function WorkoutExercises({ onBack }: { onBack: () => void }) {
               <h2 className="mt-1.5 text-[24px] font-bold leading-tight tracking-tight">Your exercises</h2>
             </div>
           </div>
-          <div className="mt-3 flex items-center gap-2">
+          {!notStarted && <div className="mt-3 flex items-center gap-2">
             <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-white/[0.05] px-3 py-1.5 text-[12.5px] text-foreground/80 ring-1 ring-inset ring-white/[0.07]">
               <Clock className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
               <span className="truncate">Daily routine · starts at <b className="font-semibold text-foreground tabular-nums">08:00</b></span>
             </span>
             <button onClick={() => setAskTime(true)} className="shrink-0 rounded-full px-2.5 py-1.5 text-[12.5px] font-semibold text-primary transition hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">Change</button>
-          </div>
+          </div>}
           <div className="mt-4 grid grid-cols-3 gap-2">
             {stats.map(([v, l, Icon]) => (
               <div key={l} className="rounded-2xl bg-white/[0.035] p-3 ring-1 ring-inset ring-white/[0.06]">
@@ -257,11 +260,12 @@ export function WorkoutExercises({ onBack }: { onBack: () => void }) {
             ))}
           </div>
         </div>
+        {notStarted && <ReadyBar className="relative -mx-5 -mb-5 mt-5" onStart={() => setAskTime(true)} />}
       </section>
       <Card title="All exercises" icon={Dumbbell} aside={<span className="text-muted-foreground">{CURRENT_EX.length}</span>}>
-        <ExerciseList items={CURRENT_EX} />
+        <ExerciseList items={notStarted ? CURRENT_EX.map((e) => ({ ...e, today: undefined })) : CURRENT_EX} />
       </Card>
-      <StartPlanDialog open={askTime} onOpenChange={setAskTime} planName={PLAN.name} />
+      <StartPlanDialog open={askTime} onOpenChange={setAskTime} planName={PLAN.name} onStart={notStarted ? () => navigate({ to: "/workout", search: { demo: "today" } }) : undefined} />
     </div>
   );
 }

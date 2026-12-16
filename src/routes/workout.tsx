@@ -130,7 +130,7 @@ function WorkoutPage() {
   if (view.kind === "program") return <WorkoutProgramDetail exercise={exercise} point={point} onPoint={(i) => navigate({ to: "/workout", search: { view: "program", exercise: exercise!, ...(i != null ? { point: i } : {}) } as never })} onExercise={(name) => navigate({ to: "/workout", search: { view: "program", ...(name ? { exercise: name } : {}) } as never })} onClose={() => go({ kind: "list" })} onStartSession={(name) => go({ kind: "intro", name })} />;
   // detail pages: workout's result (current or past) and the plan's exercises
   if (view.kind === "list" && results) return <WorkoutResult id={results} onBack={() => window.history.length > 1 ? window.history.back() : navigate({ to: "/workout" })} />;
-  if (view.kind === "list" && exercises) return <WorkoutExercises onBack={() => window.history.length > 1 ? window.history.back() : navigate({ to: "/workout" })} />;
+  if (view.kind === "list" && exercises) return <WorkoutExercises notStarted={exercises === "preview"} onBack={() => window.history.length > 1 ? window.history.back() : navigate({ to: "/workout" })} />;
   // revamped workout home: no check / suggested / today / rest day / mid re-check / final re-check
   const wstate = demo ?? (fresh ? "fresh" : empty ? "none" : demoStage("workout") ?? "today");
   rememberStage(wstate);

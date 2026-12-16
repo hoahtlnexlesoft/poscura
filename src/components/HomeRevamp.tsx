@@ -244,7 +244,7 @@ function Suggested({ onStart }: { onStart: () => void }) {
   return (
     <Card title="Suggested workout" icon={Sparkles}>
       <PlanHead meta={SUGGESTED_META}>
-        <Link to="/workout" search={{ exercises: "true" }} className={cn(linkCls, "mt-3 text-[13.5px]")}>Exercise details<ChevronRight className="h-4 w-4" /></Link>
+        <Link to="/workout" search={{ exercises: "preview" }} className={cn(linkCls, "mt-3 text-[13.5px]")}>Exercise details<ChevronRight className="h-4 w-4" /></Link>
       </PlanHead>
       <p className="mt-3 flex gap-2 text-[13px] leading-relaxed text-muted-foreground">
         <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" />

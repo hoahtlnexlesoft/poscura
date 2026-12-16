@@ -217,7 +217,7 @@ function Suggested({ onStart }: { onStart: () => void }) {
     <Card title="Suggested workout" icon={Sparkles}>
       <PlanHead meta="4 weeks · 4 exercises" desc={PLAN.desc} />
       <div className="mt-3"><WhyPlan collapsible defaultOpen bullets={[WHY.pain, WHY.check, WHY.moves]} from="Today's check, 11:00" /></div>
-      <button onClick={() => navigate({ to: "/workout", search: { exercises: "true" } })} className={cn(ghostBtn, "group mt-3 h-11 w-full text-[14px]")}>Exercise details<ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></button>
+      <button onClick={() => navigate({ to: "/workout", search: { exercises: "preview" } })} className={cn(ghostBtn, "group mt-3 h-11 w-full text-[14px]")}>Exercise details<ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></button>
       <ReadyBar onStart={onStart} />
     </Card>
   );

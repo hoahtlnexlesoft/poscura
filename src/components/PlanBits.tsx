@@ -273,15 +273,15 @@ export function WhyPlan({ bullets, from, collapsible = false, defaultOpen = fals
 }
 
 /* READY WHEN YOU ARE · See the change in 2 weeks · Start plan */
-export function ReadyBar({ onStart }: { onStart: () => void }) {
+export function ReadyBar({ onStart, className }: { onStart: () => void; className?: string }) {
   return (
-    <div className="-mx-4 -mb-4 mt-4 flex items-center gap-3 border-t border-white/[0.07] bg-gradient-to-r from-primary/[0.07] to-secondary/[0.05] px-4 py-3.5">
+    <div className={cn("-mx-4 -mb-4 mt-4", className)}><div className="flex items-center gap-3 border-t border-white/[0.07] bg-gradient-to-r from-primary/[0.07] to-secondary/[0.05] px-4 py-3.5">
       <div className="min-w-0 flex-1">
         <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Ready when you are</div>
         <div className="mt-0.5 text-[15px] font-semibold">See the change in 2 weeks</div>
       </div>
       <button onClick={onStart} className={cn(gradBtn, "h-11 shrink-0 px-5 text-[14px]")}><Play className="h-3.5 w-3.5 fill-current" />Start plan</button>
-    </div>
+    </div></div>
   );
 }
 
