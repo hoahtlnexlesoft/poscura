@@ -24,6 +24,10 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/images/exercise/
+    - assets/illustrations/
+    - assets/videos/
+    - assets/videos/exercise/
 
   fonts:
     - family: Quicksand
