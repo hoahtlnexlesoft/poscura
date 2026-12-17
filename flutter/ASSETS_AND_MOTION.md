@@ -27,6 +27,9 @@ Videos are bundled but not played yet: the screens that use them (Workout, Monit
 
 ## Motion
 
+Reference clips of every screen's motion (real speed, MP4 + GIF) are in `docs/motion/` (see its README for which clip
+shows which animation); the live posture view has its own folder, `docs/live-posture/`.
+
 The prototype has no Lottie or video animations: all motion is code (CSS in `../src/styles.css` and SVG/JS in the
 components). Timings below are the ones to copy. Every looping animation turns off when the device asks for reduced
 motion (`MediaQuery.disableAnimations` in Flutter).
@@ -45,8 +48,8 @@ motion (`MediaQuery.disableAnimations` in Flutter).
 | CountUp | Score numbers count up from 0 | 0.9 s, ease-out cubic | Ported (gauge) |
 | `lg-sheen` | Light streak sweeping across the logo tile and the Sign In button | 4.5 s loop (sweep in the last 30 %) | Ported on the logo tile; button still to do |
 | `lg-breathe` | Background glows slowly breathe | 6 s loop | To do (glows are static) |
-| `lg-scan` | Scan line moving down the camera view | 4.2 s loop | To do (Monitor) |
-| `lg-spin` | Slow orbit rings on the brand pane | 26 s / 40 s loops | To do |
+| `lg-scan` | Scan line moving down the camera view | 4.2 s loop | Not used on any screen now |
+| `lg-spin` | Slow orbit rings on the brand pane | 26 s / 40 s loops | Not used on any screen now |
 | LIVE dot | Red dot pulsing | ~2 s loop | Ported |
 | `nh-*` | "No history yet" badge: arc draws, clock hands turn back, orbiting light, ripples, sheen over the placeholder rows | 2.8–16 s loops | To do (Workout) |
 | `plan-flash` | Plan card flashes when a plan is picked | 1.5 s | To do (Workout) |
