@@ -52,4 +52,4 @@ motion (`MediaQuery.disableAnimations` in Flutter).
 | `plan-flash` | Plan card flashes when a plan is picked | 1.5 s | To do (Workout) |
 | `m-rise`, `m-fade`, `m-pop`, `m-sheet` | Page enter, dialogs pop in, bottom sheets slide up | 0.22–0.5 s | Use the matching Flutter page and dialog transitions |
 | `m-nudge` | Active tab icon nudges up when selected | 0.45 s spring | To do |
-| Posture photo swap | Live view dips into a blurred fill when the posture changes (`LivePostureView.tsx`) | see component | To do (Monitor) |
+| Posture photo swap | Live view dips into a blurred fill when the posture changes (`LivePostureView.tsx`) | see `docs/live-posture/` (reference clips + spec.json) | To do (Monitor) |

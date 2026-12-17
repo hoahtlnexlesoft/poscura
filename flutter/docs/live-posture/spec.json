@@ -1,0 +1,45 @@
+{
+  "about": "Poscura live posture demo (woman at her desk). Recreate in Flutter: show the photo for the current phase, draw only the flagged areas' points and lines, show the coaching card. Nothing is drawn while posture is good.",
+  "photoSpace": { "width": 1300, "height": 2310, "note": "All keypoints are in this coordinate space; every photo is drawn at exactly this size." },
+  "crops": {
+    "card_5x4": { "x": 110, "y": 318, "w": 1209, "h": 967, "use": "Dashboard first-login card header" },
+    "tall_9x16": { "x": 207, "y": 345, "w": 1040, "h": 1849, "use": "Posture Monitor full camera view" },
+    "wide": { "x": -138, "y": 442, "w": 1438, "h": 1079, "use": "landscape / tablet" }
+  },
+  "colors": {
+    "good": "#2BBB71",
+    "adjust": "#F2A618",
+    "poor": "#EE343B",
+    "accent": "#0091FF",
+    "labelText": "#FFFFFF",
+    "dashedVertical": "rgba(255,255,255,0.6)"
+  },
+  "photos": {
+    "good":  { "file": "assets/images/posture-good.jpg",  "tragus": [760, 725], "c7": [822, 870], "midhip": [822, 1437], "ls": [787, 939], "rs": [863, 919] },
+    "lean":  { "file": "assets/images/posture-lean.jpg",  "tragus": [553, 877], "c7": [663, 939], "midhip": [898, 1423], "ls": [677, 1015], "rs": [753, 988] },
+    "head":  { "file": "assets/images/posture-head.jpg",  "tragus": [622, 822], "c7": [725, 891], "midhip": [843, 1423], "ls": [698, 967], "rs": [774, 939] },
+    "shrug": { "file": "assets/images/posture-shrug.jpg", "tragus": [753, 746], "c7": [801, 836], "midhip": [822, 1409], "ls": [760, 884], "rs": [836, 843], "note": "not in the current loop" }
+  },
+  "overlayRules": {
+    "neck":      "flagged → line Tragus→C7, dashed vertical above C7, wedge at C7 between the vertical and the line, angle number next to C7, labels 'Tragus' and 'C7'",
+    "torso":     "flagged → line C7→Mid hip, dashed vertical above Mid hip, angle number next to Mid hip, labels 'C7' and 'Mid hip'",
+    "shoulders": "flagged → line LS–RS, angle number left of LS, labels 'LS' and 'RS'",
+    "color":     "lines, dots and numbers use the phase level color (adjust = amber, poor = red)",
+    "good":      "nothing drawn; only the green 'Better. Keep it there.' pill after a fixed phase"
+  },
+  "loop": [
+    { "phase": "good",      "photo": "good", "ms": 6000, "level": "good",  "flags": [],                 "banner": null },
+    { "phase": "lean-head", "photo": "lean", "ms": 6500, "level": "poor",  "flags": ["torso", "neck"],  "angles": { "torso": 18, "neck": 16 },
+      "banner": { "tone": "bad", "kicker": "Spine & Torso · Leaning forward 18°", "title": "Sit back so the chair supports your lower back.", "more": "+1 more: Head forward 16°" } },
+    { "phase": "fixed-2",   "photo": "good", "ms": 4000, "level": "good",  "flags": [],                 "banner": { "tone": "ok", "title": "Better. Keep it there." } },
+    { "phase": "head",      "photo": "head", "ms": 6000, "level": "poor",  "flags": ["neck"],           "angles": { "neck": 20 },
+      "banner": { "tone": "bad", "kicker": "Head & Neck · Head forward 20°", "title": "Chin back a little, ears over shoulders." } },
+    { "phase": "fixed-3",   "photo": "good", "ms": 4000, "level": "good",  "flags": [],                 "banner": { "tone": "ok", "title": "Better. Keep it there." } }
+  ],
+  "motion": {
+    "photoCrossfadeMs": 700,
+    "overlayFadeInMs": 500,
+    "bannerEnter": "fade + slight slide down, ~300 ms",
+    "loopTotalMs": 26500
+  }
+}
