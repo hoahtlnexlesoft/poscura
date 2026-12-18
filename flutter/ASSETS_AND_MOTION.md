@@ -9,6 +9,7 @@ Everything the React prototype (`../src`) shows, so developers can build the rem
 | `images/poscura-logo.png` | App mark | Top bar, menu, Sign in |
 | `images/poscura-wordmark.png` | "POSCURA" wordmark | Workout session (`WorkoutSession.tsx`) |
 | `images/posture-good.jpg`, `posture-head.jpg`, `posture-shrug.jpg`, `posture-lean.jpg` | Live camera stills (9:16), one per posture | Posture Monitor live view and the dashboard/login camera card (`LivePostureView.tsx`) |
+| `images/workout-cross-body-stretch.webp` | Woman on a mat doing a cross-body shoulder stretch | Workout 05b2 picture of the plan (`PlanArt` in `WorkoutRevamp.tsx`) |
 | `images/office-night.jpg` | Office at night, side panels behind the camera card | Sign in on wide screens (`SiteHero.tsx`) |
 | `images/sample-feed-16x9.jpg` | 16:9 camera sample | Posture Monitor (`posture-monitor.tsx`) |
 | `images/body-full.png`, `body-torso.png` | Body silhouettes | Body map (`BodyMap.tsx`), old dashboard |
@@ -53,7 +54,7 @@ motion (`MediaQuery.disableAnimations` in Flutter).
 | LIVE dot | Red dot pulsing | ~2 s loop | Ported |
 | `nh-*` | "No history yet" badge: arc draws, clock hands turn back, orbiting light, ripples, sheen over the placeholder rows | 2.8–16 s loops | To do (Workout) |
 | `plan-flash` | Plan card flashes when a plan is picked | 1.5 s | To do (Workout) |
-| `pa-*` | Workout 05b2 (suggested plan, no history) on wide landscape: picture of the plan in the right pane, straight on the page with no card behind it (`PlanArt` in `WorkoutRevamp.tsx`, `?demo=none&history=none`). The workout woman photo (same as 05a) in a video frame with a play button, a 4-dash pager stepping through and a progress bar; a pain gauge needle comes down from red to green; a 4 × 7 calendar fills day by day; dashed path (`np-dash`) and constellation lines behind | pager 3 s a step (12 s loop); progress 3 s; needle 4.5 s ease, alternate; days 0.16 s apart, 6 s loop | To do (Workout) |
+| `pa-*` | Workout 05b2 (suggested plan, no history) on wide landscape: picture of the plan in the right pane, straight on the page with no card behind it (`PlanArt` in `WorkoutRevamp.tsx`, `?demo=none&history=none`). The cross-body stretch photo (`images/workout-cross-body-stretch.webp`) in a video frame with a play button, a 4-dash pager stepping through and a progress bar; a pain gauge needle comes down from red to green; a 4 × 7 calendar fills day by day; dashed path (`np-dash`) and constellation lines behind | pager 3 s a step (12 s loop); progress 3 s; needle 4.5 s ease, alternate; days 0.16 s apart, 6 s loop | To do (Workout) |
 | `m-rise`, `m-fade`, `m-pop`, `m-sheet` | Page enter, dialogs pop in, bottom sheets slide up | 0.22–0.5 s | Use the matching Flutter page and dialog transitions |
 | `m-nudge` | Active tab icon nudges up when selected | 0.45 s spring | To do |
 | Posture photo swap | Live view dips into a blurred fill when the posture changes (`LivePostureView.tsx`) | see `docs/live-posture/` (reference clips + spec.json) | To do (Monitor) |

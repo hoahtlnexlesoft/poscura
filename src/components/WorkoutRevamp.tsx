@@ -8,6 +8,7 @@
  * Copy is verbatim from the revamp. */
 import workoutHero from "@/assets/workout-hero.webp";
 import workoutEquipment from "@/assets/workout-equipment.webp";
+import crossBodyStretch from "@/assets/workout-cross-body-stretch.webp";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
@@ -313,7 +314,7 @@ function FreshArt({ onSeeAll }: { onSeeAll: () => void }) {
 }
 
 /* ---------- suggested plan, no history: the right pane's picture of the plan (no words) ----------
-   the pain easing (a gauge whose needle settles low), the plan's workout playing (the 05a workout woman, a play button,
+   the pain easing (a gauge whose needle settles low), the plan's workout playing (her cross-body shoulder stretch, a play button,
    a pager of four exercises), and the four weeks ahead (a 4 × 7 calendar filling day by day) — joined by a dashed path */
 const PW = 440, PH = 470;
 const pu = (n: number) => `${(n * 100) / PW}cqw`;
@@ -331,7 +332,7 @@ function PlanArt() {
 
         {/* the four exercises, playing in turn */}
         <div className="absolute overflow-hidden border border-white/[0.14] bg-[#0b1220] shadow-[0_28px_56px_-26px_rgba(0,0,0,0.95),0_0_46px_-20px_rgba(56,189,248,0.55)]" style={{ ...pat(118, 40, 204, 320), borderRadius: pu(26), transform: "perspective(900px) rotate(1.5deg)" }}>
-          <img src={workoutHero} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: "44% 30%" }} />
+          <img src={crossBodyStretch} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: "52% 30%" }} />
           <div className="absolute inset-0 bg-gradient-to-b from-[#06101d]/10 via-transparent to-[#06101d]/75" />
           {/* pager: four exercises */}
           <div className="absolute left-1/2 flex -translate-x-1/2" style={{ top: pu(14), gap: pu(5) }}>
