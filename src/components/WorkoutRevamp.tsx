@@ -8,7 +8,6 @@
  * Copy is verbatim from the revamp. */
 import workoutHero from "@/assets/workout-hero.webp";
 import workoutEquipment from "@/assets/workout-equipment.webp";
-import postureGood from "@/assets/posture-good.jpg";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
@@ -119,14 +118,15 @@ function NextPlan() {
   );
 }
 
-/* the banner tells the step: the last plan done (its completion ring), a fresh posture check (her photo being scanned,
-   key points on ear, neck, shoulder and hip), and the next plan still to be made (a ghost card) — joined by a moving dashed path */
+/* the banner tells the step: the last plan done (its completion ring), a fresh posture check (her workout photo being scanned,
+   key points on head, neck, shoulders, arms and hips), and the next plan still to be made (a ghost card) — joined by a moving dashed path */
 const NW = 440, NH = 236;
 const nu = (n: number) => `${(n * 100) / NW}cqw`;
 const nat = (x: number, y: number, w: number, h: number) => ({ left: `${(x * 100) / NW}%`, top: `${(y * 100) / NH}%`, width: `${(w * 100) / NW}%`, height: `${(h * 100) / NH}%` });
-const KP = { ear: [556, 530], neck: [600, 598], shoulder: [618, 676], elbow: [500, 936], wrist: [322, 908], hip: [612, 992] } as const;
+/* key points on the workout photo (1200 × 673): head, neck, shoulders, elbows, wrists, hips */
+const KP: Pt[] = [[528, 150], [570, 228], [492, 246], [652, 238], [292, 152], [430, 62], [760, 420], [858, 522], [494, 506], [660, 506]];
+const KP_EDGES: Pt[] = [[0, 1], [2, 3], [2, 4], [4, 5], [3, 6], [6, 7], [2, 8], [3, 9], [8, 9]];
 function NextArt() {
-  const [ex, ey] = KP.ear, [nx, ny] = KP.neck, [sx, sy] = KP.shoulder, [lx, ly] = KP.elbow, [wx, wy] = KP.wrist, [hx, hy] = KP.hip;
   const ring = 2 * Math.PI * 26;
   return (
     <div aria-hidden className="relative mx-auto aspect-[440/236] w-full max-w-[440px] select-none [container-type:inline-size]">
@@ -148,16 +148,15 @@ function NextArt() {
       </div>
       {/* the check: her photo, scanned */}
       <div className="absolute overflow-hidden border border-white/[0.14] shadow-[0_26px_50px_-24px_rgba(0,0,0,0.95),0_0_40px_-18px_rgba(56,189,248,0.6)]" style={{ ...nat(140, 6, 168, 186), borderRadius: nu(22), transform: "perspective(900px) rotate(-1.5deg)" }}>
-        <svg viewBox="250 380 690 764" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
-          <image href={postureGood} x="0" y="0" width="941" height="1672" />
-          <rect x="250" y="380" width="690" height="764" fill="url(#np-shade)" />
+        <svg viewBox="270 0 608 673" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
+          <image href={workoutHero} x="0" y="0" width="1200" height="673" />
+          <rect x="270" y="0" width="608" height="673" fill="url(#np-shade)" />
           <defs><linearGradient id="np-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#06101d" stopOpacity="0" /><stop offset="1" stopColor="#06101d" stopOpacity=".55" /></linearGradient></defs>
-          <g stroke="#7fdcff" strokeWidth="5" strokeLinecap="round" opacity=".9">
-            <line x1={ex} y1={ey} x2={nx} y2={ny} /><line x1={nx} y1={ny} x2={hx} y2={hy} />
-            <line x1={sx} y1={sy} x2={lx} y2={ly} /><line x1={lx} y1={ly} x2={wx} y2={wy} />
+          <g stroke="#7fdcff" strokeWidth="4" strokeLinecap="round" opacity=".85">
+            {KP_EDGES.map(([a, b], i) => <line key={i} x1={KP[a][0]} y1={KP[a][1]} x2={KP[b][0]} y2={KP[b][1]} />)}
           </g>
-          {[KP.ear, KP.neck, KP.shoulder, KP.elbow, KP.wrist, KP.hip].map(([x, y], i) => (
-            <g key={i}><circle cx={x} cy={y} r="22" fill="#38bdf8" opacity=".25" className="np-pulse" style={{ animationDelay: `${i * 0.25}s` }} /><circle cx={x} cy={y} r="10" fill="#e6f7ff" stroke="#38bdf8" strokeWidth="5" /></g>
+          {KP.map(([x, y], i) => (
+            <g key={i}><circle cx={x} cy={y} r="18" fill="#38bdf8" opacity=".25" className="np-pulse" style={{ animationDelay: `${i * 0.2}s` }} /><circle cx={x} cy={y} r="8" fill="#e6f7ff" stroke="#38bdf8" strokeWidth="4" /></g>
           ))}
         </svg>
         {/* scan frame and sweep */}
@@ -165,7 +164,7 @@ function NextArt() {
           <span key={c} className={cn("absolute h-[13%] w-[15%] border-[#7fdcff]/90", c)} />
         ))}
         <span className="np-scan absolute inset-x-[7%] h-[2px] rounded-full bg-[#7fdcff] shadow-[0_0_14px_3px_rgba(56,189,248,0.7)]" />
-        <span className="absolute flex items-center rounded-full bg-black/45 backdrop-blur-md" style={{ left: nu(10), top: nu(10), gap: nu(4), padding: `${nu(4)} ${nu(7)}` }}>
+        <span className="absolute left-1/2 flex -translate-x-1/2 items-center rounded-full bg-black/45 backdrop-blur-md" style={{ bottom: nu(10), gap: nu(4), padding: `${nu(4)} ${nu(7)}` }}>
           <i className="np-pulse rounded-full bg-[#ef4444]" style={{ width: nu(6), height: nu(6) }} /><Video className="text-white/90" style={{ width: nu(12), height: nu(12) }} />
         </span>
       </div>
