@@ -40,10 +40,10 @@ const RUN: Record<Exclude<WorkoutState, "fresh" | "none">, Running> = {
 
 export function WorkoutRevamp({ state: initial = "today", noHistory: noHistoryProp = false, hasHistory = false }: { state?: WorkoutState; noHistory?: boolean; hasHistory?: boolean }) {
   const [state, setState] = useState<WorkoutState>(initial);
-  // "no current plan" (opened as state "none") has no history by default; ?history=some keeps the list there,
-  // ?history=none empties it for any state. With history, no current plan opens on the workout banner (Fresh) instead of a suggested plan.
+  // the Workout History list shows in every state, the suggested plan (state "none") included; ?history=none empties it
+  // (a suggested plan with nothing done yet is then the whole page). ?history=some on "none" opens on "Get your next plan" instead of a suggested plan.
   // Taken from the opening state, so cancelling a plan here doesn't wipe the list.
-  const noHistory = noHistoryProp || (initial === "none" && !hasHistory);
+  const noHistory = noHistoryProp;
   const [askTime, setAskTime] = useState(false);
   const title = <h1 className="text-[24px] font-bold tracking-tight land:col-span-2">Workout</h1>;
   const wrap = "mx-auto w-full max-w-md space-y-4 fold:max-w-none land:grid land:grid-cols-2 hinge-split land:items-start land:gap-x-6 land:gap-y-4 land:space-y-0";
