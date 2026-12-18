@@ -228,9 +228,26 @@ const whyMark = (b: string) => /pain|hurt/i.test(b) ? [HeartPulse, "bg-destructi
   : /serious angles/i.test(b) ? [Timer, "bg-warning/[0.12] text-warning", "ring-warning/30"] as const
   : [Dumbbell, "bg-primary/[0.12] text-primary", "ring-primary/30"] as const;
 /* collapsible: starts folded to one row (title + the reasons' marks), tap to read — same copy, less to scan */
-export function WhyPlan({ bullets, from, collapsible = false, defaultOpen = false }: { bullets: string[]; from?: string; collapsible?: boolean; defaultOpen?: boolean }) {
+export function WhyPlan({ bullets, from, collapsible = false, defaultOpen = false, bare = false }: { bullets: string[]; from?: string; collapsible?: boolean; defaultOpen?: boolean; bare?: boolean }) {
   const [open, setOpen] = useState(!collapsible || defaultOpen);
   const id = useId();
+  // bare: just the reasons and the link, for a card that already carries the "Why this plan" title
+  if (bare) return (
+    <div>
+      <ul className="grid gap-3">
+        {bullets.map((b, i) => {
+          const [Icon, tone] = whyMark(b);
+          return (
+            <li key={b} className="ps-rise flex gap-3 text-[14px] leading-relaxed text-foreground/85" style={{ animationDelay: `${80 + i * 70}ms` }}>
+              <span className={cn("mt-px flex h-8 w-8 shrink-0 items-center justify-center rounded-lg", tone)} aria-hidden><Icon className="h-4 w-4" /></span>
+              <span className="pt-1">{b}</span>
+            </li>
+          );
+        })}
+      </ul>
+      {from && <Link to="/posture-monitor" search={{ report: "painsharp" }} className={cn(linkCls, "mt-3.5 text-[13.5px]")}>{from}<ChevronRight className="h-3.5 w-3.5" /></Link>}
+    </div>
+  );
   const head = (
     <>
       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/[0.12] text-primary" aria-hidden><Lightbulb className="h-3.5 w-3.5" /></span>

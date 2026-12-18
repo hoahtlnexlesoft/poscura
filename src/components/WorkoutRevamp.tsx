@@ -11,7 +11,7 @@ import workoutEquipment from "@/assets/workout-equipment.webp";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
-  Activity, ArrowRight, CalendarCheck, ChevronRight, CircleCheck, PersonStanding, Play, RotateCw, Target, Clock, Dumbbell, History, ListChecks, Leaf, MoreHorizontal, RefreshCw, Share2, Video, X, CalendarClock, Sparkles,
+  Activity, ArrowRight, CalendarCheck, ChevronRight, CircleCheck, PersonStanding, Play, RotateCw, Target, Clock, Dumbbell, History, ListChecks, Leaf, MoreHorizontal, RefreshCw, Share2, Video, X, CalendarClock, Sparkles, Lightbulb,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NoHistory } from "@/components/NoHistory";
@@ -41,7 +41,7 @@ const RUN: Record<Exclude<WorkoutState, "fresh" | "none">, Running> = {
 export function WorkoutRevamp({ state: initial = "today", noHistory: noHistoryProp = false, hasHistory = false }: { state?: WorkoutState; noHistory?: boolean; hasHistory?: boolean }) {
   const [state, setState] = useState<WorkoutState>(initial);
   // the Workout History list shows in every state, the suggested plan (state "none") included; ?history=none empties it
-  // (a suggested plan then shows the empty Workout History beside it on wide landscape, none on phones). ?history=some on "none" opens on "Get your next plan" instead of a suggested plan.
+  // (a suggested plan then has no history card; on wide landscape Why this plan fills the right pane). ?history=some on "none" opens on "Get your next plan" instead of a suggested plan.
   // Taken from the opening state, so cancelling a plan here doesn't wipe the list.
   const noHistory = noHistoryProp;
   const [askTime, setAskTime] = useState(false);
@@ -55,16 +55,25 @@ export function WorkoutRevamp({ state: initial = "today", noHistory: noHistoryPr
       {title}
       {/* left pane: the plan card, the same single column as every other Workout state */}
       <div className="space-y-4">
-        {state === "none" ? (initial === "none" && hasHistory ? <NextPlan /> : <Suggested onStart={() => setAskTime(true)} />) : <Current r={RUN[state]} onReschedule={() => setAskTime(true)} onCancel={() => setState("none")} />}
+        {state === "none" ? (initial === "none" && hasHistory ? <NextPlan /> : <Suggested whyAside={noHistory} onStart={() => setAskTime(true)} />) : <Current r={RUN[state]} onReschedule={() => setAskTime(true)} onCancel={() => setState("none")} />}
       </div>
-      {/* right pane: Workout History, as in every other state. Suggested plan with no history (?history=none):
-          the card shows its empty state on wide landscape so the right pane isn't bare; phones leave it out (review) */}
-      <div className={cn("space-y-4", state === "none" && noHistory && "hidden land:block")}>
-        {state !== "none" && <Sessions r={RUN[state]} onChange={() => setAskTime(true)} />}
-        <Card title="Workout History" icon={History} aside={noHistory ? undefined : <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[11.5px] font-semibold tabular-nums text-muted-foreground">{HISTORY.length}</span>}>
-          {noHistory ? <NoHistory /> : <HistoryList />}
-        </Card>
-      </div>
+      {state === "none" && noHistory ? (
+        /* suggested plan, no history: there is no Workout History card (as in the real app). On wide landscape
+           "Why this plan" moves out of the plan card into the right pane as its own card, so both panes are filled
+           with real content; phones keep it inside the plan card */
+        <div className="hidden land:flex land:self-stretch">
+          <Card title="Why this plan" icon={Lightbulb} className="flex-1">
+            <WhyPlan bare bullets={[WHY.pain, WHY.check, WHY.moves]} from="Today's check, 11:00" />
+          </Card>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {state !== "none" && <Sessions r={RUN[state]} onChange={() => setAskTime(true)} />}
+          <Card title="Workout History" icon={History} aside={noHistory ? undefined : <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[11.5px] font-semibold tabular-nums text-muted-foreground">{HISTORY.length}</span>}>
+            {noHistory ? <NoHistory /> : <HistoryList />}
+          </Card>
+        </div>
+      )}
       <StartPlanDialog open={askTime} onOpenChange={setAskTime} planName={PLAN.name} onStart={() => state === "none" && setState("today")} />
     </div>
   );
@@ -245,23 +254,14 @@ function FreshArt({ onSeeAll }: { onSeeAll: () => void }) {
 }
 
 /* ---------- suggested plan, no schedule ---------- */
-/* wide: the suggestion is alone on the page (nothing done yet, no history card) — on wide landscape it spans
-   both panes: the plan and Exercise details on the left, Why this plan on the right, Start plan bar across */
-function Suggested({ onStart, wide = false }: { onStart: () => void; wide?: boolean }) {
+/* whyAside: on wide landscape "Why this plan" sits in the right pane instead (no history card beside the plan) */
+function Suggested({ onStart, whyAside = false }: { onStart: () => void; whyAside?: boolean }) {
   const navigate = useNavigate();
-  const why = <WhyPlan collapsible defaultOpen bullets={[WHY.pain, WHY.check, WHY.moves]} from="Today's check, 11:00" />;
-  const details = <button onClick={() => navigate({ to: "/workout", search: { exercises: "preview" } })} className={cn(ghostBtn, "group mt-3 h-11 w-full text-[14px]", wide && "land:mt-0")}>Exercise details<ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></button>;
   return (
     <Card title="Suggested workout" icon={Sparkles}>
-      <div className={cn(wide && "land:grid land:grid-cols-2 land:items-stretch land:gap-x-5")}>
-        <div className={cn(wide && "land:flex land:flex-col land:gap-3")}>
-          {/* the plan card grows to the height of Why this plan, so both panes line up */}
-          <div className={cn(wide && "land:flex-1 land:[&>*]:h-full")}><PlanHead meta="4 weeks · 4 exercises" desc={PLAN.desc} /></div>
-          <div className={cn("mt-3", wide && "land:hidden")}>{why}</div>
-          {details}
-        </div>
-        {wide && <div className="hidden land:block">{why}</div>}
-      </div>
+      <PlanHead meta="4 weeks · 4 exercises" desc={PLAN.desc} />
+      <div className={cn("mt-3", whyAside && "land:hidden")}><WhyPlan collapsible defaultOpen bullets={[WHY.pain, WHY.check, WHY.moves]} from="Today's check, 11:00" /></div>
+      <button onClick={() => navigate({ to: "/workout", search: { exercises: "preview" } })} className={cn(ghostBtn, "group mt-3 h-11 w-full text-[14px]")}>Exercise details<ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></button>
       <ReadyBar onStart={onStart} />
     </Card>
   );
