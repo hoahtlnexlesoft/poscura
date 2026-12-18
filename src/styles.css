@@ -515,3 +515,13 @@ main > div:has(> [data-page-wide]) { max-width: none !important; }
 .nh-hour { animation: nh-back 16s cubic-bezier(.65,0,.35,1) infinite; }
 .nh-sheen { animation: nh-sheen 3.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .nh-ripple, .nh-spin, .nh-draw, .nh-min, .nh-hour, .nh-sheen { animation: none; } .nh-sheen, .nh-ripple { display: none; } }
+/* Workout "Get your next plan" banner: last plan → re-check scan → next plan */
+@keyframes np-scan { 0% { top: 4%; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { top: 92%; opacity: 0; } }
+@keyframes np-dash { to { stroke-dashoffset: -24; } }
+@keyframes np-pulse { 0%, 100% { opacity: .55; scale: .85; } 50% { opacity: 1; scale: 1; } }
+@keyframes np-ghost { 0% { translate: -100% 0; } 70%, 100% { translate: 220% 0; } }
+.np-scan { animation: np-scan 3.4s cubic-bezier(.45,0,.55,1) infinite; }
+.np-dash { animation: np-dash 1.6s linear infinite; }
+.np-pulse { animation: np-pulse 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.np-ghost { animation: np-ghost 2.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .np-scan, .np-dash, .np-pulse, .np-ghost { animation: none; } .np-scan, .np-ghost { display: none; } }

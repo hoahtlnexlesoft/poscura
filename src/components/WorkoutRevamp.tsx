@@ -8,6 +8,7 @@
  * Copy is verbatim from the revamp. */
 import workoutHero from "@/assets/workout-hero.webp";
 import workoutEquipment from "@/assets/workout-equipment.webp";
+import postureGood from "@/assets/posture-good.jpg";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
@@ -87,6 +88,11 @@ function NextPlan() {
       <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-primary/[0.16] blur-3xl" />
       <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 h-48 w-48 rounded-full bg-secondary/[0.08] blur-3xl" />
       <div className="relative">
+        <div className="relative -mx-2 -mt-1 mb-4">
+          <Backdrop />
+          <Nets />
+          <NextArt />
+        </div>
         <h2 className="text-[19px] font-semibold leading-tight tracking-tight">Get your next plan</h2>
         <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">Your posture may have changed. Run a quick check for a plan that fits you now.</p>
         <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "mt-4 h-12 w-full text-[15px]")}><Video className="h-4 w-4" />Start monitoring</button>
@@ -110,6 +116,68 @@ function NextPlan() {
         </div>
       </div>
     </section>
+  );
+}
+
+/* the banner tells the step: the last plan done (its completion ring), a fresh posture check (her photo being scanned,
+   key points on ear, neck, shoulder and hip), and the next plan still to be made (a ghost card) — joined by a moving dashed path */
+const NW = 440, NH = 236;
+const nu = (n: number) => `${(n * 100) / NW}cqw`;
+const nat = (x: number, y: number, w: number, h: number) => ({ left: `${(x * 100) / NW}%`, top: `${(y * 100) / NH}%`, width: `${(w * 100) / NW}%`, height: `${(h * 100) / NH}%` });
+const KP = { ear: [556, 530], neck: [600, 598], shoulder: [618, 676], elbow: [500, 936], wrist: [322, 908], hip: [612, 992] } as const;
+function NextArt() {
+  const [ex, ey] = KP.ear, [nx, ny] = KP.neck, [sx, sy] = KP.shoulder, [lx, ly] = KP.elbow, [wx, wy] = KP.wrist, [hx, hy] = KP.hip;
+  const ring = 2 * Math.PI * 26;
+  return (
+    <div aria-hidden className="relative mx-auto aspect-[440/236] w-full max-w-[440px] select-none [container-type:inline-size]">
+      {/* the path: last plan → check → next plan */}
+      <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 ${NW} ${NH}`} fill="none">
+        <defs><linearGradient id="np-path" x1="0" x2="1"><stop offset="0" stopColor="#34d399" /><stop offset=".5" stopColor="#38bdf8" /><stop offset="1" stopColor="#a78bfa" /></linearGradient></defs>
+        <path d="M70 196 C 120 236, 170 232, 214 214 S 330 196, 372 200" stroke="url(#np-path)" strokeOpacity=".55" strokeWidth="1.6" strokeDasharray="5 7" strokeLinecap="round" className="np-dash" />
+      </svg>
+      {/* last plan: done ring */}
+      <div className="absolute grid place-items-center border border-white/[0.12] bg-[#0f1726]/75 backdrop-blur-md shadow-[0_18px_34px_-20px_rgba(0,0,0,0.95)]" style={{ ...nat(14, 92, 112, 104), borderRadius: nu(20), transform: "perspective(900px) rotateY(10deg) rotate(-4deg)" }}>
+        <div className="relative" style={{ width: nu(64), height: nu(64) }}>
+          <svg viewBox="0 0 64 64" className="absolute inset-0 h-full w-full -rotate-90">
+            <circle cx="32" cy="32" r="26" stroke="rgba(255,255,255,0.08)" strokeWidth="5" fill="none" />
+            <circle cx="32" cy="32" r="26" stroke="#34d399" strokeWidth="5" fill="none" strokeLinecap="round" strokeDasharray={`${ring * 0.87} ${ring}`} />
+          </svg>
+          <span className="absolute inset-[18%] grid place-items-center rounded-full bg-gradient-to-br from-primary to-secondary text-white"><Dumbbell style={{ width: nu(18), height: nu(18) }} /></span>
+          <span className="absolute grid place-items-center rounded-full bg-[#34d399] text-[#06261a] ring-2 ring-[#0f1726]" style={{ right: nu(-2), bottom: nu(-2), width: nu(20), height: nu(20) }}><CircleCheck style={{ width: nu(14), height: nu(14) }} strokeWidth={2.6} /></span>
+        </div>
+      </div>
+      {/* the check: her photo, scanned */}
+      <div className="absolute overflow-hidden border border-white/[0.14] shadow-[0_26px_50px_-24px_rgba(0,0,0,0.95),0_0_40px_-18px_rgba(56,189,248,0.6)]" style={{ ...nat(140, 6, 168, 186), borderRadius: nu(22), transform: "perspective(900px) rotate(-1.5deg)" }}>
+        <svg viewBox="250 380 690 764" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
+          <image href={postureGood} x="0" y="0" width="941" height="1672" />
+          <rect x="250" y="380" width="690" height="764" fill="url(#np-shade)" />
+          <defs><linearGradient id="np-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#06101d" stopOpacity="0" /><stop offset="1" stopColor="#06101d" stopOpacity=".55" /></linearGradient></defs>
+          <g stroke="#7fdcff" strokeWidth="5" strokeLinecap="round" opacity=".9">
+            <line x1={ex} y1={ey} x2={nx} y2={ny} /><line x1={nx} y1={ny} x2={hx} y2={hy} />
+            <line x1={sx} y1={sy} x2={lx} y2={ly} /><line x1={lx} y1={ly} x2={wx} y2={wy} />
+          </g>
+          {[KP.ear, KP.neck, KP.shoulder, KP.elbow, KP.wrist, KP.hip].map(([x, y], i) => (
+            <g key={i}><circle cx={x} cy={y} r="22" fill="#38bdf8" opacity=".25" className="np-pulse" style={{ animationDelay: `${i * 0.25}s` }} /><circle cx={x} cy={y} r="10" fill="#e6f7ff" stroke="#38bdf8" strokeWidth="5" /></g>
+          ))}
+        </svg>
+        {/* scan frame and sweep */}
+        {["left-[7%] top-[6%] border-l-2 border-t-2 rounded-tl-lg", "right-[7%] top-[6%] border-r-2 border-t-2 rounded-tr-lg", "left-[7%] bottom-[6%] border-b-2 border-l-2 rounded-bl-lg", "right-[7%] bottom-[6%] border-b-2 border-r-2 rounded-br-lg"].map((c) => (
+          <span key={c} className={cn("absolute h-[13%] w-[15%] border-[#7fdcff]/90", c)} />
+        ))}
+        <span className="np-scan absolute inset-x-[7%] h-[2px] rounded-full bg-[#7fdcff] shadow-[0_0_14px_3px_rgba(56,189,248,0.7)]" />
+        <span className="absolute flex items-center rounded-full bg-black/45 backdrop-blur-md" style={{ left: nu(10), top: nu(10), gap: nu(4), padding: `${nu(4)} ${nu(7)}` }}>
+          <i className="np-pulse rounded-full bg-[#ef4444]" style={{ width: nu(6), height: nu(6) }} /><Video className="text-white/90" style={{ width: nu(12), height: nu(12) }} />
+        </span>
+      </div>
+      {/* next plan: still to be made */}
+      <div className="absolute overflow-hidden border border-dashed border-white/[0.2] bg-[#0f1726]/60 backdrop-blur-md shadow-[0_18px_34px_-20px_rgba(0,0,0,0.95)]" style={{ ...nat(316, 74, 112, 122), borderRadius: nu(20), transform: "perspective(900px) rotateY(-10deg) rotate(4deg)", padding: nu(12) }}>
+        <span className="grid place-items-center rounded-[28%] bg-gradient-to-br from-[#a78bfa]/90 to-primary/90 text-white shadow-[0_8px_18px_-8px_rgba(167,139,250,0.8)]" style={{ width: nu(34), height: nu(34) }}><Sparkles style={{ width: nu(17), height: nu(17) }} /></span>
+        {[86, 64, 74].map((w, i) => (
+          <i key={i} className="block rounded-full bg-white/[0.10]" style={{ width: `${w}%`, height: nu(i ? 6 : 8), marginTop: nu(i ? 7 : 12) }} />
+        ))}
+        <span className="np-ghost absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/[0.07] to-transparent" />
+      </div>
+    </div>
   );
 }
 
