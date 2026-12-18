@@ -117,13 +117,10 @@ function NextPlan() {
 }
 
 /* the banner tells the step: the last plan done (its completion ring), a fresh posture check (her workout photo being scanned,
-   skeleton lines over head, neck, shoulders, arms and hips, no dots), and the next plan still to be made (a ghost card) — joined by a moving dashed path */
+   her photo alone, no dots or lines on it), and the next plan still to be made (a ghost card) — joined by a moving dashed path */
 const NW = 440, NH = 236;
 const nu = (n: number) => `${(n * 100) / NW}cqw`;
 const nat = (x: number, y: number, w: number, h: number) => ({ left: `${(x * 100) / NW}%`, top: `${(y * 100) / NH}%`, width: `${(w * 100) / NW}%`, height: `${(h * 100) / NH}%` });
-/* key points on the workout photo (1200 × 673): head, neck, shoulders, elbows, wrists, hips */
-const KP: Pt[] = [[528, 150], [570, 228], [492, 246], [652, 238], [292, 152], [430, 62], [760, 420], [858, 522], [494, 506], [660, 506]];
-const KP_EDGES: Pt[] = [[0, 1], [2, 3], [2, 4], [4, 5], [3, 6], [6, 7], [2, 8], [3, 9], [8, 9]];
 function NextArt() {
   const ring = 2 * Math.PI * 26;
   return (
@@ -150,9 +147,6 @@ function NextArt() {
           <image href={workoutHero} x="0" y="0" width="1200" height="673" />
           <rect x="270" y="0" width="608" height="673" fill="url(#np-shade)" />
           <defs><linearGradient id="np-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#06101d" stopOpacity="0" /><stop offset="1" stopColor="#06101d" stopOpacity=".55" /></linearGradient></defs>
-          <g stroke="#7fdcff" strokeWidth="4" strokeLinecap="round" opacity=".85">
-            {KP_EDGES.map(([a, b], i) => <line key={i} x1={KP[a][0]} y1={KP[a][1]} x2={KP[b][0]} y2={KP[b][1]} />)}
-          </g>
         </svg>
         <span className="absolute left-1/2 flex -translate-x-1/2 items-center rounded-full bg-black/45 backdrop-blur-md" style={{ bottom: nu(10), gap: nu(4), padding: `${nu(4)} ${nu(7)}` }}>
           <i className="np-pulse rounded-full bg-[#ef4444]" style={{ width: nu(6), height: nu(6) }} /><Video className="text-white/90" style={{ width: nu(12), height: nu(12) }} />
