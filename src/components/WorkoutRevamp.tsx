@@ -53,8 +53,9 @@ export function WorkoutRevamp({ state: initial = "today", noHistory: noHistoryPr
   return (
     <div className={wrap}>
       {title}
-      <div className="space-y-4">
-        {state === "none" ? (initial === "none" && hasHistory ? <NextPlan /> : <Suggested onStart={() => setAskTime(true)} />) : <Current r={RUN[state]} onReschedule={() => setAskTime(true)} onCancel={() => setState("none")} />}
+      {/* a suggested plan with nothing done yet is the whole page: on wide landscape it takes both panes */}
+      <div className={cn("space-y-4", state === "none" && noHistory && "land:col-span-2")}>
+        {state === "none" ? (initial === "none" && hasHistory ? <NextPlan /> : <Suggested wide={noHistory} onStart={() => setAskTime(true)} />) : <Current r={RUN[state]} onReschedule={() => setAskTime(true)} onCancel={() => setState("none")} />}
       </div>
       {/* a suggested plan with nothing done yet shows no Workout History card at all */}
       {!(state === "none" && noHistory) && (
@@ -245,13 +246,23 @@ function FreshArt({ onSeeAll }: { onSeeAll: () => void }) {
 }
 
 /* ---------- suggested plan, no schedule ---------- */
-function Suggested({ onStart }: { onStart: () => void }) {
+/* wide: the suggestion is alone on the page (nothing done yet, no history card) — on wide landscape it spans
+   both panes: the plan and Exercise details on the left, Why this plan on the right, Start plan bar across */
+function Suggested({ onStart, wide = false }: { onStart: () => void; wide?: boolean }) {
   const navigate = useNavigate();
+  const why = <WhyPlan collapsible defaultOpen bullets={[WHY.pain, WHY.check, WHY.moves]} from="Today's check, 11:00" />;
+  const details = <button onClick={() => navigate({ to: "/workout", search: { exercises: "preview" } })} className={cn(ghostBtn, "group mt-3 h-11 w-full text-[14px]", wide && "land:mt-0")}>Exercise details<ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></button>;
   return (
     <Card title="Suggested workout" icon={Sparkles}>
-      <PlanHead meta="4 weeks · 4 exercises" desc={PLAN.desc} />
-      <div className="mt-3"><WhyPlan collapsible defaultOpen bullets={[WHY.pain, WHY.check, WHY.moves]} from="Today's check, 11:00" /></div>
-      <button onClick={() => navigate({ to: "/workout", search: { exercises: "preview" } })} className={cn(ghostBtn, "group mt-3 h-11 w-full text-[14px]")}>Exercise details<ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></button>
+      <div className={cn(wide && "land:grid land:grid-cols-2 land:items-stretch land:gap-x-5")}>
+        <div className={cn(wide && "land:flex land:flex-col land:gap-3")}>
+          {/* the plan card grows to the height of Why this plan, so both panes line up */}
+          <div className={cn(wide && "land:flex-1 land:[&>*]:h-full")}><PlanHead meta="4 weeks · 4 exercises" desc={PLAN.desc} /></div>
+          <div className={cn("mt-3", wide && "land:hidden")}>{why}</div>
+          {details}
+        </div>
+        {wide && <div className="hidden land:block">{why}</div>}
+      </div>
       <ReadyBar onStart={onStart} />
     </Card>
   );
