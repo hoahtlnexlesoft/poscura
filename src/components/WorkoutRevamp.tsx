@@ -54,7 +54,7 @@ export function WorkoutRevamp({ state: initial = "today", noHistory: noHistoryPr
     <div className={wrap}>
       {title}
       <div className="space-y-4">
-        {state === "none" ? (initial === "none" && hasHistory ? <Fresh stacked /> : <Suggested onStart={() => setAskTime(true)} />) : <Current r={RUN[state]} onReschedule={() => setAskTime(true)} onCancel={() => setState("none")} />}
+        {state === "none" ? (initial === "none" && hasHistory ? <NextPlan /> : <Suggested onStart={() => setAskTime(true)} />) : <Current r={RUN[state]} onReschedule={() => setAskTime(true)} onCancel={() => setState("none")} />}
       </div>
       {/* a suggested plan with nothing done yet shows no Workout History card at all */}
       {!(state === "none" && noHistory) && (
@@ -67,6 +67,40 @@ export function WorkoutRevamp({ state: initial = "today", noHistory: noHistoryPr
       )}
       <StartPlanDialog open={askTime} onOpenChange={setAskTime} planName={PLAN.name} onStart={() => state === "none" && setState("today")} />
     </div>
+  );
+}
+
+/* ---------- no current plan, with history: a fresh check for the next plan, and the last plan ---------- */
+function NextPlan() {
+  const navigate = useNavigate();
+  return (
+    <section className="ps-rise glass-card relative overflow-hidden p-5">
+      <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-primary/[0.16] blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 h-48 w-48 rounded-full bg-secondary/[0.08] blur-3xl" />
+      <div className="relative">
+        <h2 className="text-[19px] font-semibold leading-tight tracking-tight">Get your next plan</h2>
+        <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">Your posture may have changed. Run a quick check for a plan that fits you now.</p>
+        <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "mt-4 h-12 w-full text-[15px]")}><Video className="h-4 w-4" />Start monitoring</button>
+        <div className="mt-5 border-t border-white/[0.07] pt-4">
+          <div className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">Last plan</div>
+          <div className="mt-2.5 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+            <div className="flex items-center gap-3.5">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[14px] bg-gradient-to-br from-primary to-secondary text-white shadow-[0_10px_22px_-12px] shadow-primary"><Dumbbell className="h-5 w-5" /></span>
+              <div className="min-w-0">
+                <b className="block truncate text-[16px] font-semibold">Neck Relief</b>
+                <span className="mt-0.5 block text-[12.5px] leading-snug text-muted-foreground tabular-nums">Ended 2 days ago · 317 sessions (87%)</span>
+              </div>
+            </div>
+            <div className="mt-3.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px]">
+              <span className="text-foreground/90">Head &amp; Neck</span>
+              <span className="rounded-full bg-success/15 px-2.5 py-0.5 text-[12px] font-semibold text-success">Better</span>
+              <span className="text-muted-foreground">at the mid re-check</span>
+            </div>
+            <button onClick={() => navigate({ to: "/workout", search: { results: "current" } })} className={cn(linkCls, "mt-3 text-[13.5px]")}>See workout's result<ChevronRight className="h-4 w-4" /></button>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
