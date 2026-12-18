@@ -60,7 +60,7 @@ export function WorkoutRevamp({ state: initial = "today", noHistory: noHistoryPr
       {state === "none" && noHistory ? (
         /* suggested plan, no history: there is no Workout History card (as in the real app). On wide landscape the
            right pane shows a picture of the plan instead of staying bare: what hurts easing, the 4 exercises, 4 weeks */
-        <div className="hidden land:flex land:self-stretch">
+        <div className="hidden land:block land:sticky land:top-[76px] land:self-start">
           <PlanArt />
         </div>
       ) : (
@@ -321,7 +321,7 @@ const pat = (x: number, y: number, w: number, h: number) => ({ left: `${(x * 100
 const PLAN_SHOTS = [0, 1, 2, 3]; // the plan's four exercises (pager)
 function PlanArt() {
   return (
-    <section aria-hidden className="ps-rise relative flex w-full items-center justify-center px-2 py-4">
+    <section aria-hidden className="ps-rise relative flex w-full justify-center px-2 pb-4 pt-1">
       <div className="relative w-full max-w-[440px] select-none [container-type:inline-size]" style={{ aspectRatio: `${PW} / ${PH}` }}>
         <Nets />
         <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 ${PW} ${PH}`} fill="none">
