@@ -525,3 +525,16 @@ main > div:has(> [data-page-wide]) { max-width: none !important; }
 .np-pulse { animation: np-pulse 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .np-ghost { animation: np-ghost 2.8s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .np-scan, .np-dash, .np-pulse, .np-ghost { animation: none; } .np-scan, .np-ghost { display: none; } }
+/* Workout 05b2 picture of the plan: four exercise shots in turn (3 s each), the pager and the clip's progress
+   follow them; the pain needle comes down from high to low; the 4-week calendar fills day by day */
+@keyframes pa-shot { 0% { opacity: 0; } 4%, 25% { opacity: 1; } 29%, 100% { opacity: 0; } }
+@keyframes pa-pip { 0%, 26% { background: #fff; width: 26%; } 30%, 100% { background: rgba(255,255,255,.3); } }
+@keyframes pa-prog { from { width: 0; } to { width: 100%; } }
+@keyframes pa-needle { 0%, 12% { rotate: 62deg; } 60%, 100% { rotate: -52deg; } }
+@keyframes pa-day { 0% { opacity: .12; } 6%, 80% { opacity: .9; } 100% { opacity: .12; } }
+.pa-shot { animation: pa-shot 12s linear infinite; }
+.pa-pip { animation: pa-pip 12s linear infinite; }
+.pa-prog { animation: pa-prog 3s linear infinite; }
+.pa-needle { animation: pa-needle 4.5s cubic-bezier(.45,0,.2,1) infinite alternate; }
+.pa-day { opacity: .12; animation: pa-day 6s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .pa-shot, .pa-pip, .pa-prog, .pa-needle, .pa-day { animation: none; } .pa-day { opacity: .6; } .pa-needle { rotate: -52deg; } .pa-prog { width: 30%; } }

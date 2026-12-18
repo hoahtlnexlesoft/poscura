@@ -8,10 +8,14 @@
  * Copy is verbatim from the revamp. */
 import workoutHero from "@/assets/workout-hero.webp";
 import workoutEquipment from "@/assets/workout-equipment.webp";
+import exChinTuck from "@/assets/exercise/chin-tuck.jpg";
+import exNeckFlexion from "@/assets/exercise/neck-flexion.jpg";
+import exNeckStretch from "@/assets/exercise/neck-stretch.jpg";
+import exSideBend from "@/assets/exercise/side-bend.jpg";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
-  Activity, ArrowRight, CalendarCheck, ChevronRight, CircleCheck, PersonStanding, Play, RotateCw, Target, Clock, Dumbbell, History, ListChecks, Leaf, MoreHorizontal, RefreshCw, Share2, Video, X, CalendarClock, Sparkles, Lightbulb,
+  Activity, ArrowRight, CalendarCheck, ChevronRight, CircleCheck, PersonStanding, Play, RotateCw, Target, Clock, Dumbbell, History, ListChecks, Leaf, MoreHorizontal, RefreshCw, Share2, Video, X, CalendarClock, Sparkles, Lightbulb, HeartPulse, CalendarDays,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NoHistory } from "@/components/NoHistory";
@@ -41,7 +45,7 @@ const RUN: Record<Exclude<WorkoutState, "fresh" | "none">, Running> = {
 export function WorkoutRevamp({ state: initial = "today", noHistory: noHistoryProp = false, hasHistory = false }: { state?: WorkoutState; noHistory?: boolean; hasHistory?: boolean }) {
   const [state, setState] = useState<WorkoutState>(initial);
   // the Workout History list shows in every state, the suggested plan (state "none") included; ?history=none empties it
-  // (a suggested plan then has no history card; on wide landscape Why this plan fills the right pane). ?history=some on "none" opens on "Get your next plan" instead of a suggested plan.
+  // (a suggested plan then has no history card; on wide landscape a picture of the plan fills the right pane). ?history=some on "none" opens on "Get your next plan" instead of a suggested plan.
   // Taken from the opening state, so cancelling a plan here doesn't wipe the list.
   const noHistory = noHistoryProp;
   const [askTime, setAskTime] = useState(false);
@@ -55,16 +59,13 @@ export function WorkoutRevamp({ state: initial = "today", noHistory: noHistoryPr
       {title}
       {/* left pane: the plan card, the same single column as every other Workout state */}
       <div className="space-y-4">
-        {state === "none" ? (initial === "none" && hasHistory ? <NextPlan /> : <Suggested whyAside={noHistory} onStart={() => setAskTime(true)} />) : <Current r={RUN[state]} onReschedule={() => setAskTime(true)} onCancel={() => setState("none")} />}
+        {state === "none" ? (initial === "none" && hasHistory ? <NextPlan /> : <Suggested onStart={() => setAskTime(true)} />) : <Current r={RUN[state]} onReschedule={() => setAskTime(true)} onCancel={() => setState("none")} />}
       </div>
       {state === "none" && noHistory ? (
-        /* suggested plan, no history: there is no Workout History card (as in the real app). On wide landscape
-           "Why this plan" moves out of the plan card into the right pane as its own card, so both panes are filled
-           with real content; phones keep it inside the plan card */
+        /* suggested plan, no history: there is no Workout History card (as in the real app). On wide landscape the
+           right pane shows a picture of the plan instead of staying bare: what hurts easing, the 4 exercises, 4 weeks */
         <div className="hidden land:flex land:self-stretch">
-          <Card title="Why this plan" icon={Lightbulb} className="flex-1">
-            <WhyPlan bare bullets={[WHY.pain, WHY.check, WHY.moves]} from="Today's check, 11:00" />
-          </Card>
+          <PlanArt />
         </div>
       ) : (
         <div className="space-y-4">
@@ -315,14 +316,78 @@ function FreshArt({ onSeeAll }: { onSeeAll: () => void }) {
   );
 }
 
+/* ---------- suggested plan, no history: the right pane's picture of the plan (no words) ----------
+   the pain easing (a gauge whose needle settles low), the plan's four exercises playing in turn (her office photos,
+   a play button, a pager of four), and the four weeks ahead (a 4 × 7 calendar filling day by day) — joined by a dashed path */
+const PW = 440, PH = 470;
+const pu = (n: number) => `${(n * 100) / PW}cqw`;
+const pat = (x: number, y: number, w: number, h: number) => ({ left: `${(x * 100) / PW}%`, top: `${(y * 100) / PH}%`, width: `${(w * 100) / PW}%`, height: `${(h * 100) / PH}%` });
+const PLAN_SHOTS = [exChinTuck, exNeckFlexion, exNeckStretch, exSideBend];
+function PlanArt() {
+  return (
+    <section aria-hidden className="ps-rise glass-card relative flex w-full items-center justify-center overflow-hidden px-6 py-8">
+      <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-primary/[0.14] blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-secondary/[0.08] blur-3xl" />
+      <div className="relative w-full max-w-[440px] select-none [container-type:inline-size]" style={{ aspectRatio: `${PW} / ${PH}` }}>
+        <Nets />
+        <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 ${PW} ${PH}`} fill="none">
+          <defs><linearGradient id="pa-path" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="#f87171" /><stop offset=".5" stopColor="#38bdf8" /><stop offset="1" stopColor="#34d399" /></linearGradient></defs>
+          <path d="M92 150 C 70 250, 120 330, 196 372 S 330 420, 356 352" stroke="url(#pa-path)" strokeOpacity=".5" strokeWidth="1.6" strokeDasharray="5 7" strokeLinecap="round" className="np-dash" />
+        </svg>
+
+        {/* the four exercises, playing in turn */}
+        <div className="absolute overflow-hidden border border-white/[0.14] bg-[#0b1220] shadow-[0_28px_56px_-26px_rgba(0,0,0,0.95),0_0_46px_-20px_rgba(56,189,248,0.55)]" style={{ ...pat(118, 40, 204, 320), borderRadius: pu(26), transform: "perspective(900px) rotate(1.5deg)" }}>
+          {PLAN_SHOTS.map((src, i) => (
+            <img key={src} src={src} alt="" className="pa-shot absolute inset-0 h-full w-full object-cover" style={{ objectPosition: "36% 30%", animationDelay: `${i * 3}s`, opacity: i ? 0 : 1 }} />
+          ))}
+          <div className="absolute inset-0 bg-gradient-to-b from-[#06101d]/10 via-transparent to-[#06101d]/75" />
+          {/* pager: four exercises */}
+          <div className="absolute left-1/2 flex -translate-x-1/2" style={{ top: pu(14), gap: pu(5) }}>
+            {PLAN_SHOTS.map((_, i) => <i key={i} className="pa-pip block rounded-full bg-white/30" style={{ width: pu(16), height: pu(4), animationDelay: `${i * 3}s` }} />)}
+          </div>
+          <span className="absolute left-1/2 top-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/25 bg-white/15 text-white backdrop-blur-md shadow-[0_10px_30px_-10px_rgba(0,0,0,0.8)]" style={{ width: pu(54), height: pu(54) }}>
+            <Play className="translate-x-[6%] fill-white" style={{ width: pu(20), height: pu(20) }} />
+          </span>
+          <span className="absolute inset-x-[10%] overflow-hidden rounded-full bg-white/20" style={{ bottom: pu(16), height: pu(4) }}>
+            <i className="pa-prog block h-full rounded-full bg-gradient-to-r from-primary to-secondary" />
+          </span>
+        </div>
+
+        {/* what hurts, easing: a gauge whose needle comes down */}
+        <div className="absolute border border-white/[0.12] bg-[#0f1726]/75 backdrop-blur-md shadow-[0_18px_34px_-20px_rgba(0,0,0,0.95)]" style={{ ...pat(14, 70, 136, 112), borderRadius: pu(20), transform: "perspective(900px) rotateY(12deg) rotate(-5deg)", padding: pu(12) }}>
+          <span className="grid place-items-center rounded-[30%] bg-[#ef4444]/15 text-[#f87171]" style={{ width: pu(28), height: pu(28) }}><HeartPulse style={{ width: pu(15), height: pu(15) }} /></span>
+          <svg viewBox="0 0 100 56" className="absolute" style={{ left: pu(14), right: pu(14), bottom: pu(10), width: `calc(100% - ${pu(28)})` }}>
+            <defs><linearGradient id="pa-gauge" x1="0" x2="1"><stop offset="0" stopColor="#34d399" /><stop offset=".55" stopColor="#fbbf24" /><stop offset="1" stopColor="#f87171" /></linearGradient></defs>
+            <path d="M10 50 A40 40 0 0 1 90 50" stroke="rgba(255,255,255,0.08)" strokeWidth="8" strokeLinecap="round" fill="none" />
+            <path d="M10 50 A40 40 0 0 1 90 50" stroke="url(#pa-gauge)" strokeWidth="8" strokeLinecap="round" fill="none" opacity=".9" />
+            <g className="pa-needle" style={{ transformOrigin: "50px 50px", transformBox: "view-box" }}>
+              <line x1="50" y1="50" x2="50" y2="18" stroke="#e6f7ff" strokeWidth="3" strokeLinecap="round" />
+            </g>
+            <circle cx="50" cy="50" r="5" fill="#e6f7ff" />
+          </svg>
+        </div>
+
+        {/* four weeks ahead: a calendar filling day by day */}
+        <div className="absolute border border-white/[0.12] bg-[#0f1726]/75 backdrop-blur-md shadow-[0_18px_34px_-20px_rgba(0,0,0,0.95)]" style={{ ...pat(286, 296, 144, 140), borderRadius: pu(20), transform: "perspective(900px) rotateY(-12deg) rotate(4deg)", padding: pu(12) }}>
+          <span className="grid place-items-center rounded-[30%] bg-gradient-to-br from-primary to-secondary text-white shadow-[0_8px_18px_-8px] shadow-primary" style={{ width: pu(28), height: pu(28) }}><CalendarDays style={{ width: pu(15), height: pu(15) }} /></span>
+          <div className="grid grid-cols-7" style={{ marginTop: pu(12), gap: pu(5) }}>
+            {Array.from({ length: 28 }, (_, d) => (
+              <i key={d} className="pa-day block aspect-square rounded-full bg-[#34d399]" style={{ animationDelay: `${d * 0.16}s` }} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ---------- suggested plan, no schedule ---------- */
-/* whyAside: on wide landscape "Why this plan" sits in the right pane instead (no history card beside the plan) */
-function Suggested({ onStart, whyAside = false }: { onStart: () => void; whyAside?: boolean }) {
+function Suggested({ onStart }: { onStart: () => void }) {
   const navigate = useNavigate();
   return (
     <Card title="Suggested workout" icon={Sparkles}>
       <PlanHead meta="4 weeks · 4 exercises" desc={PLAN.desc} />
-      <div className={cn("mt-3", whyAside && "land:hidden")}><WhyPlan collapsible defaultOpen bullets={[WHY.pain, WHY.check, WHY.moves]} from="Today's check, 11:00" /></div>
+      <div className="mt-3"><WhyPlan collapsible defaultOpen bullets={[WHY.pain, WHY.check, WHY.moves]} from="Today's check, 11:00" /></div>
       <button onClick={() => navigate({ to: "/workout", search: { exercises: "preview" } })} className={cn(ghostBtn, "group mt-3 h-11 w-full text-[14px]")}>Exercise details<ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></button>
       <ReadyBar onStart={onStart} />
     </Card>
