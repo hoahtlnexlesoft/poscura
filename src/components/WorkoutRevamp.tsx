@@ -12,7 +12,7 @@ import crossBodyStretch from "@/assets/workout-cross-body-stretch.webp";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
-  Activity, ArrowRight, CalendarCheck, ChevronRight, CircleCheck, PersonStanding, Play, RotateCw, Target, Clock, Dumbbell, History, ListChecks, Leaf, MoreHorizontal, RefreshCw, Share2, Video, X, CalendarClock, Sparkles, Lightbulb, HeartPulse, CalendarDays,
+  Activity, ArrowRight, CalendarCheck, ChevronRight, CircleCheck, PersonStanding, Play, RotateCw, Target, Clock, Dumbbell, History, ListChecks, Leaf, MoreHorizontal, RefreshCw, Share2, Video, X, CalendarClock, Sparkles, Lightbulb, CalendarDays,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NoHistory } from "@/components/NoHistory";
@@ -305,8 +305,9 @@ function FreshArt({ onSeeAll }: { onSeeAll: () => void }) {
 }
 
 /* ---------- suggested plan, no history: the right pane's picture of the plan (no words) ----------
-   the pain easing (a gauge whose needle settles low), the plan's workout playing (her cross-body shoulder stretch, a play button,
-   a pager of four exercises), and the four weeks ahead (a 4 × 7 calendar filling day by day) — joined by a dashed path */
+   built from what the Workout screens show once the plan runs: the Sessions and Avg accuracy rings (Current workout card),
+   the exercise video playing (her cross-body shoulder stretch, a play button, a pager of four exercises) and the week strip
+   of Today's sessions (status dots: done, today part-way, planned) — joined by a dashed path */
 const PW = 440, PH = 470;
 const pu = (n: number) => `${(n * 100) / PW}cqw`;
 const pat = (x: number, y: number, w: number, h: number) => ({ left: `${(x * 100) / PW}%`, top: `${(y * 100) / PH}%`, width: `${(w * 100) / PW}%`, height: `${(h * 100) / PH}%` });
@@ -337,26 +338,35 @@ function PlanArt() {
           </span>
         </div>
 
-        {/* what hurts, easing: a gauge whose needle comes down */}
-        <div className="absolute border border-white/[0.12] bg-[#0f1726]/75 backdrop-blur-md shadow-[0_18px_34px_-20px_rgba(0,0,0,0.95)]" style={{ ...pat(14, 70, 136, 112), borderRadius: pu(20), transform: "perspective(900px) rotateY(12deg) rotate(-5deg)", padding: pu(12) }}>
-          <span className="grid place-items-center rounded-[30%] bg-[#ef4444]/15 text-[#f87171]" style={{ width: pu(28), height: pu(28) }}><HeartPulse style={{ width: pu(15), height: pu(15) }} /></span>
-          <svg viewBox="0 0 100 56" className="absolute" style={{ left: pu(14), right: pu(14), bottom: pu(10), width: `calc(100% - ${pu(28)})` }}>
-            <defs><linearGradient id="pa-gauge" x1="0" x2="1"><stop offset="0" stopColor="#34d399" /><stop offset=".55" stopColor="#fbbf24" /><stop offset="1" stopColor="#f87171" /></linearGradient></defs>
-            <path d="M10 50 A40 40 0 0 1 90 50" stroke="rgba(255,255,255,0.08)" strokeWidth="8" strokeLinecap="round" fill="none" />
-            <path d="M10 50 A40 40 0 0 1 90 50" stroke="url(#pa-gauge)" strokeWidth="8" strokeLinecap="round" fill="none" opacity=".9" />
-            <g className="pa-needle" style={{ transformOrigin: "50px 50px", transformBox: "view-box" }}>
-              <line x1="50" y1="50" x2="50" y2="18" stroke="#e6f7ff" strokeWidth="3" strokeLinecap="round" />
-            </g>
-            <circle cx="50" cy="50" r="5" fill="#e6f7ff" />
-          </svg>
+        {/* progress, as on the Current workout card: the Sessions ring (blue) and the Avg accuracy ring (green), filling */}
+        <div className="absolute border border-white/[0.12] bg-[#0f1726]/75 backdrop-blur-md shadow-[0_18px_34px_-20px_rgba(0,0,0,0.95)]" style={{ ...pat(10, 66, 146, 118), borderRadius: pu(20), transform: "perspective(900px) rotateY(12deg) rotate(-5deg)", padding: pu(12), display: "grid", gap: pu(10), alignContent: "center" }}>
+          {([["#38bdf8", 0.64, 0], ["#34d399", 0.82, 0.35]] as const).map(([c, to, delay]) => (
+            <div key={c} className="flex items-center" style={{ gap: pu(9) }}>
+              <svg viewBox="0 0 40 40" className="shrink-0 -rotate-90" style={{ width: pu(38), height: pu(38) }}>
+                <circle cx="20" cy="20" r="15" stroke="rgba(255,255,255,0.08)" strokeWidth="4.5" fill="none" />
+                <circle cx="20" cy="20" r="15" stroke={c} strokeWidth="4.5" fill="none" strokeLinecap="round" pathLength={1} strokeDasharray="1"
+                  className="pa-ring" style={{ ["--pa-to" as string]: 1 - to, animationDelay: `${delay}s` }} />
+              </svg>
+              <div className="min-w-0 flex-1">
+                <i className="block rounded-full bg-white/[0.12]" style={{ width: "62%", height: pu(5) }} />
+                <i className="block rounded-full bg-white/[0.22]" style={{ width: "86%", height: pu(8), marginTop: pu(6) }} />
+              </div>
+            </div>
+          ))}
         </div>
 
-        {/* four weeks ahead: a calendar filling day by day */}
-        <div className="absolute border border-white/[0.12] bg-[#0f1726]/75 backdrop-blur-md shadow-[0_18px_34px_-20px_rgba(0,0,0,0.95)]" style={{ ...pat(286, 296, 144, 140), borderRadius: pu(20), transform: "perspective(900px) rotateY(-12deg) rotate(4deg)", padding: pu(12) }}>
-          <span className="grid place-items-center rounded-[30%] bg-gradient-to-br from-primary to-secondary text-white shadow-[0_8px_18px_-8px] shadow-primary" style={{ width: pu(28), height: pu(28) }}><CalendarDays style={{ width: pu(15), height: pu(15) }} /></span>
-          <div className="grid grid-cols-7" style={{ marginTop: pu(12), gap: pu(5) }}>
-            {Array.from({ length: 28 }, (_, d) => (
-              <i key={d} className="pa-day block aspect-square rounded-full bg-[#34d399]" style={{ animationDelay: `${d * 0.16}s` }} />
+        {/* the week, as on Today's sessions: a day tile each with its status dot — done, done, today part-way (ringed), then planned */}
+        <div className="absolute border border-white/[0.12] bg-[#0f1726]/75 backdrop-blur-md shadow-[0_18px_34px_-20px_rgba(0,0,0,0.95)]" style={{ ...pat(250, 312, 182, 92), borderRadius: pu(20), transform: "perspective(900px) rotateY(-12deg) rotate(4deg)", padding: pu(11) }}>
+          <div className="flex items-center" style={{ gap: pu(6), marginBottom: pu(9) }}>
+            <span className="grid shrink-0 place-items-center rounded-[30%] bg-gradient-to-br from-primary to-secondary text-white shadow-[0_8px_18px_-8px] shadow-primary" style={{ width: pu(20), height: pu(20) }}><CalendarDays style={{ width: pu(11), height: pu(11) }} /></span>
+            <i className="block rounded-full bg-white/[0.14]" style={{ width: "46%", height: pu(5) }} />
+          </div>
+          <div className="grid grid-cols-7" style={{ gap: pu(4) }}>
+            {(["all", "all", "today", "planned", "planned", "planned", "planned"] as const).map((st, i) => (
+              <span key={i} className={cn("flex flex-col items-center rounded-[28%] border", st === "today" ? "border-primary/80 bg-primary/[0.12] pa-today" : "border-white/[0.08] bg-white/[0.03]")} style={{ padding: `${pu(5)} 0 ${pu(4)}`, gap: pu(4) }}>
+                <i className={cn("block rounded-full", st === "today" ? "bg-primary/70" : "bg-white/[0.16]")} style={{ width: "48%", height: pu(4) }} />
+                <i className={cn("block rounded-full", st === "all" ? "bg-[#34d399]" : st === "today" ? "bg-[#fbbf24] np-pulse" : "border border-white/30")} style={{ width: pu(5), height: pu(5) }} />
+              </span>
             ))}
           </div>
         </div>

@@ -530,11 +530,11 @@ main > div:has(> [data-page-wide]) { max-width: none !important; }
 @keyframes pa-shot { 0% { opacity: 0; } 4%, 25% { opacity: 1; } 29%, 100% { opacity: 0; } }
 @keyframes pa-pip { 0%, 26% { background: #fff; width: 26%; } 30%, 100% { background: rgba(255,255,255,.3); } }
 @keyframes pa-prog { from { width: 0; } to { width: 100%; } }
-@keyframes pa-needle { 0%, 12% { rotate: 62deg; } 60%, 100% { rotate: -52deg; } }
-@keyframes pa-day { 0% { opacity: .12; } 6%, 80% { opacity: .9; } 100% { opacity: .12; } }
+@keyframes pa-ring { 0% { stroke-dashoffset: 1; } 45%, 85% { stroke-dashoffset: var(--pa-to); } 100% { stroke-dashoffset: 1; } }
+@keyframes pa-today { 0%, 100% { box-shadow: 0 0 0 0 rgba(56,189,248,.0); } 50% { box-shadow: 0 0 12px 1px rgba(56,189,248,.45); } }
 .pa-shot { animation: pa-shot 12s linear infinite; }
 .pa-pip { animation: pa-pip 12s linear infinite; }
 .pa-prog { animation: pa-prog 3s linear infinite; }
-.pa-needle { animation: pa-needle 4.5s cubic-bezier(.45,0,.2,1) infinite alternate; }
-.pa-day { opacity: .12; animation: pa-day 6s ease-out infinite; }
-@media (prefers-reduced-motion: reduce) { .pa-shot, .pa-pip, .pa-prog, .pa-needle, .pa-day { animation: none; } .pa-day { opacity: .6; } .pa-needle { rotate: -52deg; } .pa-prog { width: 30%; } }
+.pa-ring { stroke-dashoffset: var(--pa-to); animation: pa-ring 5s cubic-bezier(.3,.7,.3,1) infinite; }
+.pa-today { animation: pa-today 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .pa-shot, .pa-pip, .pa-prog, .pa-ring, .pa-today { animation: none; } .pa-prog { width: 30%; } }
