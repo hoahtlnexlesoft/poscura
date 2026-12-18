@@ -41,7 +41,7 @@ const RUN: Record<Exclude<WorkoutState, "fresh" | "none">, Running> = {
 export function WorkoutRevamp({ state: initial = "today", noHistory: noHistoryProp = false, hasHistory = false }: { state?: WorkoutState; noHistory?: boolean; hasHistory?: boolean }) {
   const [state, setState] = useState<WorkoutState>(initial);
   // the Workout History list shows in every state, the suggested plan (state "none") included; ?history=none empties it
-  // (a suggested plan with nothing done yet is then the whole page). ?history=some on "none" opens on "Get your next plan" instead of a suggested plan.
+  // (a suggested plan then shows the empty Workout History beside it on wide landscape, none on phones). ?history=some on "none" opens on "Get your next plan" instead of a suggested plan.
   // Taken from the opening state, so cancelling a plan here doesn't wipe the list.
   const noHistory = noHistoryProp;
   const [askTime, setAskTime] = useState(false);
@@ -53,19 +53,18 @@ export function WorkoutRevamp({ state: initial = "today", noHistory: noHistoryPr
   return (
     <div className={wrap}>
       {title}
-      {/* a suggested plan with nothing done yet is the whole page: on wide landscape it takes both panes */}
-      <div className={cn("space-y-4", state === "none" && noHistory && "land:col-span-2")}>
-        {state === "none" ? (initial === "none" && hasHistory ? <NextPlan /> : <Suggested wide={noHistory} onStart={() => setAskTime(true)} />) : <Current r={RUN[state]} onReschedule={() => setAskTime(true)} onCancel={() => setState("none")} />}
+      {/* left pane: the plan card, the same single column as every other Workout state */}
+      <div className="space-y-4">
+        {state === "none" ? (initial === "none" && hasHistory ? <NextPlan /> : <Suggested onStart={() => setAskTime(true)} />) : <Current r={RUN[state]} onReschedule={() => setAskTime(true)} onCancel={() => setState("none")} />}
       </div>
-      {/* a suggested plan with nothing done yet shows no Workout History card at all */}
-      {!(state === "none" && noHistory) && (
-        <div className="space-y-4">
-          {state !== "none" && <Sessions r={RUN[state]} onChange={() => setAskTime(true)} />}
-          <Card title="Workout History" icon={History} aside={noHistory ? undefined : <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[11.5px] font-semibold tabular-nums text-muted-foreground">{HISTORY.length}</span>}>
-            {noHistory ? <NoHistory /> : <HistoryList />}
-          </Card>
-        </div>
-      )}
+      {/* right pane: Workout History, as in every other state. Suggested plan with no history (?history=none):
+          the card shows its empty state on wide landscape so the right pane isn't bare; phones leave it out (review) */}
+      <div className={cn("space-y-4", state === "none" && noHistory && "hidden land:block")}>
+        {state !== "none" && <Sessions r={RUN[state]} onChange={() => setAskTime(true)} />}
+        <Card title="Workout History" icon={History} aside={noHistory ? undefined : <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[11.5px] font-semibold tabular-nums text-muted-foreground">{HISTORY.length}</span>}>
+          {noHistory ? <NoHistory /> : <HistoryList />}
+        </Card>
+      </div>
       <StartPlanDialog open={askTime} onOpenChange={setAskTime} planName={PLAN.name} onStart={() => state === "none" && setState("today")} />
     </div>
   );
