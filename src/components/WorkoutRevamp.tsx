@@ -8,10 +8,6 @@
  * Copy is verbatim from the revamp. */
 import workoutHero from "@/assets/workout-hero.webp";
 import workoutEquipment from "@/assets/workout-equipment.webp";
-import exChinTuck from "@/assets/exercise/chin-tuck.jpg";
-import exNeckFlexion from "@/assets/exercise/neck-flexion.jpg";
-import exNeckStretch from "@/assets/exercise/neck-stretch.jpg";
-import exSideBend from "@/assets/exercise/side-bend.jpg";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
@@ -317,17 +313,15 @@ function FreshArt({ onSeeAll }: { onSeeAll: () => void }) {
 }
 
 /* ---------- suggested plan, no history: the right pane's picture of the plan (no words) ----------
-   the pain easing (a gauge whose needle settles low), the plan's four exercises playing in turn (her office photos,
-   a play button, a pager of four), and the four weeks ahead (a 4 × 7 calendar filling day by day) — joined by a dashed path */
+   the pain easing (a gauge whose needle settles low), the plan's workout playing (the 05a workout woman, a play button,
+   a pager of four exercises), and the four weeks ahead (a 4 × 7 calendar filling day by day) — joined by a dashed path */
 const PW = 440, PH = 470;
 const pu = (n: number) => `${(n * 100) / PW}cqw`;
 const pat = (x: number, y: number, w: number, h: number) => ({ left: `${(x * 100) / PW}%`, top: `${(y * 100) / PH}%`, width: `${(w * 100) / PW}%`, height: `${(h * 100) / PH}%` });
-const PLAN_SHOTS = [exChinTuck, exNeckFlexion, exNeckStretch, exSideBend];
+const PLAN_SHOTS = [0, 1, 2, 3]; // the plan's four exercises (pager)
 function PlanArt() {
   return (
-    <section aria-hidden className="ps-rise glass-card relative flex w-full items-center justify-center overflow-hidden px-6 py-8">
-      <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-primary/[0.14] blur-3xl" />
-      <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-secondary/[0.08] blur-3xl" />
+    <section aria-hidden className="ps-rise relative flex w-full items-center justify-center px-2 py-4">
       <div className="relative w-full max-w-[440px] select-none [container-type:inline-size]" style={{ aspectRatio: `${PW} / ${PH}` }}>
         <Nets />
         <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 ${PW} ${PH}`} fill="none">
@@ -337,13 +331,11 @@ function PlanArt() {
 
         {/* the four exercises, playing in turn */}
         <div className="absolute overflow-hidden border border-white/[0.14] bg-[#0b1220] shadow-[0_28px_56px_-26px_rgba(0,0,0,0.95),0_0_46px_-20px_rgba(56,189,248,0.55)]" style={{ ...pat(118, 40, 204, 320), borderRadius: pu(26), transform: "perspective(900px) rotate(1.5deg)" }}>
-          {PLAN_SHOTS.map((src, i) => (
-            <img key={src} src={src} alt="" className="pa-shot absolute inset-0 h-full w-full object-cover" style={{ objectPosition: "36% 30%", animationDelay: `${i * 3}s`, opacity: i ? 0 : 1 }} />
-          ))}
+          <img src={workoutHero} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: "44% 30%" }} />
           <div className="absolute inset-0 bg-gradient-to-b from-[#06101d]/10 via-transparent to-[#06101d]/75" />
           {/* pager: four exercises */}
           <div className="absolute left-1/2 flex -translate-x-1/2" style={{ top: pu(14), gap: pu(5) }}>
-            {PLAN_SHOTS.map((_, i) => <i key={i} className="pa-pip block rounded-full bg-white/30" style={{ width: pu(16), height: pu(4), animationDelay: `${i * 3}s` }} />)}
+            {PLAN_SHOTS.map((i) => <i key={i} className="pa-pip block rounded-full bg-white/30" style={{ width: pu(16), height: pu(4), animationDelay: `${i * 3}s` }} />)}
           </div>
           <span className="absolute left-1/2 top-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/25 bg-white/15 text-white backdrop-blur-md shadow-[0_10px_30px_-10px_rgba(0,0,0,0.8)]" style={{ width: pu(54), height: pu(54) }}>
             <Play className="translate-x-[6%] fill-white" style={{ width: pu(20), height: pu(20) }} />
