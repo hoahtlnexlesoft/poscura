@@ -87,7 +87,7 @@ function NextPlan() {
       <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-primary/[0.16] blur-3xl" />
       <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 h-48 w-48 rounded-full bg-secondary/[0.08] blur-3xl" />
       <div className="relative">
-        <div className="relative -mx-2 -mt-1 mb-4">
+        <div className="relative -mx-2 -mt-2 mb-3">
           <Backdrop />
           <Nets />
           <NextArt />
@@ -129,7 +129,7 @@ const KP_EDGES: Pt[] = [[0, 1], [2, 3], [2, 4], [4, 5], [3, 6], [6, 7], [2, 8], 
 function NextArt() {
   const ring = 2 * Math.PI * 26;
   return (
-    <div aria-hidden className="relative mx-auto aspect-[440/236] w-full max-w-[440px] select-none [container-type:inline-size]">
+    <div aria-hidden className="relative mx-auto aspect-[440/236] w-full max-w-[360px] select-none [container-type:inline-size]">
       {/* the path: last plan → check → next plan */}
       <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 ${NW} ${NH}`} fill="none">
         <defs><linearGradient id="np-path" x1="0" x2="1"><stop offset="0" stopColor="#34d399" /><stop offset=".5" stopColor="#38bdf8" /><stop offset="1" stopColor="#a78bfa" /></linearGradient></defs>
@@ -159,11 +159,6 @@ function NextArt() {
             <g key={i}><circle cx={x} cy={y} r="18" fill="#38bdf8" opacity=".25" className="np-pulse" style={{ animationDelay: `${i * 0.2}s` }} /><circle cx={x} cy={y} r="8" fill="#e6f7ff" stroke="#38bdf8" strokeWidth="4" /></g>
           ))}
         </svg>
-        {/* scan frame and sweep */}
-        {["left-[7%] top-[6%] border-l-2 border-t-2 rounded-tl-lg", "right-[7%] top-[6%] border-r-2 border-t-2 rounded-tr-lg", "left-[7%] bottom-[6%] border-b-2 border-l-2 rounded-bl-lg", "right-[7%] bottom-[6%] border-b-2 border-r-2 rounded-br-lg"].map((c) => (
-          <span key={c} className={cn("absolute h-[13%] w-[15%] border-[#7fdcff]/90", c)} />
-        ))}
-        <span className="np-scan absolute inset-x-[7%] h-[2px] rounded-full bg-[#7fdcff] shadow-[0_0_14px_3px_rgba(56,189,248,0.7)]" />
         <span className="absolute left-1/2 flex -translate-x-1/2 items-center rounded-full bg-black/45 backdrop-blur-md" style={{ bottom: nu(10), gap: nu(4), padding: `${nu(4)} ${nu(7)}` }}>
           <i className="np-pulse rounded-full bg-[#ef4444]" style={{ width: nu(6), height: nu(6) }} /><Video className="text-white/90" style={{ width: nu(12), height: nu(12) }} />
         </span>
