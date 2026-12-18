@@ -117,7 +117,7 @@ function NextPlan() {
 }
 
 /* the banner tells the step: the last plan done (its completion ring), a fresh posture check (her workout photo being scanned,
-   key points on head, neck, shoulders, arms and hips), and the next plan still to be made (a ghost card) — joined by a moving dashed path */
+   skeleton lines over head, neck, shoulders, arms and hips, no dots), and the next plan still to be made (a ghost card) — joined by a moving dashed path */
 const NW = 440, NH = 236;
 const nu = (n: number) => `${(n * 100) / NW}cqw`;
 const nat = (x: number, y: number, w: number, h: number) => ({ left: `${(x * 100) / NW}%`, top: `${(y * 100) / NH}%`, width: `${(w * 100) / NW}%`, height: `${(h * 100) / NH}%` });
@@ -153,9 +153,6 @@ function NextArt() {
           <g stroke="#7fdcff" strokeWidth="4" strokeLinecap="round" opacity=".85">
             {KP_EDGES.map(([a, b], i) => <line key={i} x1={KP[a][0]} y1={KP[a][1]} x2={KP[b][0]} y2={KP[b][1]} />)}
           </g>
-          {KP.map(([x, y], i) => (
-            <g key={i}><circle cx={x} cy={y} r="18" fill="#38bdf8" opacity=".25" className="np-pulse" style={{ animationDelay: `${i * 0.2}s` }} /><circle cx={x} cy={y} r="8" fill="#e6f7ff" stroke="#38bdf8" strokeWidth="4" /></g>
-          ))}
         </svg>
         <span className="absolute left-1/2 flex -translate-x-1/2 items-center rounded-full bg-black/45 backdrop-blur-md" style={{ bottom: nu(10), gap: nu(4), padding: `${nu(4)} ${nu(7)}` }}>
           <i className="np-pulse rounded-full bg-[#ef4444]" style={{ width: nu(6), height: nu(6) }} /><Video className="text-white/90" style={{ width: nu(12), height: nu(12) }} />
