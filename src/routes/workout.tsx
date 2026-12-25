@@ -132,9 +132,12 @@ function WorkoutPage() {
   if (view.kind === "list" && results) return <WorkoutResult id={results} onBack={() => window.history.length > 1 ? window.history.back() : navigate({ to: "/workout" })} />;
   if (view.kind === "list" && exercises) return <WorkoutExercises notStarted={exercises === "preview"} onBack={() => window.history.length > 1 ? window.history.back() : navigate({ to: "/workout" })} />;
   // revamped workout home: no check / suggested / today / rest day / mid re-check / final re-check
-  const wstate = demo ?? (fresh ? "fresh" : empty ? "none" : demoStage("workout") ?? "today");
-  rememberStage(wstate);
-  if (view.kind === "list") return <WorkoutRevamp key={`${wstate}|${history ?? ""}`} state={wstate} noHistory={history === "none"} hasHistory={history === "some"} />;
+  const stage = demo ?? (fresh ? "fresh" : empty ? "none" : demoStage("workout", true) ?? "today");
+  // Dashboard 03f (Get your next plan) opens Workout 05b1: no current plan, with history
+  const fromNext = stage === "next";
+  const wstate = fromNext ? "none" : stage;
+  if (!fromNext) rememberStage(wstate);
+  if (view.kind === "list") return <WorkoutRevamp key={`${wstate}|${history ?? ""}`} state={wstate} noHistory={history === "none"} hasHistory={history === "some" || (fromNext && history === undefined)} />;
   // never scanned: no plan yet, monitoring creates it
   if (fresh) return desk ? <Page><PageHead title="Workout" subtitle="Personalized workout plans" /><NoWorkoutPlan /></Page> : (
     <div className="space-y-4">

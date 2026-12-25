@@ -78,18 +78,21 @@ export function WorkoutRevamp({ state: initial = "today", noHistory: noHistoryPr
 }
 
 /* ---------- no current plan, with history: a fresh check for the next plan, and the last plan ---------- */
-function NextPlan() {
+/* also on Dashboard 03f, as in the revamp (?demo=home-nofinal), without the picture */
+export function NextPlan({ art = true }: { art?: boolean } = {}) {
   const navigate = useNavigate();
   return (
     <section className="ps-rise glass-card relative overflow-hidden p-5">
       <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-primary/[0.16] blur-3xl" />
       <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 h-48 w-48 rounded-full bg-secondary/[0.08] blur-3xl" />
       <div className="relative">
-        <div className="relative -mx-2 -mt-2 mb-3">
-          <Backdrop />
-          <Nets />
-          <NextArt />
-        </div>
+        {art && (
+          <div className="relative -mx-2 -mt-2 mb-3">
+            <Backdrop />
+            <Nets />
+            <NextArt />
+          </div>
+        )}
         <h2 className="text-[19px] font-semibold leading-tight tracking-tight">Get your next plan</h2>
         <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">Your posture may have changed. Run a quick check for a plan that fits you now.</p>
         <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "mt-4 h-12 w-full text-[15px]")}><Video className="h-4 w-4" />Start monitoring</button>

@@ -12,7 +12,7 @@ import { NEXT_WORKOUT, PROGRESS_ORDER, TODAYS_WORKOUTS, TODAY_TIME } from "@/lib
 
 export const Route = createFileRoute("/")({
   component: Dashboard,
-  validateSearch: z.object({ empty: z.coerce.string().optional(), new: z.coerce.string().optional(), demo: z.enum(["fresh", "none", "today", "mid", "final"]).optional().catch(undefined) }),
+  validateSearch: z.object({ empty: z.coerce.string().optional(), new: z.coerce.string().optional(), demo: z.enum(["fresh", "none", "today", "mid", "final", "next"]).optional().catch(undefined) }),
 });
 
 const progressDone = TODAYS_WORKOUTS.reduce((a, w) => a + w.programDone, 0);

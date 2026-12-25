@@ -4,6 +4,7 @@
  *   today → a plan is running: workout assessment + today's sessions (re-check not due yet)
  *   mid   → halfway through the plan: reminder to run the mid-program check
  *   final → near the end: results so far + reminder to run the end-of-program check
+ *   next  → the plan has ended: Get your next plan (run a check) with the last workout under it (revamp ?demo=home-nofinal)
  * Copy is verbatim from the revamp. */
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -15,11 +16,12 @@ import { cn } from "@/lib/utils";
 import { LivePostureView } from "@/components/LivePostureView";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { BODY, BodyMap, Card, Gauge, band, StartPlanDialog } from "@/components/PostureSummary";
+import { NextPlan } from "@/components/WorkoutRevamp";
 import {
   Disclaimer, PLAN, Ring, PlanHead, SUGGESTED_META, ReadyBar, RecheckCard, SessionList, UP_NEXT, UpNext, gradBtn, ghostBtn, linkCls,
 } from "@/components/PlanBits";
 
-export type HomeState = "fresh" | "none" | "today" | "mid" | "final";
+export type HomeState = "fresh" | "none" | "today" | "mid" | "final" | "next";
 
 export function HomeRevamp({ state: initial = "today" }: { state?: HomeState }) {
   const [state, setState] = useState<HomeState>(initial);
@@ -29,15 +31,16 @@ export function HomeRevamp({ state: initial = "today" }: { state?: HomeState }) 
     <div className="mx-auto w-full max-w-md space-y-4 fold:max-w-none land:grid land:grid-cols-2 hinge-split land:items-stretch land:gap-x-6 land:space-y-0">
       <div className="space-y-4">
         <Highlights />
-        {/* no plan yet: the suggested workout comes right under the highlights */}
+        {/* no plan yet / plan ended: the next step (suggested workout, or get your next plan) comes right under the highlights */}
         {/* on two columns the summary moves to the right so both columns stay even */}
         {state === "none" && <Suggested onStart={() => setAskTime(true)} />}
-        {state === "none" ? <div className="land:hidden"><Summary /></div> : <Summary />}
+        {state === "next" && <NextPlan art={false} />}
+        {state === "none" || state === "next" ? <div className="land:hidden"><Summary /></div> : <Summary />}
       </div>
       <div className="space-y-4">
-        {state === "none" && <div className="hidden land:block"><Summary /></div>}
+        {(state === "none" || state === "next") && <div className="hidden land:block"><Summary /></div>}
         <HowYouFeel />
-        {state === "none" ? null : (<>
+        {state === "none" || state === "next" ? null : (<>
           <Assessment stage={state === "mid" || state === "final" ? state : "today"} />
           <Card title="Today's sessions" icon={CalendarCheck}>
             <div className="grid gap-2.5">
