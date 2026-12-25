@@ -94,7 +94,7 @@ function NextPlan() {
         <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">Your posture may have changed. Run a quick check for a plan that fits you now.</p>
         <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "mt-4 h-12 w-full text-[15px]")}><Video className="h-4 w-4" />Start monitoring</button>
         <div className="mt-5 border-t border-white/[0.07] pt-4">
-          <div className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">Last plan</div>
+          <div className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">Last Workout</div>
           <div className="mt-2.5 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
             <div className="flex items-center gap-3.5">
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[14px] bg-gradient-to-br from-primary to-secondary text-white shadow-[0_10px_22px_-12px] shadow-primary"><Dumbbell className="h-5 w-5" /></span>

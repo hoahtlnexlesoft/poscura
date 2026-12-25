@@ -27,27 +27,6 @@ function LevelPill({ level, className, small }: { level: Level; className?: stri
   );
 }
 
-/** the angle itself, drawn: a dashed upright line and the joint line leaning forward by `deg`, the gap filled in the level's colour */
-function AngleGlyph({ deg, color, size = 44 }: { deg: number; color: string; size?: number }) {
-  // drawn a little wider than the real angle so small angles still read as a lean
-  const a = (Math.min(deg * 1.6, 70) * Math.PI) / 180, px = 25, py = 33, L = 25, r = 15;
-  const tip = { x: px - L * Math.sin(a), y: py - L * Math.cos(a) };
-  const arc = { x: px - r * Math.sin(a), y: py - r * Math.cos(a) };
-  return (
-    <span className="relative grid shrink-0 place-items-center rounded-xl" style={{ width: size, height: size, background: `color-mix(in oklab, ${color} 13%, transparent)` }} aria-hidden>
-      <svg viewBox="0 0 40 40" width={size - 6} height={size - 6}>
-        <line x1={px} y1={py} x2={px} y2={py - L - 2} stroke="rgb(255 255 255 / 0.35)" strokeWidth={1.4} strokeDasharray="2.5 2.5" strokeLinecap="round" />
-        <path d={`M ${px} ${py} L ${px} ${py - r} A ${r} ${r} 0 0 0 ${arc.x.toFixed(2)} ${arc.y.toFixed(2)} Z`} fill={color} fillOpacity={0.35} />
-        <line x1={px} y1={py} x2={tip.x.toFixed(2)} y2={tip.y.toFixed(2)} stroke={color} strokeWidth={2.6} strokeLinecap="round" />
-        <circle cx={tip.x} cy={tip.y} r={2.6} fill={color} />
-        <circle cx={px} cy={py} r={3.2} fill="#0b1222" stroke={color} strokeWidth={2} />
-      </svg>
-    </span>
-  );
-}
-
-const degOf = (s: string) => parseFloat(s) || 0;
-
 /* "Today, 11:52 · for 15 min 50 s" → "15 min 50 s" (a session shows how long, not when) */
 const durOnly = (when: string) => when.match(/for\s+(.+)$/)?.[1] ?? when;
 
@@ -153,7 +132,6 @@ function BodyPartDetail() {
             <ul className="divide-y divide-border">
               {d.overview.serious.map((m, k) => (
                 <li key={k} className="flex min-h-12 items-center gap-3 py-2">
-                  {!session && <AngleGlyph deg={degOf(m.deg)} color={m.label === "Poor" ? "var(--color-destructive)" : "var(--color-warning)"} size={38} />}
                   <span className="min-w-0 flex-1"><span className="block text-[14px]">{m.name}</span><span className="block text-[11.5px] leading-snug text-muted-foreground">{session ? durOnly(m.when) : m.when}</span></span>
                   {/* angle and level side by side; equal-width chips keep the column aligned */}
                   <span className="flex shrink-0 items-center gap-2">

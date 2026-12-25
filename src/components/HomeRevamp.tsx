@@ -29,11 +29,15 @@ export function HomeRevamp({ state: initial = "today" }: { state?: HomeState }) 
     <div className="mx-auto w-full max-w-md space-y-4 fold:max-w-none land:grid land:grid-cols-2 hinge-split land:items-stretch land:gap-x-6 land:space-y-0">
       <div className="space-y-4">
         <Highlights />
-        <Summary />
+        {/* no plan yet: the suggested workout comes right under the highlights */}
+        {/* on two columns the summary moves to the right so both columns stay even */}
+        {state === "none" && <Suggested onStart={() => setAskTime(true)} />}
+        {state === "none" ? <div className="land:hidden"><Summary /></div> : <Summary />}
       </div>
       <div className="space-y-4">
+        {state === "none" && <div className="hidden land:block"><Summary /></div>}
         <HowYouFeel />
-        {state === "none" ? <Suggested onStart={() => setAskTime(true)} /> : (<>
+        {state === "none" ? null : (<>
           <Assessment stage={state === "mid" || state === "final" ? state : "today"} />
           <Card title="Today's sessions" icon={CalendarCheck}>
             <div className="grid gap-2.5">
