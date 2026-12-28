@@ -34,7 +34,7 @@ export function HomeRevamp({ state: initial = "today" }: { state?: HomeState }) 
         {/* no plan yet / plan ended: the next step (suggested workout, or get your next plan) comes right under the highlights */}
         {/* on two columns the summary moves to the right so both columns stay even */}
         {state === "none" && <Suggested onStart={() => setAskTime(true)} />}
-        {state === "next" && <NextPlan art={false} />}
+        {state === "next" && <NextPlan art="strip" />}
         {state === "none" || state === "next" ? <div className="land:hidden"><Summary /></div> : <Summary />}
       </div>
       <div className="space-y-4">

@@ -79,14 +79,16 @@ export function WorkoutRevamp({ state: initial = "today", noHistory: noHistoryPr
 
 /* ---------- no current plan, with history: a fresh check for the next plan, and the last plan ---------- */
 /* also on Dashboard 03f, as in the revamp (?demo=home-nofinal), without the picture */
-export function NextPlan({ art = true }: { art?: boolean } = {}) {
+/* art: the full picture (Workout); "strip": a short horizontal version of the same story for the Dashboard card */
+export function NextPlan({ art = true }: { art?: boolean | "strip" } = {}) {
   const navigate = useNavigate();
   return (
     <section className="ps-rise glass-card relative overflow-hidden p-5">
       <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-primary/[0.16] blur-3xl" />
       <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 h-48 w-48 rounded-full bg-secondary/[0.08] blur-3xl" />
       <div className="relative">
-        {art && (
+        {art === "strip" && <div className="relative -mx-1 -mt-1 mb-4"><NextStrip /></div>}
+        {art === true && (
           <div className="relative -mx-2 -mt-2 mb-3">
             <Backdrop />
             <Nets />
@@ -161,6 +163,50 @@ function NextArt() {
         {[86, 64, 74].map((w, i) => (
           <i key={i} className="block rounded-full bg-white/[0.10]" style={{ width: `${w}%`, height: nu(i ? 6 : 8), marginTop: nu(i ? 7 : 12) }} />
         ))}
+        <span className="np-ghost absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/[0.07] to-transparent" />
+      </div>
+    </div>
+  );
+}
+
+/* the same three steps as NextArt, laid out in one short row for the Dashboard card:
+   last plan done (ring + check) → a fresh check (her photo, scanned) → the next plan still to come (ghost card) */
+const SW = 440, SH = 132;
+const su = (n: number) => `${(n * 100) / SW}cqw`;
+const sat = (x: number, y: number, w: number, h: number) => ({ left: `${(x * 100) / SW}%`, top: `${(y * 100) / SH}%`, width: `${(w * 100) / SW}%`, height: `${(h * 100) / SH}%` });
+function NextStrip() {
+  const ring = 2 * Math.PI * 26;
+  return (
+    <div aria-hidden className="relative w-full select-none [container-type:inline-size]" style={{ aspectRatio: `${SW} / ${SH}` }}>
+      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[140%] w-[60%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.16] blur-3xl" />
+      <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 ${SW} ${SH}`} fill="none">
+        <defs><linearGradient id="ns-path" x1="0" x2="1"><stop offset="0" stopColor="#34d399" /><stop offset=".5" stopColor="#38bdf8" /><stop offset="1" stopColor="#a78bfa" /></linearGradient></defs>
+        <path d="M70 92 C 104 128, 140 126, 170 104 M270 104 C 300 126, 336 128, 370 92" stroke="url(#ns-path)" strokeOpacity=".6" strokeWidth="1.6" strokeDasharray="5 7" strokeLinecap="round" className="np-dash" />
+      </svg>
+      {/* last plan: done */}
+      <div className="absolute grid place-items-center border border-white/[0.12] bg-[#0f1726]/80 backdrop-blur-md shadow-[0_16px_30px_-18px_rgba(0,0,0,0.95)]" style={{ ...sat(18, 26, 96, 84), borderRadius: su(20), transform: "rotate(-5deg)" }}>
+        <div className="relative" style={{ width: su(54), height: su(54) }}>
+          <svg viewBox="0 0 64 64" className="absolute inset-0 h-full w-full -rotate-90">
+            <circle cx="32" cy="32" r="26" stroke="rgba(255,255,255,0.08)" strokeWidth="5" fill="none" />
+            <circle cx="32" cy="32" r="26" stroke="#34d399" strokeWidth="5" fill="none" strokeLinecap="round" strokeDasharray={`${ring * 0.87} ${ring}`} />
+          </svg>
+          <span className="absolute inset-[18%] grid place-items-center rounded-full bg-gradient-to-br from-primary to-secondary text-white"><Dumbbell style={{ width: su(15), height: su(15) }} /></span>
+          <span className="absolute grid place-items-center rounded-full bg-[#34d399] text-[#06261a] ring-2 ring-[#0f1726]" style={{ right: su(-3), bottom: su(-3), width: su(18), height: su(18) }}><CircleCheck style={{ width: su(12), height: su(12) }} strokeWidth={2.6} /></span>
+        </div>
+      </div>
+      {/* the check: her photo, scanned */}
+      <div className="absolute overflow-hidden border border-white/[0.14] shadow-[0_22px_44px_-22px_rgba(0,0,0,0.95),0_0_40px_-16px_rgba(56,189,248,0.65)]" style={{ ...sat(150, 4, 140, 124), borderRadius: su(20) }}>
+        <img src={workoutHero} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: "48% 30%" }} />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#06101d]/60" />
+        <span className="ns-scan absolute inset-x-0 h-[30%] bg-gradient-to-b from-transparent via-[#38bdf8]/25 to-transparent" />
+        <span className="absolute left-1/2 flex -translate-x-1/2 items-center rounded-full bg-black/45 backdrop-blur-md" style={{ bottom: su(8), gap: su(4), padding: `${su(3)} ${su(7)}` }}>
+          <i className="np-pulse rounded-full bg-[#ef4444]" style={{ width: su(6), height: su(6) }} /><Video className="text-white/90" style={{ width: su(11), height: su(11) }} />
+        </span>
+      </div>
+      {/* next plan: still to come */}
+      <div className="absolute overflow-hidden border border-dashed border-white/[0.22] bg-[#0f1726]/65 backdrop-blur-md shadow-[0_16px_30px_-18px_rgba(0,0,0,0.95)]" style={{ ...sat(326, 26, 96, 84), borderRadius: su(20), transform: "rotate(5deg)", padding: su(11) }}>
+        <span className="grid place-items-center rounded-[28%] bg-gradient-to-br from-[#a78bfa]/90 to-primary/90 text-white shadow-[0_8px_18px_-8px_rgba(167,139,250,0.8)]" style={{ width: su(28), height: su(28) }}><Sparkles style={{ width: su(14), height: su(14) }} /></span>
+        {[86, 62].map((w, i) => <i key={i} className="block rounded-full bg-white/[0.10]" style={{ width: `${w}%`, height: su(i ? 6 : 7), marginTop: su(i ? 6 : 10) }} />)}
         <span className="np-ghost absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/[0.07] to-transparent" />
       </div>
     </div>
