@@ -82,6 +82,27 @@ export function WorkoutRevamp({ state: initial = "today", noHistory: noHistoryPr
 /* compact (Dashboard 03f, review): tighter, as in the revamp ?demo=home-nofinal — smaller title and button, slimmer last workout */
 export function NextPlan({ art = true, compact = false }: { art?: boolean; compact?: boolean } = {}) {
   const navigate = useNavigate();
+  /* compact (Dashboard 03f, review with Ruby's mockup): icon beside the title, the button, then the last workout on one row */
+  if (compact) return (
+    <section className="ps-rise glass-card relative overflow-hidden">
+      <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-primary/[0.16] blur-3xl" />
+      <div className="relative p-4 pb-4">
+        <div className="flex items-start gap-3.5">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[16px] bg-gradient-to-br from-primary to-secondary text-white shadow-[0_10px_24px_-12px] shadow-primary"><Dumbbell className="h-5 w-5" /></span>
+          <div className="min-w-0">
+            <h2 className="text-[17px] font-semibold leading-tight tracking-tight">Get your next plan</h2>
+            <p className="mt-1 text-[13.5px] leading-relaxed text-muted-foreground">Your posture may have changed. Run a quick check to build your next plan.</p>
+          </div>
+        </div>
+        <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "mt-3.5 h-11 w-full text-[14.5px]")}><Video className="h-4 w-4" />Start monitoring</button>
+      </div>
+      <button onClick={() => navigate({ to: "/workout", search: { results: "current" } })}
+        className="group relative flex w-full items-center justify-between gap-3 border-t border-white/[0.07] px-4 py-3 text-left text-[13.5px] transition hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/60">
+        <span className="min-w-0 truncate"><span className="text-muted-foreground">Last Workout: </span><span className="font-medium text-foreground">Neck Relief</span></span>
+        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+      </button>
+    </section>
+  );
   return (
     <section className={cn("ps-rise glass-card relative overflow-hidden", compact ? "p-4" : "p-5")}>
       <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-primary/[0.16] blur-3xl" />
@@ -94,14 +115,19 @@ export function NextPlan({ art = true, compact = false }: { art?: boolean; compa
             <NextArt />
           </div>
         )}
-        <h2 className={cn("font-semibold leading-tight tracking-tight", compact ? "text-[17px]" : "text-[19px]")}>Get your next plan</h2>
-        <p className={cn("leading-relaxed text-muted-foreground", compact ? "mt-1 text-[13.5px]" : "mt-1.5 text-[14px]")}>Your posture may have changed. Run a quick check for a plan that fits you now.</p>
+        {/* compact: a small scan mark beside the title (the Monitor framing: corner brackets, her outline, a moving scan line) */}
+        <div className={cn(compact && "flex items-start gap-3.5")}>
+          <div className="min-w-0 flex-1">
+            <h2 className={cn("font-semibold leading-tight tracking-tight", compact ? "text-[17px]" : "text-[19px]")}>Get your next plan</h2>
+            <p className={cn("leading-relaxed text-muted-foreground", compact ? "mt-1 text-[13.5px]" : "mt-1.5 text-[14px]")}>Your posture may have changed. Run a quick check for a plan that fits you now.</p>
+          </div>
+        </div>
         <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "w-full", compact ? "mt-3 h-11 text-[14.5px]" : "mt-4 h-12 text-[15px]")}><Video className="h-4 w-4" />Start monitoring</button>
         <div className={cn("border-t border-white/[0.07]", compact ? "mt-4 pt-3" : "mt-5 pt-4")}>
           <div className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">Last Workout</div>
           <div className={cn("rounded-2xl border border-white/[0.07] bg-white/[0.025] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]", compact ? "mt-2 p-3" : "mt-2.5 p-4")}>
             <div className="flex items-center gap-3.5">
-              <span className={cn("grid shrink-0 place-items-center rounded-[14px] bg-gradient-to-br from-primary to-secondary text-white shadow-[0_10px_22px_-12px] shadow-primary", compact ? "h-10 w-10" : "h-12 w-12")}><Dumbbell className="h-5 w-5" /></span>
+              {<span className="grid h-12 w-12 shrink-0 place-items-center rounded-[14px] bg-gradient-to-br from-primary to-secondary text-white shadow-[0_10px_22px_-12px] shadow-primary"><Dumbbell className="h-5 w-5" /></span>}
               <div className="min-w-0">
                 <b className="block truncate text-[16px] font-semibold">Neck Relief</b>
                 <span className="mt-0.5 block text-[12.5px] leading-snug text-muted-foreground tabular-nums">Ended 2 days ago · 317 sessions (87%)</span>
