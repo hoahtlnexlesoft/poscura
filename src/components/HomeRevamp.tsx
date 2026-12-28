@@ -13,6 +13,8 @@ import {
   RefreshCw, TrendingUp, TriangleAlert, Video, Target,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import postureGood from "@/assets/posture-good.jpg";
+import postureHead from "@/assets/posture-head.jpg";
 import { LivePostureView } from "@/components/LivePostureView";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { BODY, BodyMap, Card, Gauge, PART_PATH, band, StartPlanDialog } from "@/components/PostureSummary";
@@ -23,14 +25,14 @@ import {
 
 export type HomeState = "fresh" | "none" | "today" | "mid" | "final" | "next";
 
-export function HomeRevamp({ state: initial = "today", hl }: { state?: HomeState; hl?: "b" }) {
+export function HomeRevamp({ state: initial = "today", hl }: { state?: HomeState; hl?: "b" | "c" }) {
   const [state, setState] = useState<HomeState>(initial);
   const [askTime, setAskTime] = useState(false);
   if (state === "fresh") return <Fresh />;
   return (
     <div className="mx-auto w-full max-w-md space-y-4 fold:max-w-none land:grid land:grid-cols-2 hinge-split land:items-stretch land:gap-x-6 land:space-y-0">
       <div className="space-y-4">
-        {hl === "b" ? <HighlightsB /> : <Highlights />}
+        {hl === "b" ? <HighlightsB /> : hl === "c" ? <HighlightsC /> : <Highlights />}
         {/* the next step comes right under the highlights (review): today's sessions while a plan runs, the suggested
             workout with no plan yet, get your next plan once a plan has ended. On two columns the summary moves to the
             right so both columns stay even */}
@@ -197,6 +199,80 @@ function HighlightsB() {
                   <t.Icon className="h-3 w-3" />{t.label}
                 </span>
                 <p className="mt-1.5 text-[14.5px] font-semibold leading-snug text-foreground">{t.lead}</p>
+                <p className="mt-1 text-[12.5px] leading-relaxed text-muted-foreground">{t.rest}</p>
+                {"pain" in t && (
+                  <div aria-hidden className="mt-2.5 flex gap-[3px]">
+                    {Array.from({ length: 10 }, (_, k) => (
+                      <i key={k} className={cn("h-1.5 flex-1 rounded-full", k < t.pain ? "bg-destructive" : "bg-white/[0.08]")}
+                        style={k < t.pain ? { opacity: 0.45 + (k / t.pain) * 0.55 } : undefined} />
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <Link to="/posture-monitor" search={{ report: "manymoments" }}
+        className="group mt-3 flex h-11 items-center justify-between rounded-xl bg-white/[0.04] px-3.5 text-[13.5px] font-semibold text-primary ring-1 ring-inset ring-white/[0.06] transition hover:bg-primary/[0.08] hover:ring-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+        Tap to view detail report<ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+      </Link>
+      <Disclaimer quiet className="mt-3" />
+    </Card>
+  );
+}
+
+/* ---------- Posture Highlights, option C: same words, each told by a photo ----------
+   Improvement: her side view sitting tall, the line from neck down the upper back drawn straight in green.
+   Needs care: her side view with the head pushed forward, the ear-to-neck line leaning off the dashed upright in amber.
+   Words as in option A, with the first sentence as the headline; the logged pain also shows as a 10-step meter */
+type Px = [number, number];
+const HL_PHOTO = {
+  shoulders: { src: postureGood, view: "390 400 380 470", pts: [[600, 600], [612, 664], [646, 772]] as Px[], up: null as Px | null },
+  head: { src: postureHead, view: "300 440 380 470", pts: [[448, 596], [510, 636]] as Px[], up: [510, 520] as Px },
+};
+function HlPhoto({ part, tone }: { part: "shoulders" | "head"; tone: "success" | "warning" }) {
+  const p = HL_PHOTO[part], c = tone === "success" ? "#34d399" : "#fbbf24";
+  const d = "M" + p.pts.map(([x, y]) => `${x} ${y}`).join(" L");
+  return (
+    <div aria-hidden className="relative w-[104px] shrink-0 self-stretch overflow-hidden sm:w-[124px]">
+      {/* the photo melts into the card on its right edge */}
+      <svg viewBox={p.view} preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full [mask-image:linear-gradient(to_right,black_72%,transparent)]">
+        <image href={p.src} x="0" y="0" width="941" height="1672" />
+        {p.up && <line x1={p.up[0]} y1={p.up[1]} x2={p.pts[1][0]} y2={p.pts[1][1]} stroke="white" strokeOpacity=".7" strokeWidth="4" strokeDasharray="10 9" strokeLinecap="round" />}
+        <path d={d} fill="none" stroke={c} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" style={{ filter: `drop-shadow(0 0 8px ${c})` }} />
+        {p.pts.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="11" fill="#0b1222" stroke={c} strokeWidth="6" />)}
+      </svg>
+      <span className={cn("absolute bottom-2 left-2 grid h-6 w-6 place-items-center rounded-full ring-2 ring-[#0e1422]", tone === "success" ? "bg-success text-[#052e1c]" : "bg-warning text-[#3a2600]")}>
+        {tone === "success" ? <CircleCheck className="h-4 w-4" strokeWidth={2.6} /> : <TriangleAlert className="h-3.5 w-3.5" strokeWidth={2.6} />}
+      </span>
+    </div>
+  );
+}
+function HighlightsC() {
+  const tiles = [
+    { tone: "success", part: "shoulders", Icon: TrendingUp, label: "Improvement",
+      lead: <>Your shoulders &amp; upper back are back to <span className="text-success">Balanced</span>,</>,
+      rest: <>better than usual. Keep those habits going.</> },
+    { tone: "warning", part: "head", Icon: TriangleAlert, label: "Needs care",
+      lead: <>Your head &amp; neck need the most care in your latest check.</>,
+      rest: <>You logged head &amp; neck pain at <span className="font-semibold text-destructive">7/10</span>.</>, pain: 7 },
+  ] as const;
+  return (
+    <Card title="Posture Highlights" icon={Activity}>
+      <div className="grid gap-3">
+        {tiles.map((t, i) => {
+          const ok = t.tone === "success";
+          return (
+            <div key={t.label} className={cn("ps-rise relative flex overflow-hidden rounded-2xl bg-[#0e1422] ring-1 ring-inset", ok ? "ring-success/25" : "ring-warning/25")}
+              style={{ animationDelay: `${100 + i * 90}ms` }}>
+              <span aria-hidden className={cn("pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full blur-3xl", ok ? "bg-success/[0.12]" : "bg-warning/[0.12]")} />
+              <HlPhoto part={t.part} tone={t.tone} />
+              <div className="relative min-w-0 flex-1 py-3.5 pl-2 pr-3.5">
+                <span className={cn("inline-flex items-center gap-1 text-[11.5px] font-semibold uppercase tracking-[0.06em]", ok ? "text-success" : "text-warning")}>
+                  <t.Icon className="h-3.5 w-3.5" />{t.label}
+                </span>
+                <p className="mt-1 text-[14.5px] font-semibold leading-snug text-foreground">{t.lead}</p>
                 <p className="mt-1 text-[12.5px] leading-relaxed text-muted-foreground">{t.rest}</p>
                 {"pain" in t && (
                   <div aria-hidden className="mt-2.5 flex gap-[3px]">
