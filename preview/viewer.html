@@ -670,5 +670,35 @@
 })();
 </script>
 <script src="review/config.js?v=1"></script><script src="review/review.js?v=14" defer></script>
+<script>
+/* live reload: when a new deploy goes live, reload on the same screen and device (state is kept in storage).
+   Waits while someone is typing (a comment, a field in the app) and shows a small pill instead. */
+(function () {
+  var cur = null, pending = false;
+  function typing() {
+    var el = document.activeElement;
+    try { if (el && el.tagName === "IFRAME") el = el.contentDocument && el.contentDocument.activeElement; } catch (e) {}
+    return !!el && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !/^(button|checkbox|radio|range)$/i.test(el.type)) || el.isContentEditable);
+  }
+  function pill() {
+    if (document.getElementById("pv-live")) return;
+    var b = document.createElement("button");
+    b.id = "pv-live"; b.textContent = "New version ready \u00b7 Reload";
+    b.style.cssText = "position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483646;padding:9px 16px;border-radius:999px;border:0;background:#0a84ff;color:#fff;font:600 13px system-ui,-apple-system,sans-serif;box-shadow:0 10px 30px -10px rgba(10,132,255,.8);cursor:pointer";
+    b.onclick = function () { location.reload(); };
+    document.body.appendChild(b);
+  }
+  function check() {
+    fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.v) return;
+      if (cur === null) { cur = j.v; return; }
+      if (j.v !== cur) { pending = true; }
+      if (pending) { if (typing() || document.querySelector(".ree-composer textarea:not(:placeholder-shown)")) pill(); else location.reload(); }
+    }).catch(function () {});
+  }
+  check(); setInterval(check, 15000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
+})();
+</script>
 </body>
 </html>
