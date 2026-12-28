@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Play, Camera, Activity, Settings, RotateCw } from "lucide-react";
-import { ScoreGauge } from "@/components/ScoreGauge";
+import { SESSION_SECONDS, MONITOR_HISTORY, MonitorHistoryList, IdleStatusBar } from "@/components/MonitorShared";
 import { DiscomfortDialog } from "@/components/DiscomfortDialog";
 import { PostureSummary } from "@/components/PostureSummary";
 import { MonitoringTimeLeft } from "@/components/MonitoringTimeLeft";
@@ -21,7 +21,6 @@ export const Route = createFileRoute("/posture-monitor")({
   component: PostureMonitor,
 });
 
-const SESSION_SECONDS = 40 * 60;
 
 function PostureMonitor() {
   const search = Route.useSearch() as { report?: string };
@@ -79,30 +78,8 @@ function MobilePostureMonitor() {
   const mm = String(Math.floor((remaining % 3600) / 60)).padStart(2, "0");
   const ss = String(remaining % 60).padStart(2, "0");
 
-  const history = [
-    { date: "Aug 13, 2025", duration: 20, score: 74 },
-    { date: "Aug 12, 2025", duration: 35, score: 81 },
-    { date: "Aug 11, 2025", duration: 42, score: 88 },
-  ];
-
-  const historyList = (
-        <div className="space-y-2">
-          {history.map((m) => (
-            <button key={m.date} onClick={() => setShowReport(true)}
-              className="w-full text-left p-2.5 rounded-xl bg-card border border-border flex items-center gap-3 transition hover:border-primary/40">
-              <ScoreGauge value={m.score} size={60} />
-              <div className="flex-1">
-                <div className="font-semibold text-sm">{m.date}</div>
-                <div className="text-[11px] text-primary mt-0.5">View detail ›</div>
-              </div>
-              <div className="text-right">
-                <div className="text-base font-bold">{m.duration}</div>
-                <div className="text-[10px] text-muted-foreground">min</div>
-              </div>
-            </button>
-          ))}
-        </div>
-  );
+  const history = MONITOR_HISTORY;
+  const historyList = <MonitorHistoryList onOpen={() => setShowReport(true)} />;
 
   return (
     <div data-fit-bound className={full ? "space-y-3" : "space-y-4 fold:grid fold:grid-cols-[auto_minmax(0,1fr)] fold:grid-rows-[auto_1fr] fold:gap-5 fold:space-y-0 fold:items-stretch"}>
@@ -159,21 +136,7 @@ function MobilePostureMonitor() {
           </div>
           </div>
           {/* same height as the live status bar, so starting doesn't resize the 9:16 frame */}
-          <div ref={startFooter} className="@container border-t border-white/[0.06]">
-            <div className="grid h-[76px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 overflow-hidden px-4 @max-[360px]:px-3 @max-[240px]:gap-1.5 @max-[240px]:px-2.5">
-              <div className="min-w-0">
-                <div className="text-[9px] font-medium uppercase tracking-[0.1em] text-muted-foreground @max-[240px]:hidden!">Posture now</div>
-                <div className="mt-1.5 text-[20px] font-semibold leading-none tracking-tight text-muted-foreground/70 @max-[240px]:mt-0! @max-[240px]:text-[16px]!">Ready</div>
-                <div className="mt-1 truncate text-[11px] text-muted-foreground @max-[400px]:hidden!">Sit tall, face the camera</div>
-              </div>
-              <span className="h-12 w-12 @max-[240px]:h-10! @max-[240px]:w-10!" aria-hidden />
-              <div className="text-right leading-none">
-                <div className="text-[9px] font-medium uppercase tracking-[0.1em] text-muted-foreground @max-[240px]:hidden!">Session</div>
-                <div className="mt-1.5 text-[20px] font-semibold tabular-nums text-muted-foreground/80 @max-[240px]:mt-0! @max-[240px]:text-[16px]!">{String(SESSION_SECONDS / 60).padStart(2, "0")}:00</div>
-                <div className="mt-1 whitespace-nowrap text-[11px] text-muted-foreground @max-[240px]:hidden!">Not started</div>
-              </div>
-            </div>
-          </div>
+          <div ref={startFooter}><IdleStatusBar /></div>
           </>
         ) : (
           <LivePostureView timeLeft={`${mm}:${ss}`} onEnd={handleStop} glassBar />
