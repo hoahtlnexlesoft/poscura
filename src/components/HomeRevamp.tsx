@@ -15,7 +15,7 @@ import {
 import { cn } from "@/lib/utils";
 import { LivePostureView } from "@/components/LivePostureView";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { BODY, BodyMap, Card, Gauge, band, StartPlanDialog } from "@/components/PostureSummary";
+import { BODY, BodyMap, Card, Gauge, PART_PATH, band, StartPlanDialog } from "@/components/PostureSummary";
 import { NextPlan } from "@/components/WorkoutRevamp";
 import {
   Disclaimer, PLAN, Ring, PlanHead, SUGGESTED_META, ReadyBar, RecheckCard, SessionList, UP_NEXT, UpNext, gradBtn, ghostBtn, linkCls,
@@ -23,14 +23,14 @@ import {
 
 export type HomeState = "fresh" | "none" | "today" | "mid" | "final" | "next";
 
-export function HomeRevamp({ state: initial = "today" }: { state?: HomeState }) {
+export function HomeRevamp({ state: initial = "today", hl }: { state?: HomeState; hl?: "b" }) {
   const [state, setState] = useState<HomeState>(initial);
   const [askTime, setAskTime] = useState(false);
   if (state === "fresh") return <Fresh />;
   return (
     <div className="mx-auto w-full max-w-md space-y-4 fold:max-w-none land:grid land:grid-cols-2 hinge-split land:items-stretch land:gap-x-6 land:space-y-0">
       <div className="space-y-4">
-        <Highlights />
+        {hl === "b" ? <HighlightsB /> : <Highlights />}
         {/* the next step comes right under the highlights (review): today's sessions while a plan runs, the suggested
             workout with no plan yet, get your next plan once a plan has ended. On two columns the summary moves to the
             right so both columns stay even */}
@@ -142,6 +142,71 @@ function Highlights() {
               <Icon aria-hidden className={cn("pointer-events-none absolute -bottom-3 -right-2 h-16 w-16 opacity-[0.08]", ok ? "text-success" : "text-warning")} />
               <span className={cn("flex items-center gap-1.5 text-[12px] font-semibold", ok ? "text-success" : "text-warning")}><Icon className="h-3.5 w-3.5" />{label}</span>
               <p className="relative mt-1.5 text-[13.5px] leading-relaxed text-foreground/90">{text}</p>
+            </div>
+          );
+        })}
+      </div>
+      <Link to="/posture-monitor" search={{ report: "manymoments" }}
+        className="group mt-3 flex h-11 items-center justify-between rounded-xl bg-white/[0.04] px-3.5 text-[13.5px] font-semibold text-primary ring-1 ring-inset ring-white/[0.06] transition hover:bg-primary/[0.08] hover:ring-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+        Tap to view detail report<ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+      </Link>
+      <Disclaimer quiet className="mt-3" />
+    </Card>
+  );
+}
+
+/* ---------- Posture Highlights, option B: same words, easier to scan ----------
+   each highlight leads with a small body showing the area it is about, the first sentence reads as the headline and
+   the rest sits under it in a quieter tone; the pain logged on "Needs care" is also shown as a 10-step meter */
+const HL_VIEW = "72 4 190 172";
+function HlBody({ part, tone }: { part: "shoulders" | "head"; tone: "success" | "warning" }) {
+  const c = tone === "success" ? "var(--color-success)" : "var(--color-warning)";
+  return (
+    <span aria-hidden className="relative grid h-[68px] w-[60px] shrink-0 place-items-end overflow-hidden rounded-[18px] ring-1 ring-inset ring-white/[0.08]"
+      style={{ background: `radial-gradient(80% 70% at 50% 40%, color-mix(in oklab, ${c} 26%, transparent), transparent 75%), rgb(255 255 255 / 0.03)` }}>
+      <svg viewBox={HL_VIEW} className="h-[60px] w-[60px] overflow-visible">
+        <path d={BODY} fill="rgb(255 255 255 / 0.10)" stroke="rgb(255 255 255 / 0.18)" strokeWidth={2} />
+        {(["shoulders", "head"] as const).map((p) => p !== part && <path key={p} d={PART_PATH[p]} fill="rgb(255 255 255 / 0.10)" />)}
+        <path d={PART_PATH[part]} fill={c} className="hl-glow" style={{ filter: `drop-shadow(0 0 6px ${c})` }} />
+      </svg>
+    </span>
+  );
+}
+function HighlightsB() {
+  const tiles = [
+    { tone: "success", part: "shoulders", Icon: TrendingUp, label: "Improvement",
+      lead: <>Your shoulders &amp; upper back are back to <span className="text-success">Balanced</span>,</>,
+      rest: <>better than usual. Keep those habits going.</> },
+    { tone: "warning", part: "head", Icon: TriangleAlert, label: "Needs care",
+      lead: <>Your head &amp; neck need the most care in your latest check.</>,
+      rest: <>You logged head &amp; neck pain at <span className="font-semibold text-destructive">7/10</span>.</>, pain: 7 },
+  ] as const;
+  return (
+    <Card title="Posture Highlights" icon={Activity}>
+      <div className="grid gap-2.5 fold:grid-cols-2 land:grid-cols-1">
+        {tiles.map((t, i) => {
+          const ok = t.tone === "success";
+          return (
+            <div key={t.label} className={cn("ps-rise relative flex gap-3.5 overflow-hidden rounded-2xl p-3.5 ring-1 ring-inset",
+              ok ? "bg-gradient-to-br from-success/[0.10] via-white/[0.02] to-transparent ring-success/20" : "bg-gradient-to-br from-warning/[0.10] via-white/[0.02] to-transparent ring-warning/20")}
+              style={{ animationDelay: `${100 + i * 90}ms` }}>
+              <span aria-hidden className={cn("absolute inset-y-3 left-0 w-[3px] rounded-r-full", ok ? "bg-success" : "bg-warning")} />
+              <HlBody part={t.part} tone={t.tone} />
+              <div className="min-w-0 flex-1">
+                <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-semibold", ok ? "bg-success/15 text-success" : "bg-warning/15 text-warning")}>
+                  <t.Icon className="h-3 w-3" />{t.label}
+                </span>
+                <p className="mt-1.5 text-[14.5px] font-semibold leading-snug text-foreground">{t.lead}</p>
+                <p className="mt-1 text-[12.5px] leading-relaxed text-muted-foreground">{t.rest}</p>
+                {"pain" in t && (
+                  <div aria-hidden className="mt-2.5 flex gap-[3px]">
+                    {Array.from({ length: 10 }, (_, k) => (
+                      <i key={k} className={cn("h-1.5 flex-1 rounded-full", k < t.pain ? "bg-destructive" : "bg-white/[0.08]")}
+                        style={k < t.pain ? { opacity: 0.45 + (k / t.pain) * 0.55 } : undefined} />
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           );
         })}

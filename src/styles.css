@@ -539,3 +539,7 @@ main > div:has(> [data-page-wide]) { max-width: none !important; }
 .pa-today { animation: pa-today 2.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .pa-shot, .pa-pip, .pa-prog, .pa-ring, .pa-today { animation: none; } .pa-prog { width: 30%; } }
 
+/* Posture Highlights option B: the body area the highlight is about breathes gently */
+@keyframes hl-glow { 0%, 100% { opacity: .85; } 50% { opacity: 1; } }
+.hl-glow { animation: hl-glow 2.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .hl-glow { animation: none; } }

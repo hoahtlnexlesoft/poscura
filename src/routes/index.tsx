@@ -12,7 +12,7 @@ import { NEXT_WORKOUT, PROGRESS_ORDER, TODAYS_WORKOUTS, TODAY_TIME } from "@/lib
 
 export const Route = createFileRoute("/")({
   component: Dashboard,
-  validateSearch: z.object({ empty: z.coerce.string().optional(), new: z.coerce.string().optional(), demo: z.enum(["fresh", "none", "today", "mid", "final", "next"]).optional().catch(undefined) }),
+  validateSearch: z.object({ empty: z.coerce.string().optional(), new: z.coerce.string().optional(), demo: z.enum(["fresh", "none", "today", "mid", "final", "next"]).optional().catch(undefined), hl: z.enum(["b"]).optional().catch(undefined) }),
 });
 
 const progressDone = TODAYS_WORKOUTS.reduce((a, w) => a + w.programDone, 0);
@@ -21,12 +21,12 @@ const progressTotal = TODAYS_WORKOUTS.reduce((a, w) => a + w.programTotal, 0);
 function Dashboard() {
   const navigate = useNavigate();
   const desk = useDesk();
-  const { empty, new: fresh, demo } = Route.useSearch();
+  const { empty, new: fresh, demo, hl } = Route.useSearch();
   // revamped home: first login / plan suggested / plan running
   // demo stage is shared with Workout (03c ↔ 05c, 03d ↔ 05e, 03e ↔ 05f): remember it, and reuse it when none is given
   const state = demo ?? (fresh ? "fresh" : empty ? "none" : demoStage("home") ?? "today");
   rememberStage(state);
-  return <HomeRevamp key={state} state={state} />;
+  return <HomeRevamp key={state} state={state} hl={hl} />;
   // eslint-disable-next-line no-unreachable
   if (fresh && !desk) return <FirstScan />;
   if (desk) return <DeskDashboard empty={!!empty} fresh={!!fresh} />;
