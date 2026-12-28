@@ -31,24 +31,23 @@ export function HomeRevamp({ state: initial = "today" }: { state?: HomeState }) 
     <div className="mx-auto w-full max-w-md space-y-4 fold:max-w-none land:grid land:grid-cols-2 hinge-split land:items-stretch land:gap-x-6 land:space-y-0">
       <div className="space-y-4">
         <Highlights />
-        {/* no plan yet / plan ended: the next step (suggested workout, or get your next plan) comes right under the highlights */}
-        {/* on two columns the summary moves to the right so both columns stay even */}
-        {state === "none" && <Suggested onStart={() => setAskTime(true)} />}
-        {state === "next" && <NextPlan art="strip" />}
-        {state === "none" || state === "next" ? <div className="land:hidden"><Summary /></div> : <Summary />}
-      </div>
-      <div className="space-y-4">
-        {(state === "none" || state === "next") && <div className="hidden land:block"><Summary /></div>}
-        <HowYouFeel />
-        {state === "none" || state === "next" ? null : (<>
-          <Assessment stage={state === "mid" || state === "final" ? state : "today"} />
+        {/* the next step comes right under the highlights (review): today's sessions while a plan runs, the suggested
+            workout with no plan yet, get your next plan once a plan has ended. On two columns the summary moves to the
+            right so both columns stay even */}
+        {state === "none" ? <Suggested onStart={() => setAskTime(true)} /> : state === "next" ? <NextPlan art={false} compact /> : (
           <Card title="Today's sessions" icon={CalendarCheck}>
             <div className="grid gap-2.5">
               <UpNext {...UP_NEXT} />
               <SessionList />
             </div>
           </Card>
-        </>)}
+        )}
+        <div className="land:hidden"><Summary /></div>
+      </div>
+      <div className="space-y-4">
+        <div className="hidden land:block"><Summary /></div>
+        <HowYouFeel />
+        {(state === "today" || state === "mid" || state === "final") && <Assessment stage={state === "mid" || state === "final" ? state : "today"} />}
       </div>
       <StartPlanDialog open={askTime} onOpenChange={setAskTime} planName={PLAN.name} onStart={() => setState("today")} />
     </div>

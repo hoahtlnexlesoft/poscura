@@ -79,41 +79,40 @@ export function WorkoutRevamp({ state: initial = "today", noHistory: noHistoryPr
 
 /* ---------- no current plan, with history: a fresh check for the next plan, and the last plan ---------- */
 /* also on Dashboard 03f, as in the revamp (?demo=home-nofinal), without the picture */
-/* art: the full picture (Workout); "strip": a short horizontal version of the same story for the Dashboard card */
-export function NextPlan({ art = true }: { art?: boolean | "strip" } = {}) {
+/* compact (Dashboard 03f, review): tighter, as in the revamp ?demo=home-nofinal — smaller title and button, slimmer last workout */
+export function NextPlan({ art = true, compact = false }: { art?: boolean; compact?: boolean } = {}) {
   const navigate = useNavigate();
   return (
-    <section className="ps-rise glass-card relative overflow-hidden p-5">
+    <section className={cn("ps-rise glass-card relative overflow-hidden", compact ? "p-4" : "p-5")}>
       <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-primary/[0.16] blur-3xl" />
       <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 h-48 w-48 rounded-full bg-secondary/[0.08] blur-3xl" />
       <div className="relative">
-        {art === "strip" && <div className="relative -mx-1 -mt-1 mb-4"><NextStrip /></div>}
-        {art === true && (
+        {art && (
           <div className="relative -mx-2 -mt-2 mb-3">
             <Backdrop />
             <Nets />
             <NextArt />
           </div>
         )}
-        <h2 className="text-[19px] font-semibold leading-tight tracking-tight">Get your next plan</h2>
-        <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">Your posture may have changed. Run a quick check for a plan that fits you now.</p>
-        <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "mt-4 h-12 w-full text-[15px]")}><Video className="h-4 w-4" />Start monitoring</button>
-        <div className="mt-5 border-t border-white/[0.07] pt-4">
+        <h2 className={cn("font-semibold leading-tight tracking-tight", compact ? "text-[17px]" : "text-[19px]")}>Get your next plan</h2>
+        <p className={cn("leading-relaxed text-muted-foreground", compact ? "mt-1 text-[13.5px]" : "mt-1.5 text-[14px]")}>Your posture may have changed. Run a quick check for a plan that fits you now.</p>
+        <button onClick={() => navigate({ to: "/posture-monitor" })} className={cn(gradBtn, "w-full", compact ? "mt-3 h-11 text-[14.5px]" : "mt-4 h-12 text-[15px]")}><Video className="h-4 w-4" />Start monitoring</button>
+        <div className={cn("border-t border-white/[0.07]", compact ? "mt-4 pt-3" : "mt-5 pt-4")}>
           <div className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">Last Workout</div>
-          <div className="mt-2.5 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+          <div className={cn("rounded-2xl border border-white/[0.07] bg-white/[0.025] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]", compact ? "mt-2 p-3" : "mt-2.5 p-4")}>
             <div className="flex items-center gap-3.5">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[14px] bg-gradient-to-br from-primary to-secondary text-white shadow-[0_10px_22px_-12px] shadow-primary"><Dumbbell className="h-5 w-5" /></span>
+              <span className={cn("grid shrink-0 place-items-center rounded-[14px] bg-gradient-to-br from-primary to-secondary text-white shadow-[0_10px_22px_-12px] shadow-primary", compact ? "h-10 w-10" : "h-12 w-12")}><Dumbbell className="h-5 w-5" /></span>
               <div className="min-w-0">
                 <b className="block truncate text-[16px] font-semibold">Neck Relief</b>
                 <span className="mt-0.5 block text-[12.5px] leading-snug text-muted-foreground tabular-nums">Ended 2 days ago · 317 sessions (87%)</span>
               </div>
             </div>
-            <div className="mt-3.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px]">
+            <div className={cn("flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px]", compact ? "mt-2.5" : "mt-3.5")}>
               <span className="text-foreground/90">Head &amp; Neck</span>
               <span className="rounded-full bg-success/15 px-2.5 py-0.5 text-[12px] font-semibold text-success">Better</span>
               <span className="text-muted-foreground">at the mid re-check</span>
             </div>
-            <button onClick={() => navigate({ to: "/workout", search: { results: "current" } })} className={cn(linkCls, "mt-3 text-[13.5px]")}>See workout's result<ChevronRight className="h-4 w-4" /></button>
+            <button onClick={() => navigate({ to: "/workout", search: { results: "current" } })} className={cn(linkCls, "text-[13.5px]", compact ? "mt-2" : "mt-3")}>See workout's result<ChevronRight className="h-4 w-4" /></button>
           </div>
         </div>
       </div>
@@ -163,50 +162,6 @@ function NextArt() {
         {[86, 64, 74].map((w, i) => (
           <i key={i} className="block rounded-full bg-white/[0.10]" style={{ width: `${w}%`, height: nu(i ? 6 : 8), marginTop: nu(i ? 7 : 12) }} />
         ))}
-        <span className="np-ghost absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/[0.07] to-transparent" />
-      </div>
-    </div>
-  );
-}
-
-/* the same three steps as NextArt, laid out in one short row for the Dashboard card:
-   last plan done (ring + check) → a fresh check (her photo, scanned) → the next plan still to come (ghost card) */
-const SW = 440, SH = 132;
-const su = (n: number) => `${(n * 100) / SW}cqw`;
-const sat = (x: number, y: number, w: number, h: number) => ({ left: `${(x * 100) / SW}%`, top: `${(y * 100) / SH}%`, width: `${(w * 100) / SW}%`, height: `${(h * 100) / SH}%` });
-function NextStrip() {
-  const ring = 2 * Math.PI * 26;
-  return (
-    <div aria-hidden className="relative w-full select-none [container-type:inline-size]" style={{ aspectRatio: `${SW} / ${SH}` }}>
-      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[140%] w-[60%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.16] blur-3xl" />
-      <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 ${SW} ${SH}`} fill="none">
-        <defs><linearGradient id="ns-path" x1="0" x2="1"><stop offset="0" stopColor="#34d399" /><stop offset=".5" stopColor="#38bdf8" /><stop offset="1" stopColor="#a78bfa" /></linearGradient></defs>
-        <path d="M70 92 C 104 128, 140 126, 170 104 M270 104 C 300 126, 336 128, 370 92" stroke="url(#ns-path)" strokeOpacity=".6" strokeWidth="1.6" strokeDasharray="5 7" strokeLinecap="round" className="np-dash" />
-      </svg>
-      {/* last plan: done */}
-      <div className="absolute grid place-items-center border border-white/[0.12] bg-[#0f1726]/80 backdrop-blur-md shadow-[0_16px_30px_-18px_rgba(0,0,0,0.95)]" style={{ ...sat(18, 26, 96, 84), borderRadius: su(20), transform: "rotate(-5deg)" }}>
-        <div className="relative" style={{ width: su(54), height: su(54) }}>
-          <svg viewBox="0 0 64 64" className="absolute inset-0 h-full w-full -rotate-90">
-            <circle cx="32" cy="32" r="26" stroke="rgba(255,255,255,0.08)" strokeWidth="5" fill="none" />
-            <circle cx="32" cy="32" r="26" stroke="#34d399" strokeWidth="5" fill="none" strokeLinecap="round" strokeDasharray={`${ring * 0.87} ${ring}`} />
-          </svg>
-          <span className="absolute inset-[18%] grid place-items-center rounded-full bg-gradient-to-br from-primary to-secondary text-white"><Dumbbell style={{ width: su(15), height: su(15) }} /></span>
-          <span className="absolute grid place-items-center rounded-full bg-[#34d399] text-[#06261a] ring-2 ring-[#0f1726]" style={{ right: su(-3), bottom: su(-3), width: su(18), height: su(18) }}><CircleCheck style={{ width: su(12), height: su(12) }} strokeWidth={2.6} /></span>
-        </div>
-      </div>
-      {/* the check: her photo, scanned */}
-      <div className="absolute overflow-hidden border border-white/[0.14] shadow-[0_22px_44px_-22px_rgba(0,0,0,0.95),0_0_40px_-16px_rgba(56,189,248,0.65)]" style={{ ...sat(150, 4, 140, 124), borderRadius: su(20) }}>
-        <img src={workoutHero} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: "48% 30%" }} />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#06101d]/60" />
-        <span className="ns-scan absolute inset-x-0 h-[30%] bg-gradient-to-b from-transparent via-[#38bdf8]/25 to-transparent" />
-        <span className="absolute left-1/2 flex -translate-x-1/2 items-center rounded-full bg-black/45 backdrop-blur-md" style={{ bottom: su(8), gap: su(4), padding: `${su(3)} ${su(7)}` }}>
-          <i className="np-pulse rounded-full bg-[#ef4444]" style={{ width: su(6), height: su(6) }} /><Video className="text-white/90" style={{ width: su(11), height: su(11) }} />
-        </span>
-      </div>
-      {/* next plan: still to come */}
-      <div className="absolute overflow-hidden border border-dashed border-white/[0.22] bg-[#0f1726]/65 backdrop-blur-md shadow-[0_16px_30px_-18px_rgba(0,0,0,0.95)]" style={{ ...sat(326, 26, 96, 84), borderRadius: su(20), transform: "rotate(5deg)", padding: su(11) }}>
-        <span className="grid place-items-center rounded-[28%] bg-gradient-to-br from-[#a78bfa]/90 to-primary/90 text-white shadow-[0_8px_18px_-8px_rgba(167,139,250,0.8)]" style={{ width: su(28), height: su(28) }}><Sparkles style={{ width: su(14), height: su(14) }} /></span>
-        {[86, 62].map((w, i) => <i key={i} className="block rounded-full bg-white/[0.10]" style={{ width: `${w}%`, height: su(i ? 6 : 7), marginTop: su(i ? 6 : 10) }} />)}
         <span className="np-ghost absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/[0.07] to-transparent" />
       </div>
     </div>

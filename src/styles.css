@@ -539,7 +539,3 @@ main > div:has(> [data-page-wide]) { max-width: none !important; }
 .pa-today { animation: pa-today 2.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .pa-shot, .pa-pip, .pa-prog, .pa-ring, .pa-today { animation: none; } .pa-prog { width: 30%; } }
 
-/* Dashboard 03f strip: a soft scan line moving down her photo */
-@keyframes ns-scan { 0% { top: -30%; } 100% { top: 100%; } }
-.ns-scan { animation: ns-scan 2.8s cubic-bezier(.45,0,.55,1) infinite; }
-@media (prefers-reduced-motion: reduce) { .ns-scan { animation: none; display: none; } }
