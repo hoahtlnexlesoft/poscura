@@ -46,6 +46,8 @@ motion (`MediaQuery.disableAnimations` in Flutter).
 | `ps-fill` | Body areas fade from 25 % to full colour | 0.8 s | To do |
 | `ps-ring` | Bell icon wiggles once when there are new notifications | 0.9 s, 0.25 s delay | To do |
 | `ps-shimmer` | Loading skeleton shimmer | 1.3 s loop | To do |
+| `ai-spark` / `ai-sweep` | While AI text is on the way: a ✦ spark breathes beside the section title, and "Analyzing your session…" has a light sweeping across it | 1.6 s / 1.8 s loops | To do |
+| AI text arrival (Posture Summary) | Only AI-written text waits (Workplace tips, the plan's reason line). Plan name, week, progress and button show at once. Skeletons match the real shape (tick + 2 lines per tip; 2 lines for the reason). Tips then rise in one by one, 260 ms apart, each tick popping in (`ps-rise` + `ps-pop`). Backend: generate this when the check ends and cache it, so the screen rarely waits | — | To do |
 | CountUp | Score numbers count up from 0 | 0.9 s, ease-out cubic | Ported (gauge) |
 | `lg-sheen` | Light streak sweeping across the logo tile and the Sign In button | 4.5 s loop (sweep in the last 30 %) | Ported on the logo tile; button still to do |
 | `lg-breathe` | Background glows slowly breathe | 6 s loop | To do (glows are static) |

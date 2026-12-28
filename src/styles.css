@@ -380,10 +380,16 @@ main > div:has(> [data-page-wide]) { max-width: none !important; }
 .ps-pop { transform-box: fill-box; transform-origin: center; transform: scale(0); animation: ps-pop .45s cubic-bezier(.3,1.4,.5,1) forwards; }
 .ps-pulse { transform-box: fill-box; transform-origin: center; animation: ps-pulse 2.4s ease-in-out infinite; }
 .ps-fill { animation: ps-fill .8s ease-out both; }
+/* AI at work: the spark breathes, the label has a light sweeping across it */
+@keyframes ai-spark { 0%, 100% { opacity: .55; scale: .85; rotate: 0deg; } 50% { opacity: 1; scale: 1.1; rotate: 18deg; } }
+@keyframes ai-sweep { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+.ai-spark { animation: ai-spark 1.6s ease-in-out infinite; filter: drop-shadow(0 0 6px color-mix(in oklab, var(--primary) 70%, transparent)); }
+.ai-sweep { background: linear-gradient(90deg, var(--muted-foreground) 0%, var(--muted-foreground) 35%, #fff 50%, var(--muted-foreground) 65%, var(--muted-foreground) 100%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: ai-sweep 1.8s linear infinite; }
 @media (prefers-reduced-motion: reduce) {
   .ps-bar, .ps-rise, .ps-line, .ps-pop, .ps-fill { animation: none; opacity: 1; transform: none; stroke-dashoffset: 0; }
   .ps-pulse { animation: none; opacity: 0; }
   .ps-ring { animation: none; }
+  .ai-spark, .ai-sweep { animation: none; }
 }
 
 /* ───────── App-wide motion: gentle and lively ─────────

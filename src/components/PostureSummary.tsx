@@ -306,9 +306,10 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
   const [plan, setPlan] = useState(s.plan);
   const [askTime, setAskTime] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
-  // AI-written parts (workplace tips, plan message) arrive after the report: show a loading state until they do (demo: ~1.6s)
+  // only the AI-written parts (workplace tips, the plan's one-line reason) wait for the AI answer (demo: ~2.2s);
+  // everything that comes from data — plan name, week, progress, the button — shows at once
   const [aiReady, setAiReady] = useState(false);
-  useEffect(() => { const t = setTimeout(() => setAiReady(true), 1600); return () => clearTimeout(t); }, [scenario]);
+  useEffect(() => { setAiReady(false); const t = setTimeout(() => setAiReady(true), 2200); return () => clearTimeout(t); }, [scenario]);
 
   const startPlan = () => setPlan({ state: "started", name: plan.name, message: s.started?.message ?? plan.message, meta: s.started?.meta ?? plan.meta });
   const cta = {
@@ -417,9 +418,9 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
           <div className="grid gap-4">
             {s.aiTips.length > 0 && (
               <div className="grid gap-2">
-                <span className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">Workplace</span>
+                <span className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">Workplace{!aiReady && <AiStatus />}</span>
                 {!aiReady ? <AiLoading lines={s.aiTips.length} boxed /> :
-                <ul className="ps-rise grid gap-2 rounded-xl border border-primary/15 bg-gradient-to-br from-primary/[0.08] to-transparent p-3 text-[13.5px]">{s.aiTips.map((t) => <li key={t} className="flex items-start gap-2.5"><span className="mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-primary/20 text-primary" aria-hidden><Check className="h-3 w-3" strokeWidth={3} /></span><span className="flex-1 leading-relaxed text-foreground/85">{t}</span></li>)}</ul>}
+                <ul className="grid gap-2 rounded-xl border border-primary/15 bg-gradient-to-br from-primary/[0.08] to-transparent p-3 text-[13.5px]">{s.aiTips.map((t, i) => <li key={t} className="ps-rise flex items-start gap-2.5" style={{ animationDelay: `${i * 260}ms` }}><span className="ps-pop mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-primary/20 text-primary" style={{ animationDelay: `${i * 260 + 120}ms` }} aria-hidden><Check className="h-3 w-3" strokeWidth={3} /></span><span className="flex-1 leading-relaxed text-foreground/85">{t}</span></li>)}</ul>}
               </div>
             )}
             <div className="grid gap-2">
@@ -434,8 +435,7 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
             </details>
             <div className="grid gap-2">
               <span className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">Workout Plan</span>
-              {/* plan card: what the plan is, how far today, the one action — the whole card waits for the AI answer */}
-              {!aiReady ? <PlanCardLoading /> :
+              {/* plan card: what the plan is, how far today, the one action — all from data, shown at once; only the reason line waits for the AI */}
               <div className="ps-rise relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/[0.12] via-white/[0.02] to-secondary/[0.08] p-3.5">
                 <div aria-hidden className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-primary/20 blur-3xl" />
                 <div className="relative flex items-center gap-3">
@@ -455,11 +455,11 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
                     </div>
                   );
                 })()}
-                <p className="relative mt-3 text-[13px] leading-relaxed text-foreground/85">{plan.message}</p>
+                {aiReady ? <p className="ps-rise relative mt-3 text-[13px] leading-relaxed text-foreground/85">{plan.message}</p> : <AiLoading lines={2} className="mt-3 min-h-[42.5px] content-center gap-2.5" />}
                 <button onClick={cta.run} className={cn(primaryBtn, "relative mt-3 flex h-11 w-full flex-none items-center justify-center gap-1.5 rounded-full text-sm")}>
                   {cta.label}<ChevronRight className="h-4 w-4" />
                 </button>
-              </div>}
+              </div>
             </div>
           </div>
         </Card>
@@ -862,31 +862,25 @@ export function TrendStrip({ rows }: { rows: ProgressRow[] }) {
   );
 }
 
-/** Loading state for AI-written text: a pulsing spark and shimmering lines, until the AI answer arrives. */
-function AiLoading({ lines = 3, boxed = false }: { lines?: number; boxed?: boolean }) {
-  // the whole box loads: a shimmering block the size of the answer, with faint line marks inside
-  return (
-    <div role="status" aria-label="Loading" className={cn("relative grid gap-3 overflow-hidden", boxed && "rounded-xl border border-primary/15 p-3")}>
-      <span aria-hidden className="ps-shimmer absolute inset-0" />
-      {Array.from({ length: Math.max(1, lines) }, (_, i) => (
-        <span key={i} aria-hidden className="relative h-3.5 rounded-full bg-white/[0.05]" style={{ width: i === Math.max(1, lines) - 1 ? "62%" : "100%" }} />
-      ))}
-    </div>
-  );
+/** "the AI is working" label beside a section title while its AI-written part is on the way */
+function AiStatus() {
+  return <span className="ml-auto inline-flex items-center gap-1 text-[11px] font-medium"><Sparkles className="ai-spark h-3 w-3 text-primary" aria-hidden /><span className="ai-sweep">Analyzing your session…</span></span>;
 }
 
-/** Plan card while its AI-written content is on the way: the whole card is a shimmering placeholder of the same shape. */
-function PlanCardLoading() {
+/** Loading state for AI-written text: shimmering lines the shape of the answer, so nothing jumps when it arrives.
+ *  boxed = the workplace tips (a tick + two lines per tip, in the same box). */
+function AiLoading({ lines = 3, boxed = false, className }: { lines?: number; boxed?: boolean; className?: string }) {
+  const n = Math.max(1, lines);
   return (
-    <div role="status" aria-label="Loading" className="relative overflow-hidden rounded-2xl border border-primary/15 p-3.5">
-      <span aria-hidden className="ps-shimmer absolute inset-0" />
-      <div className="relative flex items-center gap-3" aria-hidden>
-        <span className="h-10 w-10 shrink-0 rounded-xl bg-white/[0.06]" />
-        <span className="grid flex-1 gap-1.5"><span className="h-3.5 w-1/2 rounded-full bg-white/[0.06]" /><span className="h-3 w-3/4 rounded-full bg-white/[0.05]" /></span>
-      </div>
-      <span aria-hidden className="relative mt-3 block h-1 rounded-full bg-white/[0.06]" />
-      <span aria-hidden className="relative mt-3 grid gap-2"><span className="h-3 rounded-full bg-white/[0.05]" /><span className="h-3 w-2/3 rounded-full bg-white/[0.05]" /></span>
-      <span aria-hidden className="relative mt-3 block h-11 rounded-full bg-white/[0.06]" />
+    <div role="status" aria-label="Loading" className={cn("relative grid overflow-hidden", boxed ? "gap-2 rounded-xl border border-primary/15 bg-gradient-to-br from-primary/[0.05] to-transparent p-3" : "gap-2", className)}>
+      {boxed
+        ? Array.from({ length: n }, (_, i) => (
+            <span key={i} aria-hidden className="relative flex items-start gap-2.5">
+              <span className="ps-shimmer mt-0.5 h-[18px] w-[18px] shrink-0 rounded-full" />
+              <span className="grid flex-1 gap-[9px] py-[5px]"><span className="ps-shimmer h-3 rounded-full" /><span className="ps-shimmer h-3 rounded-full" style={{ width: `${[58, 72, 46][i % 3]}%` }} /></span>
+            </span>
+          ))
+        : Array.from({ length: n }, (_, i) => <span key={i} aria-hidden className="ps-shimmer relative h-3 rounded-full" style={{ width: i === n - 1 ? "64%" : "100%" }} />)}
     </div>
   );
 }
