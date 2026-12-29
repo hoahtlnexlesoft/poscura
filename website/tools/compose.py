@@ -135,22 +135,22 @@ CANVASES = {
     "understand-what": (650, 500, lambda: "".join([
         deco(flip=False),
         glow(330, 260, 400, "radial-gradient(#1aa6b7,transparent 70%)"),
-        phone("report.png", 450, 105, 35, rot=-4),
-        phone("body.png", 450, 335, 20, rot=4, z=3),
+        window("d_report.png", 28, 92, 455),
+        phone("body.png", 400, 425, 60, rot=0, z=3),
     ])),
     # personalized-workouts: the plan + today's sessions, and an exercise ready to start
     "personalized-workouts": (650, 500, lambda: "".join([
         deco(flip=True),
         glow(330, 260, 400, "radial-gradient(#5b5bf0,transparent 70%)"),
-        phone("wlist.png", 450, 105, 35, rot=-4),
-        phone("exlist.png", 450, 335, 20, rot=4, z=3),
+        window("d_workout.png", 28, 92, 455),
+        phone("exlist.png", 400, 425, 60, rot=0, z=3),
     ])),
     # community-support: the feed and a post with its replies
     "community-support": (650, 500, lambda: "".join([
         deco(flip=False),
         glow(330, 260, 400, "radial-gradient(#1e6fd9,transparent 70%)"),
-        phone("community.png", 450, 105, 35, rot=-4),
-        phone("post.png", 450, 335, 20, rot=4, z=3),
+        window("d_community.png", 28, 92, 455),
+        phone("post.png", 400, 425, 60, rot=0, z=3),
     ])),
 }
 
