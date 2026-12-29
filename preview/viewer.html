@@ -73,6 +73,9 @@
   .tools { display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; }
   .tools button { font:inherit; font-size:12px; font-weight:600; color:var(--muted); background:transparent; border:1px solid #263047; border-radius:10px; padding:7px 12px; cursor:pointer; }
   .tools button:hover { color:var(--text); border-color:var(--accent); }
+  .site-link { flex:1 0 100%; display:flex; align-items:center; justify-content:center; gap:8px; height:42px; border-radius:12px; font-size:13.5px; font-weight:700; color:#fff; text-decoration:none; background:linear-gradient(135deg,#0a84ff,#14b8a6); box-shadow:0 10px 24px -12px #0a84ff; transition:filter .15s, transform .15s; }
+  .site-link:hover { filter:brightness(1.1); transform:translateY(-1px); }
+  .site-link:focus-visible { outline:2px solid #fff; outline-offset:2px; }
 
   /* slim scrollbars to match the dark viewer */
   @supports not selector(::-webkit-scrollbar) { * { scrollbar-width:thin; scrollbar-color:rgba(238,242,250,.16) transparent; } }
@@ -154,6 +157,7 @@
   <div class="orient" id="frameopt" title="Option for the client: camera frame on open foldables"><span class="fo-l">Camera</span><button type="button" data-f="wide">4:3</button><button type="button" data-f="tall">9:16</button><button type="button" data-f="full">Full</button></div>
   <div class="orient" id="orient"><button type="button" data-o="portrait">Portrait</button><button type="button" data-o="landscape">Landscape</button></div>
   <div class="tools">
+    <a class="site-link" href="site.html" title="poscura.ca, rebuilt with the current app's screens"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>Open website<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
     <button id="reload" type="button">Reload screen</button>
   </div>
 </section>
