@@ -7,7 +7,9 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { Card } from "@/components/PostureSummary";
-import { gradBtn, ghostBtn } from "@/components/PlanBits";
+/* poscura.ca's own buttons: 12 px corners, blue top-to-bottom gradient, bold label */
+const gradBtn = "inline-flex items-center justify-center gap-2 rounded-xl bg-[linear-gradient(#3b82f6,#2563eb)] px-8 font-bold text-white shadow-[0_4px_14px_rgba(59,130,246,0.35)] transition hover:brightness-110 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 disabled:opacity-60";
+const ghostBtn = "inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 px-8 font-bold text-foreground transition hover:border-white/30 hover:bg-white/[0.04] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60";
 import logo from "@/assets/poscura-logo.png";
 import heroImg from "@/assets/site/hero.webp";
 import realTimeImg from "@/assets/site/real-time.webp";
@@ -23,13 +25,13 @@ import { ABOUT, CONTACT, DOWNLOAD, FOOTER, HERO, NAV, OUTCOMES, PRICING, PROBLEM
 
 const IMG: Record<string, string> = { "real-time": realTimeImg, "understand-what": understandImg, "personalized-workouts": workoutsImg, "community-support": communityImg };
 const FEATURE_ICON = { "real-time": Camera, "understand-what": ChartColumn, "personalized-workouts": Dumbbell, "community-support": Users } as const;
-const wrap = "mx-auto w-full max-w-[1200px] px-6 max-[699px]:px-5";
+const wrap = "mx-auto w-full max-w-[1320px] px-6 max-[699px]:px-5";
 const card = "glass-card relative overflow-hidden";
 /* the app's gradient icon tile (as on the plan card) */
-const gTile = "grid shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary to-secondary text-white shadow-[0_10px_24px_-10px] shadow-primary";
+const gTile = "grid shrink-0 place-items-center rounded-lg border border-primary/20 bg-primary/10 text-primary";
 /* the app's inner tile, used inside cards */
-const inner = "rounded-2xl border border-white/[0.08] bg-gradient-to-br from-white/[0.035] to-transparent";
-const Glow = () => <div aria-hidden className="pointer-events-none absolute -left-16 -top-16 h-36 w-36 rounded-full bg-primary/[0.10] blur-3xl" />;
+const inner = "rounded-2xl border border-[#162035]/50 bg-[#0d1322]/60";
+const Glow = () => null;
 
 /* ---------- scrolling to a home-page section (works from any site page) ---------- */
 function useGoSection() {
@@ -42,14 +44,14 @@ function useGoSection() {
 }
 
 function Eyebrow({ children }: { children: ReactNode }) {
-  return <div className="text-[12px] font-semibold uppercase tracking-[0.22em] text-primary">{children}</div>;
+  return <div className="text-[12px] font-bold uppercase tracking-[0.2em] text-primary">{children}</div>;
 }
 
 function Title({ lines, as = "h2", className }: { lines: readonly string[]; as?: "h1" | "h2"; className?: string }) {
   const T = as;
   return (
-    <T className={cn("font-semibold tracking-[-0.025em]", as === "h1" ? "text-[58px] max-[1099px]:text-[46px] max-[699px]:text-[36px]" : "text-[42px] max-[1099px]:text-[36px] max-[699px]:text-[30px]", "leading-[1.1]", className)}>
-      {lines[0]} {lines[1] && <><br className="max-[699px]:hidden" /><span>{lines[1]}</span></>}
+    <T className={cn(as === "h1" ? "text-[60px] font-extrabold leading-[1.1] tracking-[-1.5px] max-[1099px]:text-[48px] max-[699px]:text-[38px]" : "text-[48px] font-bold leading-[1.2] tracking-[-0.01em] max-[1099px]:text-[40px] max-[699px]:text-[32px]", className)}>
+      {lines[0]} {lines[1] && <>{as === "h1" && <br className="max-[699px]:hidden" />}<span className="pc-grad">{lines[1]}</span></>}
     </T>
   );
 }
@@ -69,7 +71,7 @@ function Checks({ items }: { items: readonly string[] }) {
     <ul className="grid gap-2.5">
       {items.map((t) => (
         <li key={t} className="flex items-start gap-3 text-[15px] text-foreground/90">
-          <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-primary"><Check className="h-3 w-3" strokeWidth={3} /></span>{t}
+          <Check className="mt-0.5 h-5 w-5 shrink-0 text-primary" strokeWidth={2.5} />{t}
         </li>
       ))}
     </ul>
@@ -84,9 +86,9 @@ const XMark = (p: { className?: string }) => <svg viewBox="0 0 24 24" fill="curr
 
 function StoreBtn({ mark, small, big }: { mark: ReactNode; small: string; big: string }) {
   return (
-    <button type="button" className="inline-flex h-[50px] items-center gap-2.5 rounded-full border border-white/[0.10] bg-white/[0.04] px-4 text-left transition hover:border-white/20 hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+    <button type="button" className="inline-flex h-[54px] min-w-[200px] items-center justify-center gap-2.5 rounded-full border-2 border-[#3b82f6]/40 bg-white px-5 text-left text-[#0b0f1a] shadow-[0_6px_18px_-8px_rgba(59,130,246,0.6)] transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
       <span className="grid h-6 w-6 place-items-center">{mark}</span>
-      <span className="leading-tight"><span className="block text-[10.5px] text-muted-foreground">{small}</span><span className="block text-[15px] font-semibold">{big}</span></span>
+      <span className="leading-tight"><span className="block text-[10.5px] text-[#475569]">{small}</span><span className="block text-[16px] font-bold">{big}</span></span>
     </button>
   );
 }
@@ -103,20 +105,21 @@ export function SiteShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("scroll", f);
   }, []);
   useEffect(() => { window.scrollTo(0, 0); setOpen(false); }, [pathname]);
-  const navLink = "rounded-full px-3.5 py-1.5 text-[14px] font-medium text-foreground/70 transition hover:bg-white/[0.05] hover:text-foreground";
+  const navLink = "px-3.5 py-1.5 text-[14.4px] font-medium text-muted-foreground transition hover:text-foreground";
   const item = (n: (typeof NAV)[number]) => "to" in n
-    ? <Link key={n.label} to={n.to} className={cn(navLink, pathname === n.to && "bg-white/[0.09] text-foreground")}>{n.label}</Link>
+    ? <Link key={n.label} to={n.to} className={cn(navLink, pathname === n.to && "text-foreground")}>{n.label}</Link>
     : <button key={n.label} onClick={() => { setOpen(false); go(n.section); }} className={navLink}>{n.label}</button>;
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className={cn("sticky top-0 z-50 transition-colors", scrolled ? "border-b border-white/[0.06] bg-background/80 backdrop-blur-xl" : "border-b border-transparent")}>
-        <div className={cn(wrap, "flex h-[72px] items-center gap-4")}>
+    <div className="pc-site min-h-screen bg-background text-foreground">
+      <header className={cn("sticky top-0 z-50 border-b bg-[#0b0f1a]/80 backdrop-blur-xl transition-colors", scrolled ? "border-[#162035]" : "border-transparent")}>
+        <div className="flex h-[65px] w-full items-center gap-4 px-10 max-[699px]:px-5">
           <Link to="/site" search={{ s: undefined }} className="flex items-center gap-2.5" aria-label="Poscura home">
-            <img src={logo} alt="" className="h-8 w-8 rounded-lg object-contain" />
-            <span className="text-[16px] font-bold tracking-[0.1em]">POSCURA</span>
+            <img src={logo} alt="" className="h-9 w-9 object-contain" />
+            <span className="-ml-1.5 text-[24px] font-extrabold tracking-[0.01em]">OSCURA</span>
           </Link>
-          <nav className="mx-auto flex items-center gap-0.5 rounded-full border border-white/[0.06] bg-white/[0.03] p-1 max-[1023px]:hidden">{NAV.map(item)}</nav>
-          <button onClick={() => go("contact")} className={cn(gradBtn, "h-10 px-5 text-[14px] max-[1023px]:ml-auto")}>Book A Demo</button>
+          <nav className="mx-auto flex items-center gap-1 max-[1023px]:hidden">{NAV.map(item)}</nav>
+          <span aria-label="English" title="English" className="h-[18px] w-[26px] shrink-0 overflow-hidden rounded-[3px] bg-[repeating-linear-gradient(#b22234_0_1.4px,#fff_1.4px_2.8px)] relative max-[1023px]:ml-auto"><span className="absolute left-0 top-0 h-[10px] w-[11px] bg-[#3c3b6e]" /></span>
+          <button onClick={() => go("contact")} className={cn(gradBtn, "h-[34px] rounded-lg px-4 text-[14px]")}>Book A Demo</button>
           <button onClick={() => setOpen((o) => !o)} aria-label="Menu" className="hidden h-10 w-10 place-items-center rounded-full border border-white/10 max-[1023px]:grid">{open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}</button>
         </div>
         {open && <nav className={cn(wrap, "grid gap-1 pb-4 min-[1024px]:hidden")}>{NAV.map(item)}</nav>}
@@ -164,16 +167,16 @@ export function SiteHome({ section }: { section?: string }) {
     <>
       {/* hero */}
       <section className="relative overflow-hidden">
-        <div className={cn(wrap, "relative grid grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] items-center gap-10 pb-16 pt-14 max-[1023px]:grid-cols-1")}>
+        <div className={cn(wrap, "relative grid grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] items-center gap-10 pb-16 pt-14 max-[1023px]:grid-cols-1")}>
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-3.5 py-1.5 text-[12.5px] font-medium text-foreground/80"><span className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_8px_var(--color-primary)]" />{HERO.eyebrow}</span>
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-1.5 text-[14px] font-semibold text-primary"><span className="h-2 w-2 rounded-full bg-[#22c55e]" />{HERO.eyebrow}</span>
             <Title as="h1" lines={HERO.title} className="mt-5" />
-            <p className="mt-5 text-[20px] font-medium leading-snug text-foreground/90">{HERO.lead}</p>
-            {HERO.body.map((p) => <p key={p} className="mt-3 text-[15.5px] leading-relaxed text-muted-foreground">{p}</p>)}
-            <div className="mt-5 text-[13px] font-semibold tracking-[0.24em] text-primary">{HERO.tagline}</div>
+            <p className="mt-6 max-w-[560px] text-[24px] font-semibold leading-[1.4]">{HERO.lead}</p>
+            {HERO.body.map((p) => <p key={p} className="mt-5 max-w-[560px] text-[16px] font-medium leading-[1.7] text-muted-foreground">{p}</p>)}
+            <div className="mt-7 text-[14px] font-bold tracking-[0.2em] text-primary">{HERO.tagline}</div>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link to="/login" className={cn(gradBtn, "h-12 px-6 text-[15px]")}>{HERO.primary}<ArrowRight className="h-4 w-4" /></Link>
-              <button onClick={() => setDemo(true)} className={cn(ghostBtn, "h-12 px-6 text-[15px]")}><Play className="h-4 w-4 fill-current" />{HERO.secondary}</button>
+              <Link to="/login" className={cn(gradBtn, "h-[45px] text-[16px]")}>{HERO.primary}<ArrowRight className="h-4 w-4" /></Link>
+              <button onClick={() => setDemo(true)} className={cn(ghostBtn, "h-[45px] text-[16px]")}><Play className="h-4 w-4 fill-current" />{HERO.secondary}</button>
             </div>
           </div>
           <img src={heroImg} alt="Your AI Personalized-hero" className="w-full" width={1416} height={825} />
@@ -189,8 +192,8 @@ export function SiteHome({ section }: { section?: string }) {
             return (
               <div key={f.key} className="grid grid-cols-2 items-center gap-14 max-[899px]:grid-cols-1 max-[899px]:gap-6">
                 <div className={cn(i % 2 && "order-2 max-[899px]:order-none")}>
-                  <span className={cn(gTile, "h-12 w-12")}><I className="h-5 w-5" /></span>
-                  <h3 className="mt-5 text-[30px] font-semibold leading-tight tracking-[-0.02em] max-[699px]:text-[24px]">{f.title}</h3>
+                  <span className={cn(gTile, "h-14 w-14")}><I className="h-6 w-6" /></span>
+                  <h3 className="mt-5 text-[30px] font-bold leading-[1.2] max-[699px]:text-[24px]">{f.title}</h3>
                   <p className="mt-4 text-[15.5px] leading-relaxed text-muted-foreground">{f.body}</p>
                   <div className="mt-6"><Checks items={f.points} /></div>
                 </div>
@@ -212,9 +215,9 @@ export function SiteHome({ section }: { section?: string }) {
                 <Glow />
                 <div className="relative flex items-center justify-between">
                   <span className={cn(gTile, "h-12 w-12")}><I className="h-5 w-5" /></span>
-                  <span className="text-[40px] font-semibold leading-none tabular-nums text-white/[0.07]">{i + 1}</span>
+                  <span className="text-[56px] font-extrabold leading-none tabular-nums text-white/[0.06]">{i + 1}</span>
                 </div>
-                <h3 className="relative mt-5 text-[18px] font-semibold">{s.title}</h3>
+                <h3 className="relative mt-5 text-[20px] font-bold">{s.title}</h3>
                 <p className="relative mt-1.5 text-[14px] leading-relaxed text-muted-foreground">{s.body}</p>
               </li>
             );
@@ -287,7 +290,7 @@ export function SiteHome({ section }: { section?: string }) {
         <div className={cn(card, "p-8 max-[699px]:p-5")}>
           <Glow />
           <div className="relative grid grid-cols-[0.85fr_1.1fr_1.1fr] gap-5 max-[1023px]:grid-cols-1">
-            <div className="self-center"><h2 className="text-[32px] font-semibold leading-tight tracking-[-0.02em]">{DOWNLOAD.title}</h2><p className="mt-3 text-[15.5px] leading-relaxed text-muted-foreground">{DOWNLOAD.sub}</p></div>
+            <div className="self-center"><h2 className="text-[36px] font-bold leading-[1.2]">{DOWNLOAD.title}</h2><p className="mt-3 text-[15.5px] leading-relaxed text-muted-foreground">{DOWNLOAD.sub}</p></div>
             {[{ ...DOWNLOAD.mobile, I: Smartphone, btns: [<StoreBtn key="a" mark={<AppleMark className="h-6 w-6" />} small="Download on the" big="App Store" />, <StoreBtn key="g" mark={<PlayMark className="h-5 w-5" />} small="GET IT ON" big="Google Play" />] },
               { ...DOWNLOAD.desktop, I: Monitor, btns: [<StoreBtn key="m" mark={<AppleMark className="h-6 w-6" />} small="Download for" big="Mac OS" />, <StoreBtn key="w" mark={<WinMark className="h-5 w-5" />} small="Download for" big="Windows" />] }].map((d) => (
               <div key={d.title} className={cn(inner, "p-5")}>
@@ -306,9 +309,9 @@ export function SiteHome({ section }: { section?: string }) {
         <div className="grid grid-cols-[1.2fr_1fr] items-center gap-12 max-[899px]:grid-cols-1">
           <div>
             <Eyebrow>{START.eyebrow}</Eyebrow>
-            <h2 className="mt-3 text-[42px] font-semibold leading-[1.08] tracking-[-0.025em] max-[699px]:text-[30px]">{START.title}</h2>
+            <Title lines={START.title} className="mt-3" />
             <p className="mt-5 text-[16px] leading-relaxed text-muted-foreground">{START.body}</p>
-            <Link to="/login" className={cn(gradBtn, "mt-8 h-12 px-6 text-[15px]")}>{START.cta}<ArrowRight className="h-4 w-4" /></Link>
+            <Link to="/login" className={cn(gradBtn, "mt-8 h-[45px] text-[16px]")}>{START.cta}<ArrowRight className="h-4 w-4" /></Link>
           </div>
           <Card title={START.getTitle} icon={ListChecks}>
             <Checks items={START.get} />
@@ -334,7 +337,7 @@ function Seg<T extends string>({ value, onChange, options }: { value: T; onChang
     <div role="radiogroup" className="inline-flex rounded-full bg-white/[0.04] p-1 ring-1 ring-inset ring-white/[0.06]">
       {options.map(([v, label]) => (
         <button key={v} role="radio" aria-checked={value === v} onClick={() => onChange(v)}
-          className={cn("inline-flex h-9 items-center gap-2 rounded-full px-4 text-[14px] font-medium transition", value === v ? "bg-white/[0.09] text-foreground" : "text-muted-foreground hover:text-foreground")}>{label}</button>
+          className={cn("inline-flex h-10 items-center gap-2 rounded-full px-5 text-[15px] font-semibold transition", value === v ? "bg-[#3b82f6] text-white" : "text-muted-foreground hover:text-foreground")}>{label}</button>
       ))}
     </div>
   );
@@ -349,20 +352,20 @@ function Pricing() {
       <Head eyebrow={PRICING.eyebrow} lines={PRICING.title} sub={PRICING.sub} />
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
         <Seg value={who} onChange={setWho} options={[["personal", "Personal"], ["business", "Business"]]} />
-        <Seg value={term} onChange={setTerm} options={[["monthly", "Monthly"], ["annual", <>Annual <span className="rounded-full bg-success/15 px-2 py-0.5 text-[11.5px] font-semibold text-success">{PRICING.save[who]}</span></>]]} />
+        <Seg value={term} onChange={setTerm} options={[["monthly", "Monthly"], ["annual", <>Annual <span className="rounded-md bg-success/15 px-1.5 py-0.5 text-[10.5px] font-bold text-success">{PRICING.save[who]}</span></>]]} />
       </div>
       <div className={cn("mt-10 grid gap-4", plans.length === 3 ? "grid-cols-3 max-[1023px]:grid-cols-1" : "mx-auto max-w-[820px] grid-cols-2 max-[799px]:grid-cols-1")}>
         {plans.map((p) => (
-          <div key={p.name} className={cn("relative flex flex-col rounded-[24px] border p-7", p.popular ? "border-primary/30 bg-gradient-to-br from-primary/[0.12] to-secondary/[0.06]" : "glass-card")}>
-            {p.popular && <span className="absolute -top-3 left-7 rounded-full bg-gradient-to-r from-primary to-secondary px-3 py-1 text-[11.5px] font-semibold text-white">Most Popular</span>}
-            <div className="text-[13px] font-semibold tracking-[0.18em] text-muted-foreground">{p.name}</div>
+          <div key={p.name} className={cn("relative flex flex-col rounded-2xl border bg-[#0d1322]/60 p-8", p.popular ? "border-primary/40 shadow-[0_0_40px_-10px_rgba(59,130,246,0.3)]" : "border-[#162035]/50")}>
+            {p.popular && <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-[#3b82f6] px-4 py-0.5 text-[12px] font-bold text-white">Most Popular</span>}
+            <div className="text-[17px] font-bold tracking-[0.06em]">{p.name}</div>
             {p.tag && <div className="mt-1 text-[13px] text-foreground/75">{p.tag}</div>}
             {p.range && <div className="mt-1 text-[13px] text-foreground/75">{p.range}</div>}
             <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
               {p.old && <span className="text-[16px] text-muted-foreground line-through">{p.old}</span>}
-              {p.save && <span className="rounded-full bg-success/15 px-2 py-0.5 text-[12px] font-semibold text-success">{p.save}</span>}
+              {p.save && <span className="rounded-2xl bg-[#ffd981] px-2 py-0.5 text-[12.5px] font-semibold text-[#0b0f1a]">{p.save}</span>}
             </div>
-            <div className="mt-1 text-[36px] font-semibold tracking-[-0.02em] tabular-nums">{p.price}</div>
+            <div className="mt-1 text-[36px] font-extrabold tracking-[-0.02em] tabular-nums">{p.price}</div>
             <div className="text-[13.5px] text-muted-foreground">{p.unit}</div>
             <div className="my-6 h-px bg-white/[0.06]" />
             {p.biz && <div className="mb-3 text-[12px] font-semibold tracking-[0.16em] text-muted-foreground">Member Benefits</div>}
@@ -380,7 +383,7 @@ function Pricing() {
 function Contact() {
   const [sent, setSent] = useState(false);
   const f = CONTACT.fields;
-  const field = "relative h-12 w-full rounded-2xl border border-white/[0.08] bg-white/[0.035] px-4 text-[15px] text-foreground placeholder:text-muted-foreground/70 transition focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30";
+  const field = "relative h-[53px] w-full rounded-lg border border-[#1d293d] bg-[#0f1628] px-4 text-[15px] text-foreground placeholder:text-muted-foreground/70 transition focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30";
   return (
     <section id="contact" className={cn(wrap, "scroll-mt-24 pt-28")}>
       <div className="grid grid-cols-[1fr_1.3fr] gap-12 max-[899px]:grid-cols-1">

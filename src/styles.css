@@ -549,3 +549,11 @@ main > div:has(> [data-page-wide]) { max-width: none !important; }
 @keyframes hl-glow { 0%, 100% { opacity: .85; } 50% { opacity: 1; } }
 .hl-glow { animation: hl-glow 2.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .hl-glow { animation: none; } }
+
+/* ───────── Website (/site): poscura.ca's own look — Inter, navy ground, blue accent, blue→green gradient words ───────── */
+.pc-site {
+  --background: #0b0f1a; --foreground: #f8fafc; --muted-foreground: #818a9b; --primary: #3b82f6; --secondary: #0fa968;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.pc-site .glass-card { background: rgb(13 19 34 / 0.6); background-image: none; border: 1px solid rgb(22 32 53 / 0.5); border-radius: 16px; box-shadow: none; }
+.pc-grad { background: linear-gradient(135deg, #3b82f6, #0fa968); -webkit-background-clip: text; background-clip: text; color: transparent; }

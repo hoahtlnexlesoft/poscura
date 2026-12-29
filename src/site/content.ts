@@ -80,7 +80,7 @@ export const PROBLEM = {
 
 export const WHY = {
   eyebrow: "WHY POSCURA",
-  title: ["Outcomes", "Over Features"],
+  title: ["Outcomes Over", "Features"],
   sub: "Poscura is built around the results you actually want — less pain, better posture, and more energy every single day.",
   items: [
     { title: "Less Neck & Back Pain", body: "Catch strain before it turns into chronic discomfort." },
@@ -144,7 +144,7 @@ export const DOWNLOAD = {
 
 export const START = {
   eyebrow: "START TODAY",
-  title: "Start Your Posture Transformation Today",
+  title: ["Start Your Posture", "Transformation Today"],
   body: "Stop guessing what's wrong with your posture. Let AI identify your posture risks, guide your improvement, and create personalized workouts that help you feel your best every day.",
   getTitle: "WHAT YOU'LL GET",
   get: ["Real-time posture coaching", "Personalized workout plans", "AI posture reports", "Progress tracking", "Community support", "Available on desktop and mobile"],
