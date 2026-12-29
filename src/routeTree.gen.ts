@@ -20,10 +20,17 @@ import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PostureMonitorRouteImport } from './routes/posture-monitor'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SiteRouteImport } from './routes/site'
 import { Route as SubscribeRouteImport } from './routes/subscribe'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as WorkoutRouteImport } from './routes/workout'
 import { Route as BodyPartPartRouteImport } from './routes/body-part.$part'
+import { Route as SiteIndexRouteImport } from './routes/site.index'
+import { Route as SiteAboutRouteImport } from './routes/site.about'
+import { Route as SiteDataDeletionRouteImport } from './routes/site.data-deletion'
+import { Route as SiteOurStoryRouteImport } from './routes/site.our-story'
+import { Route as SitePrivacyPolicyRouteImport } from './routes/site.privacy-policy'
+import { Route as SiteTermOfServiceRouteImport } from './routes/site.term-of-service'
 import { Route as SupportIndexRouteImport } from './routes/support.index'
 import { Route as SupportReportRouteImport } from './routes/support.report'
 import { Route as SupportTicketsRouteImport } from './routes/support.tickets'
@@ -85,6 +92,11 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SiteRoute = SiteRouteImport.update({
+  id: '/site',
+  path: '/site',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SubscribeRoute = SubscribeRouteImport.update({
   id: '/subscribe',
   path: '/subscribe',
@@ -104,6 +116,36 @@ const BodyPartPartRoute = BodyPartPartRouteImport.update({
   id: '/body-part/$part',
   path: '/body-part/$part',
   getParentRoute: () => rootRouteImport,
+} as any)
+const SiteIndexRoute = SiteIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteAboutRoute = SiteAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteDataDeletionRoute = SiteDataDeletionRouteImport.update({
+  id: '/data-deletion',
+  path: '/data-deletion',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteOurStoryRoute = SiteOurStoryRouteImport.update({
+  id: '/our-story',
+  path: '/our-story',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SitePrivacyPolicyRoute = SitePrivacyPolicyRouteImport.update({
+  id: '/privacy-policy',
+  path: '/privacy-policy',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteTermOfServiceRoute = SiteTermOfServiceRouteImport.update({
+  id: '/term-of-service',
+  path: '/term-of-service',
+  getParentRoute: () => SiteRoute,
 } as any)
 const SupportIndexRoute = SupportIndexRouteImport.update({
   id: '/',
@@ -143,12 +185,19 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof OnboardingRoute
   '/posture-monitor': typeof PostureMonitorRoute
   '/settings': typeof SettingsRoute
+  '/site': typeof SiteRouteWithChildren
   '/subscribe': typeof SubscribeRoute
   '/support': typeof SupportRouteWithChildren
   '/workout': typeof WorkoutRoute
   '/body-part/$part': typeof BodyPartPartRoute
+  '/site/about': typeof SiteAboutRoute
+  '/site/data-deletion': typeof SiteDataDeletionRoute
+  '/site/our-story': typeof SiteOurStoryRoute
+  '/site/privacy-policy': typeof SitePrivacyPolicyRoute
+  '/site/term-of-service': typeof SiteTermOfServiceRoute
   '/support/report': typeof SupportReportRoute
   '/support/tickets': typeof SupportTicketsRouteWithChildren
+  '/site/': typeof SiteIndexRoute
   '/support/': typeof SupportIndexRoute
   '/support/tickets/$id': typeof SupportTicketsIdRoute
   '/support/tickets/': typeof SupportTicketsIndexRoute
@@ -168,7 +217,13 @@ export interface FileRoutesByTo {
   '/subscribe': typeof SubscribeRoute
   '/workout': typeof WorkoutRoute
   '/body-part/$part': typeof BodyPartPartRoute
+  '/site/about': typeof SiteAboutRoute
+  '/site/data-deletion': typeof SiteDataDeletionRoute
+  '/site/our-story': typeof SiteOurStoryRoute
+  '/site/privacy-policy': typeof SitePrivacyPolicyRoute
+  '/site/term-of-service': typeof SiteTermOfServiceRoute
   '/support/report': typeof SupportReportRoute
+  '/site': typeof SiteIndexRoute
   '/support': typeof SupportIndexRoute
   '/support/tickets/$id': typeof SupportTicketsIdRoute
   '/support/tickets': typeof SupportTicketsIndexRoute
@@ -186,12 +241,19 @@ export interface FileRoutesById {
   '/onboarding': typeof OnboardingRoute
   '/posture-monitor': typeof PostureMonitorRoute
   '/settings': typeof SettingsRoute
+  '/site': typeof SiteRouteWithChildren
   '/subscribe': typeof SubscribeRoute
   '/support': typeof SupportRouteWithChildren
   '/workout': typeof WorkoutRoute
   '/body-part/$part': typeof BodyPartPartRoute
+  '/site/about': typeof SiteAboutRoute
+  '/site/data-deletion': typeof SiteDataDeletionRoute
+  '/site/our-story': typeof SiteOurStoryRoute
+  '/site/privacy-policy': typeof SitePrivacyPolicyRoute
+  '/site/term-of-service': typeof SiteTermOfServiceRoute
   '/support/report': typeof SupportReportRoute
   '/support/tickets': typeof SupportTicketsRouteWithChildren
+  '/site/': typeof SiteIndexRoute
   '/support/': typeof SupportIndexRoute
   '/support/tickets/$id': typeof SupportTicketsIdRoute
   '/support/tickets/': typeof SupportTicketsIndexRoute
@@ -210,12 +272,19 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/posture-monitor'
     | '/settings'
+    | '/site'
     | '/subscribe'
     | '/support'
     | '/workout'
     | '/body-part/$part'
+    | '/site/about'
+    | '/site/data-deletion'
+    | '/site/our-story'
+    | '/site/privacy-policy'
+    | '/site/term-of-service'
     | '/support/report'
     | '/support/tickets'
+    | '/site/'
     | '/support/'
     | '/support/tickets/$id'
     | '/support/tickets/'
@@ -235,7 +304,13 @@ export interface FileRouteTypes {
     | '/subscribe'
     | '/workout'
     | '/body-part/$part'
+    | '/site/about'
+    | '/site/data-deletion'
+    | '/site/our-story'
+    | '/site/privacy-policy'
+    | '/site/term-of-service'
     | '/support/report'
+    | '/site'
     | '/support'
     | '/support/tickets/$id'
     | '/support/tickets'
@@ -252,12 +327,19 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/posture-monitor'
     | '/settings'
+    | '/site'
     | '/subscribe'
     | '/support'
     | '/workout'
     | '/body-part/$part'
+    | '/site/about'
+    | '/site/data-deletion'
+    | '/site/our-story'
+    | '/site/privacy-policy'
+    | '/site/term-of-service'
     | '/support/report'
     | '/support/tickets'
+    | '/site/'
     | '/support/'
     | '/support/tickets/$id'
     | '/support/tickets/'
@@ -275,6 +357,7 @@ export interface RootRouteChildren {
   OnboardingRoute: typeof OnboardingRoute
   PostureMonitorRoute: typeof PostureMonitorRoute
   SettingsRoute: typeof SettingsRoute
+  SiteRoute: typeof SiteRouteWithChildren
   SubscribeRoute: typeof SubscribeRoute
   SupportRoute: typeof SupportRouteWithChildren
   WorkoutRoute: typeof WorkoutRoute
@@ -360,6 +443,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/site': {
+      id: '/site'
+      path: '/site'
+      fullPath: '/site'
+      preLoaderRoute: typeof SiteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/subscribe': {
       id: '/subscribe'
       path: '/subscribe'
@@ -387,6 +477,48 @@ declare module '@tanstack/react-router' {
       fullPath: '/body-part/$part'
       preLoaderRoute: typeof BodyPartPartRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/site/': {
+      id: '/site/'
+      path: '/'
+      fullPath: '/site/'
+      preLoaderRoute: typeof SiteIndexRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/site/about': {
+      id: '/site/about'
+      path: '/about'
+      fullPath: '/site/about'
+      preLoaderRoute: typeof SiteAboutRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/site/data-deletion': {
+      id: '/site/data-deletion'
+      path: '/data-deletion'
+      fullPath: '/site/data-deletion'
+      preLoaderRoute: typeof SiteDataDeletionRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/site/our-story': {
+      id: '/site/our-story'
+      path: '/our-story'
+      fullPath: '/site/our-story'
+      preLoaderRoute: typeof SiteOurStoryRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/site/privacy-policy': {
+      id: '/site/privacy-policy'
+      path: '/privacy-policy'
+      fullPath: '/site/privacy-policy'
+      preLoaderRoute: typeof SitePrivacyPolicyRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/site/term-of-service': {
+      id: '/site/term-of-service'
+      path: '/term-of-service'
+      fullPath: '/site/term-of-service'
+      preLoaderRoute: typeof SiteTermOfServiceRouteImport
+      parentRoute: typeof SiteRoute
     }
     '/support/': {
       id: '/support/'
@@ -425,6 +557,26 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface SiteRouteChildren {
+  SiteAboutRoute: typeof SiteAboutRoute
+  SiteDataDeletionRoute: typeof SiteDataDeletionRoute
+  SiteOurStoryRoute: typeof SiteOurStoryRoute
+  SitePrivacyPolicyRoute: typeof SitePrivacyPolicyRoute
+  SiteTermOfServiceRoute: typeof SiteTermOfServiceRoute
+  SiteIndexRoute: typeof SiteIndexRoute
+}
+
+const SiteRouteChildren: SiteRouteChildren = {
+  SiteAboutRoute: SiteAboutRoute,
+  SiteDataDeletionRoute: SiteDataDeletionRoute,
+  SiteOurStoryRoute: SiteOurStoryRoute,
+  SitePrivacyPolicyRoute: SitePrivacyPolicyRoute,
+  SiteTermOfServiceRoute: SiteTermOfServiceRoute,
+  SiteIndexRoute: SiteIndexRoute,
+}
+
+const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
 
 interface SupportTicketsRouteChildren {
   SupportTicketsIdRoute: typeof SupportTicketsIdRoute
@@ -467,6 +619,7 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingRoute: OnboardingRoute,
   PostureMonitorRoute: PostureMonitorRoute,
   SettingsRoute: SettingsRoute,
+  SiteRoute: SiteRouteWithChildren,
   SubscribeRoute: SubscribeRoute,
   SupportRoute: SupportRouteWithChildren,
   WorkoutRoute: WorkoutRoute,
@@ -475,3 +628,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
