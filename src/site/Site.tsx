@@ -63,7 +63,7 @@ function Head({ eyebrow, lines, sub, center = true }: { eyebrow?: string; lines:
     <div className={cn("max-w-[1100px]", center && "mx-auto text-center")}>
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
       <Title lines={lines} className="mt-3" />
-      {sub && <p className={cn("mt-4 max-w-[720px] text-[17px] leading-relaxed text-muted-foreground", center && "mx-auto")}>{sub}</p>}
+      {sub && <p className={cn("mt-4 max-w-[720px] text-[18px] leading-relaxed text-muted-foreground", center && "mx-auto")}>{sub}</p>}
     </div>
   );
 }
@@ -72,7 +72,7 @@ function Checks({ items }: { items: readonly string[] }) {
   return (
     <ul className="grid gap-2.5">
       {items.map((t) => (
-        <li key={t} className="flex items-start gap-3 text-[15px] text-foreground/90">
+        <li key={t} className="flex items-start gap-3 text-[16px] text-foreground/90">
           <Check className="mt-0.5 h-5 w-5 shrink-0 text-primary" strokeWidth={2.5} />{t}
         </li>
       ))}
@@ -138,7 +138,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         <div className="grid w-full grid-cols-4 gap-10 px-6 max-[899px]:grid-cols-2 max-[499px]:grid-cols-1 min-[1024px]:px-10">
           <div>
             <Link to="/site" search={{ s: undefined }} className="flex items-center" aria-label="Poscura home"><img src={logo} alt="" className="h-9 w-9 object-contain" /><span className="-ml-1.5 text-[24px] font-extrabold">OSCURA</span></Link>
-            <p className="mt-5 max-w-[260px] text-[17px] leading-[1.6] text-muted-foreground">{FOOTER.tagline}</p>
+            <p className="mt-5 max-w-[260px] text-[16px] leading-[1.7] text-muted-foreground">{FOOTER.tagline}</p>
           </div>
           {[FOOTER.product, FOOTER.company, FOOTER.legal].map((g) => (
             <div key={g.title}>
@@ -206,7 +206,7 @@ export function SiteHome({ section }: { section?: string }) {
                 <div className={cn(i % 2 && "order-2 max-[899px]:order-none")}>
                   <span className={cn(gTile, "h-14 w-14")}><I className="h-6 w-6" /></span>
                   <h3 className="mt-5 text-[30px] font-bold leading-[1.2] max-[699px]:text-[24px]">{f.title}</h3>
-                  <p className="mt-4 text-[15.5px] leading-relaxed text-muted-foreground">{f.body}</p>
+                  <p className="mt-4 text-[18px] leading-[1.7] text-muted-foreground">{f.body}</p>
                   <div className="mt-6"><Checks items={f.points} /></div>
                 </div>
                 <img src={IMG[f.key]} alt={f.title} className="w-full" width={1300} height={1000} loading="lazy" />
@@ -267,7 +267,7 @@ export function SiteHome({ section }: { section?: string }) {
               <div key={w.title} className="rounded-2xl border border-[#162035]/50 bg-[#0d1322]/60 p-7">
                 <span className={cn(siteTile, "h-12 w-12")}><I className="h-5 w-5" /></span>
                 <h3 className="mt-5 text-[16px] font-bold leading-snug">{w.title}</h3>
-                <p className="mt-2 text-[15px] leading-[1.6] text-muted-foreground">{w.body}</p>
+                <p className="mt-2 text-[14px] leading-[1.55] text-muted-foreground">{w.body}</p>
               </div>
             );
           })}
@@ -281,13 +281,13 @@ export function SiteHome({ section }: { section?: string }) {
         <div className="mx-auto max-w-[760px] text-center">
           <Quote className="mx-auto h-10 w-10 fill-[#3b82f6]/40 text-[#3b82f6]/0" />
           <h2 className="mt-4 text-[48px] font-bold leading-[1.2] max-[699px]:text-[32px]">{TESTIMONIALS.title}</h2>
-          <p className="mt-4 text-[18px] leading-[1.6] text-muted-foreground">{TESTIMONIALS.sub}</p>
+          <p className="mt-4 text-[18px] leading-[1.45] text-muted-foreground">{TESTIMONIALS.sub}</p>
         </div>
         <div className="mt-14 grid grid-cols-3 gap-6 max-[899px]:grid-cols-1">
           {TESTIMONIALS.items.map((t) => (
             <figure key={t.name} className="flex flex-col rounded-2xl border border-[#162035]/50 bg-[#0d1322]/60 p-8">
               <div className="flex gap-1 text-[#f59e0b]">{[0, 1, 2, 3, 4].map((k) => <Star key={k} className="h-5 w-5 fill-current" />)}</div>
-              <blockquote className="mt-5 flex-1 text-[17px] font-medium leading-[1.6] text-foreground/95">"{t.quote}"</blockquote>
+              <blockquote className="mt-5 flex-1 text-[16px] font-medium leading-[1.7] text-foreground/95">"{t.quote}"</blockquote>
               <figcaption className="mt-6 border-t border-white/[0.06] pt-5"><span className="block text-[15.2px] font-semibold">{t.name}</span><span className="block text-[14px] text-muted-foreground">{t.role}</span></figcaption>
             </figure>
           ))}
@@ -323,7 +323,7 @@ export function SiteHome({ section }: { section?: string }) {
           <p className="mx-auto mt-5 max-w-[560px] text-[18px] leading-[1.6] text-muted-foreground">{START.body}</p>
           <div className="mt-10 text-[12px] font-bold tracking-[0.2em] text-muted-foreground">{START.getTitle}</div>
           <ul className="mx-auto mt-5 grid max-w-[560px] grid-cols-2 gap-x-10 gap-y-3 text-left max-[599px]:grid-cols-1">
-            {START.get.map((g) => <li key={g} className="flex items-center gap-2.5 text-[15px]"><CircleCheck className="h-[18px] w-[18px] shrink-0 text-[#3b82f6]" />{g}</li>)}
+            {START.get.map((g) => <li key={g} className="flex items-center gap-2.5 text-[14.4px]"><CircleCheck className="h-[18px] w-[18px] shrink-0 text-[#3b82f6]" />{g}</li>)}
           </ul>
           <Link to="/login" className={cn(gradBtn, "mt-10 h-[45px] text-[16px]")}>{START.cta} <ArrowRight className="h-4 w-4" /></Link>
         </div>
@@ -346,7 +346,7 @@ function Pricing() {
   const [who, setWho] = useState<"personal" | "business">("personal");
   const [term, setTerm] = useState<"monthly" | "annual">("monthly");
   const plans: Plan[] = PRICING[who][term];
-  const pill = "rounded-full bg-[#1d293d] px-4 py-1 text-[17px] font-semibold";
+  const pill = "rounded-full bg-[#1d293d] px-4 py-1 text-[16px] font-medium";
   return (
     <section id="pricing" className={cn(wrap, "scroll-mt-24 pt-28")}>
       <Head eyebrow={PRICING.eyebrow} lines={PRICING.title} sub={PRICING.sub} />
@@ -370,20 +370,20 @@ function Pricing() {
           const points = trial ? p.points.slice(1) : p.points;
           return (
             <div key={p.name} className={cn("relative flex flex-col rounded-2xl border bg-[#0d1322]/60 p-8", p.popular ? "border-[#3b82f6]/40 shadow-[0_0_40px_-10px_rgba(59,130,246,0.3)]" : "border-[#162035]/50")}>
-              {p.popular && <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#3b82f6] px-4 py-0.5 text-[12px] font-bold text-white">Most Popular</span>}
+              {p.popular && <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#3b82f6] px-4 py-0.5 text-[11.2px] font-bold text-white">Most Popular</span>}
               <div className="text-[16px] font-extrabold tracking-[0.04em]">{p.name}</div>
               {p.tag && <div className={cn(pill, "mt-2 self-start text-muted-foreground")}>{p.tag}</div>}
               {p.range && <div className="mt-1 text-[14px] text-muted-foreground">{p.range}</div>}
-              {p.old && <div className="mt-3 flex items-center gap-2"><span className="text-[15px] font-semibold text-muted-foreground line-through">{p.old}</span>{p.save && <span className="rounded-2xl bg-[#ffd981] px-2 py-0.5 text-[12.5px] font-semibold text-[#0b0f1a]">{p.save}</span>}</div>}
-              <div className={cn("text-[36px] font-extrabold leading-tight tracking-[-0.01em]", !p.old && "mt-1")}>{p.price}</div>
+              {p.old && <div className="mt-3 flex items-center gap-2"><span className="text-[15px] font-semibold text-muted-foreground line-through">{p.old}</span>{p.save && <span className="rounded-2xl bg-[#ffd981] px-2 py-0.5 text-[12px] font-medium text-[#0b0f1a]">{p.save}</span>}</div>}
+              <div className={cn("text-[35.2px] font-black leading-tight tracking-[-0.01em]", !p.old && "mt-1")}>{p.price}</div>
               <div className="text-[14px] text-muted-foreground">{p.unit}</div>
-              {trial && <div className={cn(pill, "mt-4 self-start text-[#93c5fd]")}>3 months free trial</div>}
+              {trial && <div className={cn(pill, "mt-4 self-start font-bold text-[#93c5fd]")}>3 months free trial</div>}
               <div className="my-6 h-px bg-white/[0.07]" />
               {p.biz && <div className="mb-3 text-[12px] font-bold tracking-[0.14em] text-muted-foreground">MEMBER BENEFITS</div>}
-              <ul className="grid gap-3.5">{points.map((t) => <li key={t} className="flex items-start gap-3 text-[15px]"><CircleCheck className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#22c55e]" />{t}</li>)}</ul>
-              {p.biz && <><div className="mb-3 mt-6 text-[12px] font-bold tracking-[0.14em] text-muted-foreground">BUSINESS BENEFITS</div><ul className="grid gap-3.5">{p.biz.map((t) => <li key={t} className="flex items-start gap-3 text-[15px]"><CircleCheck className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#22c55e]" />{t}</li>)}</ul></>}
+              <ul className="grid gap-3.5">{points.map((t) => <li key={t} className="flex items-start gap-3 text-[14px]"><CircleCheck className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#22c55e]" />{t}</li>)}</ul>
+              {p.biz && <><div className="mb-3 mt-6 text-[12px] font-bold tracking-[0.14em] text-muted-foreground">BUSINESS BENEFITS</div><ul className="grid gap-3.5">{p.biz.map((t) => <li key={t} className="flex items-start gap-3 text-[14px]"><CircleCheck className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#22c55e]" />{t}</li>)}</ul></>}
               <div className="flex-1" />
-              <Link to="/subscribe" className={cn("mt-10 flex h-[45px] items-center justify-center rounded-lg text-[17px] font-bold transition", p.popular ? "bg-[linear-gradient(#3b82f6,#2563eb)] text-white shadow-[0_4px_14px_rgba(59,130,246,0.35)] hover:brightness-110" : "border border-[#3b82f6]/70 bg-[#0f1a33] text-[#3b82f6] hover:bg-[#13213f]")}>{PRICING.cta}</Link>
+              <Link to="/subscribe" className={cn("mt-10 flex h-[45px] items-center justify-center rounded-lg text-[16px] font-bold transition", p.popular ? "bg-[linear-gradient(#3b82f6,#2563eb)] text-white shadow-[0_4px_14px_rgba(59,130,246,0.35)] hover:brightness-110" : "border border-[#3b82f6]/70 bg-[#0f1a33] text-[#3b82f6] hover:bg-[#13213f]")}>{PRICING.cta}</Link>
             </div>
           );
         })}
