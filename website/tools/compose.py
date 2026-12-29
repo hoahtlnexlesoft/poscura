@@ -63,7 +63,7 @@ svg.net{position:absolute;inset:0}
 
 
 def net(w, h, pts, edges, col="#2fb8d6"):
-    lines = "".join(f'<line x1="{pts[a][0]}" y1="{pts[a][1]}" x2="{pts[b][0]}" y2="{pts[b][1]}" stroke="{col}" stroke-opacity=".45" stroke-width="1.2"/>' for a, b in edges)
+    lines = "".join(f'<line x1="{pts[a][0]}" y1="{pts[a][1]}" x2="{pts[b][0]}" y2="{pts[b][1]}" stroke="{col}" stroke-opacity=".6" stroke-width="1.8"/>' for a, b in edges)
     dots = "".join(f'<circle cx="{x}" cy="{y}" r="{3.2 if i%3 else 5}" fill="{col}" fill-opacity=".9"/><circle cx="{x}" cy="{y}" r="11" fill="{col}" fill-opacity=".12"/>' for i, (x, y) in enumerate(pts))
     return f'<svg class="net" viewBox="0 0 {w} {h}" width="{w}" height="{h}">{lines}{dots}</svg>'
 
@@ -79,11 +79,14 @@ def window(img, x, y, w):
 CANVASES = {
     # hero: office photo panel, the phone running a live check in front, network lines like the current hero
     "hero": (1416, 825, lambda: "".join([
-        glow(820, 420, 620, "radial-gradient(#1e6fd9,transparent 70%)"),
-        net(1416, 825, [(150, 330), (300, 140), (430, 520), (250, 640), (1240, 120), (1360, 300), (1300, 560), (1150, 720), (90, 470)],
-            [(0, 1), (0, 2), (2, 3), (0, 8), (8, 3), (1, 2), (4, 5), (5, 6), (6, 7), (4, 6)]),
-        f'<div class="photo" style="left:250px;top:205px;width:860px;height:450px"><img src="{uri("office-night.jpg")}" style="object-position:20% 40%"/></div>',
-        phone("live4.png", 740, 840, 42),
+        glow(760, 430, 760, "radial-gradient(#1e6fd9,transparent 70%)"),
+        net(1416, 825, [(40, 300), (210, 80), (330, 360), (120, 560), (280, 760), (520, 120), (600, 470), (470, 690),
+                        (930, 40), (1040, 330), (1150, 120), (1330, 220), (1240, 470), (1390, 600), (1120, 700), (1300, 800), (820, 780), (20, 700)],
+            [(0, 1), (0, 2), (1, 2), (0, 3), (2, 3), (3, 4), (2, 6), (1, 5), (5, 2), (5, 6), (6, 7), (3, 7), (4, 7), (3, 17), (17, 4),
+             (5, 8), (8, 10), (8, 9), (9, 10), (10, 11), (11, 12), (9, 12), (12, 13), (11, 13), (12, 14), (13, 15), (14, 15), (14, 16), (7, 16), (6, 9)]),
+        f'<div class="photo" style="left:110px;top:150px;width:1080px;height:560px"><img src="{uri("office-night.jpg")}" style="object-position:20% 40%"/></div>',
+        net(1416, 825, [(110, 330), (330, 360), (600, 470), (470, 690), (330, 200)], [(0, 1), (1, 2), (2, 3), (1, 3), (1, 4), (4, 0)]),
+        phone("live4.png", 790, 830, 18),
     ])),
     # real-time: the desktop app mid-check behind, the phone in front, same detection on both
     "real-time": (650, 500, lambda: "".join([

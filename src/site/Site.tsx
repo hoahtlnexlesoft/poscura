@@ -179,7 +179,7 @@ export function SiteHome({ section }: { section?: string }) {
               <button onClick={() => setDemo(true)} className={cn(ghostBtn, "h-[45px] text-[16px]")}><Play className="h-4 w-4 fill-current" />{HERO.secondary}</button>
             </div>
           </div>
-          <img src={heroImg} alt="Your AI Personalized-hero" className="w-full" width={1416} height={825} />
+          <img src={heroImg} alt="Your AI Personalized-hero" className="w-[118%] max-w-none min-[1024px]:-mr-[10%] max-[1023px]:w-full" width={1416} height={825} />
         </div>
       </section>
 
