@@ -49,11 +49,11 @@ function Eyebrow({ children }: { children: ReactNode }) {
   return <div className="text-[12px] font-bold uppercase tracking-[0.2em] text-primary">{children}</div>;
 }
 
-function Title({ lines, as = "h2", className }: { lines: readonly string[]; as?: "h1" | "h2"; className?: string }) {
+function Title({ lines, as = "h2", className, br = false }: { lines: readonly string[]; as?: "h1" | "h2"; className?: string; br?: boolean }) {
   const T = as;
   return (
-    <T className={cn(as === "h1" ? "text-[60px] font-extrabold leading-[1.1] tracking-[-1.5px] max-[1099px]:text-[48px] max-[699px]:text-[38px]" : "text-[48px] font-bold leading-[1.2] tracking-[-0.01em] max-[1099px]:text-[40px] max-[699px]:text-[32px]", className)}>
-      {lines[0]} {lines[1] && <>{as === "h1" && <br className="max-[699px]:hidden" />}<span className="pc-grad">{lines[1]}</span></>}
+    <T className={cn(as === "h1" ? "text-[60px] font-extrabold leading-[1.1] tracking-[-1.5px] max-[1099px]:text-[48px] max-[699px]:text-[38px]" : "text-[clamp(26px,3.3vw,48px)] font-bold leading-[1.2] tracking-[-0.01em] min-[700px]:whitespace-nowrap", className)}>
+      {lines[0]} {lines[1] && <>{(as === "h1" || br) && <br className="max-[699px]:hidden" />}<span className="pc-grad">{lines[1]}</span></>}
     </T>
   );
 }
@@ -313,7 +313,7 @@ export function SiteHome({ section }: { section?: string }) {
       <section className="mt-28 border-y border-[#162035]/60 bg-[#0d1322]/40 py-24">
         <div className="mx-auto w-[min(900px,calc(100%-40px))] rounded-2xl border border-[#162035]/50 bg-[#0d1322]/60 p-16 text-center max-[699px]:p-7">
           <Eyebrow>{START.eyebrow}</Eyebrow>
-          <Title lines={START.title} className="mt-3" />
+          <Title lines={START.title} br className="mt-3" />
           <p className="mx-auto mt-5 max-w-[560px] text-[18px] leading-[1.6] text-muted-foreground">{START.body}</p>
           <div className="mt-10 text-[12px] font-bold tracking-[0.2em] text-muted-foreground">{START.getTitle}</div>
           <ul className="mx-auto mt-5 grid max-w-[560px] grid-cols-2 gap-x-10 gap-y-3 text-left max-[599px]:grid-cols-1">
