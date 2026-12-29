@@ -19,25 +19,33 @@ SIG = ('<svg width="{s}" height="{s}" viewBox="0 0 24 24" fill="#fff"><rect x="2
 
 def phone(img, h, x, y, rot=0, z=2, glow=True):
     """iPhone-style frame around a 390x844 app screen; h = outer height in px"""
+    # real proportions: thin titanium band, black bezel, screen 390 x (844 + status bar)
     w = h * 410 / (864 + 48)
-    r = w * 0.155
-    sb = w * 0.968 * 48 / 390  # status bar height, in the screen's scale
+    ring, bez = w * 0.012, w * 0.03
+    r = w * 0.165
+    inner = w - 2 * (ring + bez)
+    sb = inner * 48 / 390
     fs = sb * 0.36
+    btn = lambda side, top, hh: f'<i class="btn" style="{side}:{-w*0.009}px;top:{h*top}px;height:{h*hh}px;width:{w*0.012}px"></i>'
     return f"""
-<div class="phone" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;border-radius:{r}px;transform:rotate({rot}deg);z-index:{z};{'' if glow else 'box-shadow:none'}">
-  <div class="screen" style="border-radius:{r*0.86}px">
+<div class="phone" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;border-radius:{r}px;padding:{ring}px;transform:rotate({rot}deg);z-index:{z};{'' if glow else 'box-shadow:none'}">
+  {btn('left',.18,.045)}{btn('left',.26,.075)}{btn('left',.35,.075)}{btn('right',.27,.11)}
+  <div class="bez" style="border-radius:{r-ring}px;padding:{bez}px">
+  <div class="screen" style="border-radius:{r-ring-bez}px">
     <div class="sb" style="height:{sb}px;font-size:{fs}px;padding:0 {sb*0.62}px"><b>9:41</b><span>{SIG.format(s=fs*1.05)}</span></div>
     <img src="{uri(img)}" style="height:calc(100% - {sb}px)"/>
-    <div class="island" style="width:{w*0.28}px;height:{w*0.075}px;top:{w*0.028}px"></div>
-  </div>
+    <div class="island" style="width:{inner*0.3}px;height:{inner*0.088}px;top:{inner*0.03}px"></div>
+  </div></div>
 </div>"""
 
 
 CSS = """
 *{margin:0;box-sizing:border-box} html,body{background:transparent;overflow:hidden}
 .c{position:relative;overflow:hidden}
-.phone{position:absolute;padding:1.6%;background:linear-gradient(145deg,#3a4150,#14181f 40%,#2a303b);
-  box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 30px 60px -20px rgba(0,0,0,.85),0 0 60px -10px rgba(47,140,255,.35)}
+.phone{position:absolute;background:linear-gradient(135deg,#b9bec7 0%,#5b616b 12%,#2a2e35 35%,#1c1f24 60%,#4d535d 85%,#aab0ba 100%);
+  box-shadow:0 0 0 .5px rgba(255,255,255,.25) inset,0 40px 70px -25px rgba(0,0,0,.9),0 0 70px -12px rgba(47,140,255,.35)}
+.phone .bez{width:100%;height:100%;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.06) inset}
+.btn{position:absolute;display:block;border-radius:2px;background:linear-gradient(90deg,#3a3f47,#9aa0a9,#3a3f47)}
 .phone .screen{position:relative;width:100%;height:100%;overflow:hidden;background:#05070b}
 .phone img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 .sb{display:flex;align-items:center;justify-content:space-between;color:#fff;font-family:-apple-system,"SF Pro Text","Inter",sans-serif;background:#05070b}.sb span{display:flex;gap:.3em;align-items:center}

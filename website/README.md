@@ -27,7 +27,7 @@ change.
 
 ## Demo video — "Watch Demo"
 
-- `video/poscura-demo.mp4`: 1920×1080, 30 fps, H.264, no audio, 79 s, 7.5 MB, `faststart` for streaming.
+- `video/poscura-demo.mp4`: 1920×1080, 30 fps, H.264, no audio, 79 s, 7.9 MB, `faststart` for streaming.
 - `video/poscura-demo-poster.jpg`: still for the player before it plays.
 
 The phone walks through the current app in order: Dashboard → Posture Monitor (live check, detection

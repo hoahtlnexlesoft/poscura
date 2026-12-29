@@ -15,16 +15,19 @@ PAGE = f"""<html><head><style>
 *{{margin:0}} body{{position:fixed;inset:0;width:1920px;height:1080px;overflow:hidden;background:#05070b;font-family:Quicksand,sans-serif}}
 .bg{{position:absolute;inset:-40px;background:url({bg}) center/cover;filter:blur(26px) brightness(.38) saturate(1.2)}}
 .glow{{position:absolute;left:50%;top:50%;width:900px;height:900px;transform:translate(-50%,-50%);background:radial-gradient(rgba(47,140,255,.28),transparent 65%)}}
-.phone{{position:absolute;left:50%;top:50%;width:430px;height:938px;transform:translate(-50%,-50%) scale(1.06);border-radius:64px;padding:14px;
-  background:linear-gradient(145deg,#3a4150,#14181f 40%,#2a303b);box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 50px 100px -30px rgba(0,0,0,.9),0 0 90px -10px rgba(47,140,255,.4)}}
-.scr{{position:relative;width:402px;height:910px;border-radius:52px;overflow:hidden;background:#05070b}}
+.phone{{position:absolute;left:50%;top:50%;width:430px;height:938px;transform:translate(-50%,-50%) scale(1.06);border-radius:70px;padding:5px;
+  background:linear-gradient(135deg,#b9bec7 0%,#5b616b 12%,#2a2e35 35%,#1c1f24 60%,#4d535d 85%,#aab0ba 100%);
+  box-shadow:0 0 0 .5px rgba(255,255,255,.25) inset,0 60px 110px -35px rgba(0,0,0,.95),0 0 100px -10px rgba(47,140,255,.4)}}
+.bez{{width:420px;height:928px;border-radius:65px;background:#000;padding:9px;box-sizing:border-box;box-shadow:0 0 0 1px rgba(255,255,255,.06) inset}}
+.btn{{position:absolute;width:5px;border-radius:2px;background:linear-gradient(90deg,#3a3f47,#9aa0a9,#3a3f47)}}
+.scr{{position:relative;width:402px;height:910px;border-radius:56px;overflow:hidden;background:#05070b}}
 .sb{{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;color:#fff;font:600 15px -apple-system,Inter,sans-serif}}
 iframe{{border:0;background:#05070b;width:390px;height:844px;transform:scale(1.0308);transform-origin:0 0;display:block}}
-.isl{{position:absolute;left:50%;top:11px;width:118px;height:32px;margin-left:-59px;background:#000;border-radius:20px;z-index:2}}
+.isl{{position:absolute;left:50%;top:11px;width:122px;height:35px;margin-left:-61px;background:#000;border-radius:20px;z-index:2}}
 .fade{{position:absolute;inset:0;background:#05070b;opacity:1;transition:opacity .6s;pointer-events:none;z-index:5}}
 </style></head><body><div class="bg"></div><div class="glow"></div>
-<div class="phone"><div class="scr"><div class="isl"></div><div class="sb"><span>9:41</span><span style="display:flex;gap:5px;align-items:center">{SIG}</span></div>
-<iframe id="f" src="/?demo=today"></iframe></div></div><div class="fade" id="fade"></div></body></html>"""
+<div class="phone"><i class="btn" style="left:-4px;top:170px;height:40px"></i><i class="btn" style="left:-4px;top:245px;height:70px"></i><i class="btn" style="left:-4px;top:330px;height:70px"></i><i class="btn" style="right:-4px;top:255px;height:100px"></i><div class="bez"><div class="scr"><div class="isl"></div><div class="sb"><span>9:41</span><span style="display:flex;gap:5px;align-items:center">{SIG}</span></div>
+<iframe id="f" src="/?demo=today"></iframe></div></div></div><div class="fade" id="fade"></div></body></html>"""
 
 
 def fonts(ctx):
