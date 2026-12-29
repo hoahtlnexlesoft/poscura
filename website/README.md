@@ -25,22 +25,21 @@ Note for "Community & AI Support": the app has no AI chat screen today, so the i
 screens only. The old image showed an AI chat. Keep the section copy as it is, or ask the BA if it should
 change.
 
-## Demo video — "Watch Demo"
+## Demo video — "Watch Demo" ("How Poscura works")
 
-- `video/poscura-demo.mp4`: 1920×1080, 30 fps, H.264, no audio, 79 s, 7.9 MB, `faststart` for streaming.
-- `video/poscura-demo-poster.jpg`: still for the player before it plays.
+- `video/poscura-demo.mp4`: the original "How Poscura works" clip (Drive: Nexle-Poscura/video-how-it-work/export),
+  1920×1024, 30 fps, 98.6 s, with its voice-over and music — only the app screens are new.
+  0:00–0:15 (office footage, logo) and 1:20–1:39 (download banner) are the original frames. 0:15–1:20 is rebuilt
+  on the same space background, with the same titles, layout and timing, from the current app: sign-in and
+  Dashboard → Real-time Posture Monitoring (live check) → the four body areas → Posture Insight Report (Posture
+  Summary, Posture Assessment, Daily habits, Head & Neck detail) → Personalized Workout Plan (Today's sessions,
+  All exercises, Goal / You need) → Tracking Progress (Chin Tucks, Session evaluation, Accuracy over time, Coach
+  comment, Before → After).
+- `video/poscura-demo-poster.jpg`: still for the player.
+- The prototype's website (`/site`) plays a lighter copy (`src/assets/site/poscura-demo.mp4`, 9 MB).
 
-The phone walks through the current app in order: Dashboard → Posture Monitor (live check, detection
-alerts) → Posture Summary → Head & Neck detail → Workout → Workout's Exercise → Community.
-
-Today "Watch Demo" opens a YouTube embed ("How Poscura works"). Either:
-1. upload `poscura-demo.mp4` to the Poscura YouTube channel and swap the embed's video ID, or
-2. host the mp4 with the site and play it in the modal with
-   `<video src="/assets/video/poscura-demo.mp4" poster="/assets/video/poscura-demo-poster.jpg" controls playsinline autoplay muted>`.
-
-The old YouTube video has a narrated story with stock footage. This one shows only the app, with no
-voice-over or captions, so nothing in it needs approval as new copy. If the narrated version should stay,
-keep it and use this as a second, product-only clip.
+To use it on poscura.ca, upload it to the Poscura YouTube channel in place of the current video, or host the mp4
+and play it in the modal.
 
 ## Making them again
 

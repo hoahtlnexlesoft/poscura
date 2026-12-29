@@ -325,7 +325,7 @@ export function SiteHome({ section }: { section?: string }) {
         <DialogContent className="max-w-[min(1100px,calc(100vw-48px))] gap-0 overflow-hidden rounded-[24px] border-white/[0.08] bg-black p-0">
           <DialogTitle className="sr-only">Poscura demo</DialogTitle>
           <DialogDescription className="sr-only">A walkthrough of the Poscura app</DialogDescription>
-          {demo && <video src={demoMp4} poster={demoPoster} controls autoPlay muted playsInline className="block aspect-video w-full" />}
+          {demo && <video src={demoMp4} poster={demoPoster} controls autoPlay playsInline className="block aspect-[1920/1024] w-full" />}
         </DialogContent>
       </Dialog>
     </>
