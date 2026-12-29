@@ -68,6 +68,33 @@ def net(w, h, pts, edges, col="#2fb8d6"):
     return f'<svg class="net" viewBox="0 0 {w} {h}" width="{w}" height="{h}">{lines}{dots}</svg>'
 
 
+def deco(w=650, h=500, flip=False):
+    """poscura.ca's background ornaments: dark rings, striped circles, dot clusters, a dashed gauge ring, soft discs"""
+    def X(x): return w - x if flip else x
+    def dots(cx, cy, r, step=9, col="#3a6fa8"):
+        out = []
+        for i in range(-r, r + 1, step):
+            for j in range(-r, r + 1, step):
+                if i * i + j * j <= r * r and (i // step + j // step) % 2 == 0:
+                    out.append(f'<circle cx="{cx+i}" cy="{cy+j}" r="1.7" fill="{col}" fill-opacity=".8"/>')
+        return "".join(out)
+    def stripes(cx, cy, r, ang, uid, col="#1f2f4a"):
+        return (f'<clipPath id="s{uid}"><circle cx="{cx}" cy="{cy}" r="{r}"/></clipPath>'
+                f'<g clip-path="url(#s{uid})" transform="rotate({ang} {cx} {cy})">'
+                + "".join(f'<rect x="{cx-r+k}" y="{cy-r}" width="2.2" height="{2*r}" fill="{col}"/>' for k in range(0, 2 * r, 6)) + "</g>")
+    dash = "".join(f'<line x1="{X(470)}" y1="{60-52}" x2="{X(470)}" y2="{60-40}" stroke="#1d2c46" stroke-width="7" stroke-linecap="round" transform="rotate({a} {X(470)} 60)"/>' for a in range(-120, 121, 20))
+    svg = (f'<svg class="net" viewBox="0 0 {w} {h}" width="{w}" height="{h}" style="z-index:0">'
+           f'<circle cx="{X(60)}" cy="{150}" r="22" fill="none" stroke="#14243f" stroke-width="7"/>'
+           + stripes(X(70), 340, 62, 0, 1)
+           + dash
+           + f'<circle cx="{X(585)}" cy="{345}" r="78" fill="#0f1c33"/>'
+           + stripes(X(560), 255, 24, 35, 2, "#2a3d5e")
+           + f'<circle cx="{X(470)}" cy="{445}" r="34" fill="none" stroke="#14243f" stroke-width="7"/>'
+           + dots(X(600), 175, 30) + dots(X(555), 445, 24) + dots(X(150), 470, 20)
+           + "</svg>")
+    return svg
+
+
 def glow(x, y, d, col):
     return f'<div class="glow" style="left:{x-d/2}px;top:{y-d/2}px;width:{d}px;height:{d}px;background:{col}"></div>'
 
@@ -96,18 +123,21 @@ CANVASES = {
     ])),
     # understand-what: the post-session report and a body part's detail
     "understand-what": (650, 500, lambda: "".join([
+        deco(flip=False),
         glow(330, 260, 400, "radial-gradient(#1aa6b7,transparent 70%)"),
         phone("report.png", 450, 105, 35, rot=-4),
         phone("body.png", 450, 335, 20, rot=4, z=3),
     ])),
     # personalized-workouts: the plan + today's sessions, and an exercise ready to start
     "personalized-workouts": (650, 500, lambda: "".join([
+        deco(flip=True),
         glow(330, 260, 400, "radial-gradient(#5b5bf0,transparent 70%)"),
         phone("wlist.png", 450, 105, 35, rot=-4),
         phone("exlist.png", 450, 335, 20, rot=4, z=3),
     ])),
     # community-support: the feed and a post with its replies
     "community-support": (650, 500, lambda: "".join([
+        deco(flip=False),
         glow(330, 260, 400, "radial-gradient(#1e6fd9,transparent 70%)"),
         phone("community.png", 450, 105, 35, rot=-4),
         phone("post.png", 450, 335, 20, rot=4, z=3),

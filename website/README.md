@@ -13,7 +13,7 @@ background, like the originals. An `@2x` copy is included for sharper images on 
 | Website section | Replace on the site | With | Size (@2x) | What it shows |
 |---|---|---|---|---|
 | Hero — "Your AI Personalized Posture Coach" | `/assets/core/hero.png` | `assets/core/hero.png` | 1416×825 (2832×1650) | Office photo with the phone running a live check: "Head forward" alert, angle lines, Posture now · Poor |
-| Real-Time AI Posture Coaching | `/assets/core/real-time.png` | `assets/core/real-time.png` | 650×500 (1300×1000) | Desktop app mid-check behind, the phone in front, same detection on both |
+| Real-Time AI Posture Coaching | `/assets/core/real-time.png` | `assets/core/real-time.png` | 650×500 (1300×1000) | The original composition (posture icons, devices tile, ornaments) with the camera card swapped for the current live check (Head forward) |
 | Understand What's Causing Your Discomfort | `/assets/core/understand-what.png` | `assets/core/understand-what.png` | 650×500 (1300×1000) | Posture Summary (score 62, Posture Assessment, body map) and a body part's detail (Head & Neck, Deviation over time, Joint angles) |
 | Personalized Workouts Built Just For You | `/assets/core/personalized-workouts.png` | `assets/core/personalized-workouts.png` | 650×500 (1300×1000) | Workout (Current workout, Today's sessions) and Workout's Exercise (Your exercises, All exercises) |
 | Community & AI Support | `/assets/core/community-support.png` | `assets/core/community-support.png` | 650×500 (1300×1000) | Community feed and a post with its replies |
