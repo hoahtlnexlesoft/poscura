@@ -87,8 +87,8 @@ def deco(w=650, h=500, flip=False):
            f'<circle cx="{X(60)}" cy="{150}" r="22" fill="none" stroke="#14243f" stroke-width="7"/>'
            + stripes(X(70), 340, 62, 0, 1)
            + dash
-           + f'<circle cx="{X(585)}" cy="{345}" r="78" fill="#0f1c33"/>'
-           + stripes(X(560), 255, 24, 35, 2, "#2a3d5e")
+           + f'<circle cx="{X(555)}" cy="{345}" r="72" fill="#0f1c33"/>'
+           + stripes(X(545), 258, 22, 35, 2, "#2a3d5e")
            + f'<circle cx="{X(470)}" cy="{445}" r="34" fill="none" stroke="#14243f" stroke-width="7"/>'
            + dots(X(600), 175, 30) + dots(X(555), 445, 24) + dots(X(150), 470, 20)
            + "</svg>")

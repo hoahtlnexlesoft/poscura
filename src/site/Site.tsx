@@ -1,8 +1,8 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import {
-  Activity, ArrowRight, Briefcase, Building2, Camera, ChartColumn, Check, Dumbbell, Facebook, FileText, Globe, GraduationCap,
-  Instagram, Linkedin, ListChecks, Mail, Menu, Monitor, Phone, Play, Quote, Smartphone, Sparkles, TrendingUp, Users, X,
+  Activity, ArrowRight, Briefcase, Building2, Camera, ChartColumn, Check, CircleCheck, Dumbbell, Eye, Facebook, FileSearch, FileText, Globe, GraduationCap,
+  Instagram, Linkedin, ListChecks, Mail, Menu, Monitor, MonitorSmartphone, Phone, Play, Quote, Send, Shield, Smartphone, Sparkles, Star, TabletSmartphone, Target, TrendingUp, Users, X, Zap,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
@@ -18,6 +18,7 @@ import workoutsImg from "@/assets/site/personalized-workouts.webp";
 import communityImg from "@/assets/site/community-support.webp";
 import demoMp4 from "@/assets/site/poscura-demo.mp4";
 import demoPoster from "@/assets/site/poscura-demo-poster.jpg";
+import bannerImg from "@/assets/site/download-banner.jpg";
 import { ABOUT, CONTACT, DOWNLOAD, FOOTER, HERO, NAV, OUTCOMES, PRICING, PROBLEM, START, STEPS, STORY, TESTIMONIALS, WHY, type LegalDoc, type Plan } from "./content";
 
 /* poscura.ca rebuilt in the app's "calm premium" style: tonal surfaces, hairline borders, one blue accent,
@@ -28,6 +29,7 @@ const FEATURE_ICON = { "real-time": Camera, "understand-what": ChartColumn, "per
 const wrap = "mx-auto w-full max-w-[1320px] px-6 max-[699px]:px-5";
 const card = "glass-card relative overflow-hidden";
 /* the app's gradient icon tile (as on the plan card) */
+const siteTile = "grid shrink-0 place-items-center rounded-lg border border-[#3b82f6]/20 bg-[#3b82f6]/10 text-[#3b82f6]";
 const gTile = "grid shrink-0 place-items-center rounded-lg border border-primary/20 bg-primary/10 text-primary";
 /* the app's inner tile, used inside cards */
 const inner = "rounded-2xl border border-[#162035]/50 bg-[#0d1322]/60";
@@ -84,9 +86,10 @@ const PlayMark = (p: { className?: string }) => <svg viewBox="0 0 24 24" {...p}>
 const WinMark = (p: { className?: string }) => <svg viewBox="0 0 24 24" {...p}><path fill="#F35325" d="M3 3h8.5v8.5H3z" /><path fill="#81BC06" d="M12.5 3H21v8.5h-8.5z" /><path fill="#05A6F0" d="M3 12.5h8.5V21H3z" /><path fill="#FFBA08" d="M12.5 12.5H21V21h-8.5z" /></svg>;
 const XMark = (p: { className?: string }) => <svg viewBox="0 0 24 24" fill="currentColor" {...p}><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77L17.75 3Zm-1.08 16.2h1.7L7.4 4.73H5.58l11.09 14.47Z" /></svg>;
 
-function StoreBtn({ mark, small, big }: { mark: ReactNode; small: string; big: string }) {
+function StoreBtn({ mark, small, big, tone = "blue" }: { mark: ReactNode; small: string; big: string; tone?: "blue" | "gold" }) {
   return (
-    <button type="button" className="inline-flex h-[54px] min-w-[200px] items-center justify-center gap-2.5 rounded-full border-2 border-[#3b82f6]/40 bg-white px-5 text-left text-[#0b0f1a] shadow-[0_6px_18px_-8px_rgba(59,130,246,0.6)] transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+    <button type="button" className={cn("inline-flex h-[54px] w-[220px] items-center justify-center gap-3 rounded-full border-2 px-5 text-left text-[#0b0f1a] transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
+      tone === "blue" ? "border-[#60a5fa] bg-white shadow-[0_0_14px_rgba(96,165,250,0.6)]" : "border-[#f5b342] bg-[#fff7e8] shadow-[0_0_14px_rgba(245,179,66,0.6)]")}>
       <span className="grid h-6 w-6 place-items-center">{mark}</span>
       <span className="leading-tight"><span className="block text-[10.5px] text-[#475569]">{small}</span><span className="block text-[16px] font-bold">{big}</span></span>
     </button>
@@ -125,31 +128,34 @@ export function SiteShell({ children }: { children: ReactNode }) {
         {open && <nav className={cn(wrap, "grid gap-1 pb-4 min-[1024px]:hidden")}>{NAV.map(item)}</nav>}
       </header>
       <main>{children}</main>
-      <footer className="mt-24 border-t border-white/[0.06]">
-        <div className={cn(wrap, "grid grid-cols-[1.4fr_1fr_1fr_1fr] gap-10 py-14 max-[899px]:grid-cols-2 max-[499px]:grid-cols-1")}>
+      <footer className="mt-24 border-t border-[#162035] bg-[#0d1322]/30 pb-8 pt-24">
+        <div className="grid w-full grid-cols-4 gap-10 px-6 max-[899px]:grid-cols-2 max-[499px]:grid-cols-1 min-[1024px]:px-10">
           <div>
-            <Link to="/site" search={{ s: undefined }} className="flex items-center gap-2.5"><img src={logo} alt="" className="h-8 w-8 rounded-lg object-contain" /><span className="text-[16px] font-bold tracking-[0.1em]">POSCURA</span></Link>
-            <p className="mt-4 max-w-[280px] text-[14px] leading-relaxed text-muted-foreground">{FOOTER.tagline}</p>
-            <div className="mt-5 flex gap-2">
-              {FOOTER.social.map(([n, href]) => {
-                const I = n === "LinkedIn" ? Linkedin : n === "Facebook" ? Facebook : n === "Instagram" ? Instagram : XMark;
-                return <a key={n} href={href} target="_blank" rel="noreferrer" aria-label={n} className="grid h-9 w-9 place-items-center rounded-full border border-white/[0.08] text-muted-foreground transition hover:border-white/20 hover:text-foreground"><I className="h-4 w-4" /></a>;
-              })}
-            </div>
+            <Link to="/site" search={{ s: undefined }} className="flex items-center" aria-label="Poscura home"><img src={logo} alt="" className="h-9 w-9 object-contain" /><span className="-ml-1.5 text-[24px] font-extrabold">OSCURA</span></Link>
+            <p className="mt-5 max-w-[260px] text-[17px] leading-[1.6] text-muted-foreground">{FOOTER.tagline}</p>
           </div>
           {[FOOTER.product, FOOTER.company, FOOTER.legal].map((g) => (
             <div key={g.title}>
-              <div className="text-[12px] font-semibold tracking-[0.18em] text-muted-foreground">{g.title}</div>
-              <ul className="mt-4 grid gap-2.5">
+              <div className="text-[12px] font-bold tracking-[0.2em]">{g.title}</div>
+              <ul className="mt-6 grid gap-4">
                 {g.links.map(([label, to]) => (
-                  <li key={label}>{to.startsWith("/") ? <Link to={to as "/site/about"} className="text-[14px] text-foreground/80 transition hover:text-foreground">{label}</Link>
-                    : <button onClick={() => go(to)} className="text-[14px] text-foreground/80 transition hover:text-foreground">{label}</button>}</li>
+                  <li key={label}>{to.startsWith("/") ? <Link to={to as "/site/about"} className="text-[15px] text-muted-foreground transition hover:text-foreground">{label}</Link>
+                    : <button onClick={() => go(to)} className="text-[15px] text-muted-foreground transition hover:text-foreground">{label}</button>}</li>
                 ))}
               </ul>
             </div>
           ))}
         </div>
-        <div className="border-t border-white/[0.06]"><div className={cn(wrap, "py-6 text-[13px] text-muted-foreground")}>{FOOTER.copy}</div></div>
+        <div className="mt-14 flex items-center justify-between gap-4 border-t border-[#162035] px-6 pt-8 min-[1024px]:px-10">
+          <span className="text-[16px] text-muted-foreground">{FOOTER.copy}</span>
+          <div className="flex gap-3">
+            {FOOTER.social.map(([n, href]) => {
+              const I = n === "LinkedIn" ? Linkedin : n === "Facebook" ? Facebook : n === "Instagram" ? Instagram : XMark;
+              const bg = n === "LinkedIn" ? "bg-[#0a66c2]/25 text-[#5aa0e6]" : n === "Facebook" ? "bg-[#1877f2]/25 text-[#6ea4f5]" : n === "Instagram" ? "bg-[linear-gradient(45deg,#f58529,#dd2a7b,#8134af)] text-white" : "bg-white/10 text-white";
+              return <a key={n} href={href} target="_blank" rel="noreferrer" aria-label={n} className={cn("grid h-[30px] w-[30px] place-items-center rounded-full transition hover:brightness-125", bg)}><I className="h-4 w-4" /></a>;
+            })}
+          </div>
+        </div>
       </footer>
     </div>
   );
@@ -179,7 +185,7 @@ export function SiteHome({ section }: { section?: string }) {
               <button onClick={() => setDemo(true)} className={cn(ghostBtn, "h-[45px] text-[16px]")}><Play className="h-4 w-4 fill-current" />{HERO.secondary}</button>
             </div>
           </div>
-          <img src={heroImg} alt="Your AI Personalized-hero" className="w-[118%] max-w-none min-[1024px]:-mr-[10%] max-[1023px]:w-full" width={1416} height={825} />
+          <img src={heroImg} alt="Your AI Personalized-hero" className="w-[112%] max-w-none min-[1024px]:-translate-x-[7%] max-[1023px]:w-full" width={1416} height={825} />
         </div>
       </section>
 
@@ -204,21 +210,18 @@ export function SiteHome({ section }: { section?: string }) {
         </div>
       </section>
 
-      {/* how it works */}
+      {/* how it works — as on poscura.ca */}
       <section id="how-it-works" className={cn(wrap, "scroll-mt-24 pt-28")}>
         <Head eyebrow={STEPS.eyebrow} lines={STEPS.title} sub={STEPS.sub} />
-        <ol className="mt-12 grid grid-cols-4 gap-4 max-[1023px]:grid-cols-2 max-[599px]:grid-cols-1">
+        <ol className="mt-14 grid grid-cols-4 gap-6 max-[1023px]:grid-cols-2 max-[599px]:grid-cols-1">
           {STEPS.items.map((s, i) => {
-            const I = [Activity, FileText, Dumbbell, TrendingUp][i];
+            const I = [Eye, FileSearch, Dumbbell, TrendingUp][i];
             return (
-              <li key={s.title} className={cn(card, "p-5")}>
-                <Glow />
-                <div className="relative flex items-center justify-between">
-                  <span className={cn(gTile, "h-12 w-12")}><I className="h-5 w-5" /></span>
-                  <span className="text-[56px] font-extrabold leading-none tabular-nums text-white/[0.06]">{i + 1}</span>
-                </div>
-                <h3 className="relative mt-5 text-[20px] font-bold">{s.title}</h3>
-                <p className="relative mt-1.5 text-[14px] leading-relaxed text-muted-foreground">{s.body}</p>
+              <li key={s.title} className="relative rounded-2xl border border-[#162035]/50 bg-[#0d1322]/60 p-8">
+                <span className="absolute right-6 top-4 text-[64px] font-extrabold leading-none text-white/[0.05]">{i + 1}</span>
+                <span className={cn(siteTile, "h-14 w-14")}><I className="h-6 w-6" /></span>
+                <h3 className="mt-6 text-[20px] font-bold">{s.title}</h3>
+                <p className="mt-3 text-[16px] leading-[1.7] text-muted-foreground">{s.body}</p>
               </li>
             );
           })}
@@ -227,41 +230,41 @@ export function SiteHome({ section }: { section?: string }) {
 
       {/* the invisible problem */}
       <section className={cn(wrap, "pt-28")}>
-        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-12 max-[899px]:grid-cols-1">
-          <div>
-            <Eyebrow>{PROBLEM.eyebrow}</Eyebrow>
-            <Title lines={PROBLEM.title} className="mt-3" />
-            <p className="mt-5 text-[16px] leading-relaxed text-muted-foreground">{PROBLEM.body}</p>
-            <figure className="mt-7 rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/[0.12] to-secondary/[0.06] px-5 py-4">
-              <Quote className="h-5 w-5 text-primary" />
-              <blockquote className="mt-2 text-[19px] font-medium leading-snug">"{PROBLEM.quote}"</blockquote>
-            </figure>
-          </div>
-          <div className="grid gap-4">
-            {PROBLEM.audiences.map((a, i) => {
-              const I = [Briefcase, GraduationCap, Building2][i];
-              return (
-                <Card key={a.title} title={a.title} icon={I}>
-                  <p className="text-[14.5px] leading-relaxed text-muted-foreground">{a.body}</p>
-                </Card>
-              );
-            })}
-          </div>
+        <div className="mx-auto max-w-[760px] text-center">
+          <Eyebrow>{PROBLEM.eyebrow}</Eyebrow>
+          <Title lines={PROBLEM.title} className="mt-3" />
+          <p className="mt-5 text-[18px] leading-[1.6] text-muted-foreground">{PROBLEM.body}</p>
+          <p className="mt-10 text-[22px] font-semibold italic leading-snug text-foreground/90">"{PROBLEM.quote}"</p>
+        </div>
+        <div className="mt-12 grid grid-cols-3 gap-6 max-[899px]:grid-cols-1">
+          {PROBLEM.audiences.map((a, i) => {
+            const I = [Monitor, GraduationCap, Briefcase][i];
+            const tone = ["border-[#3b82f6]/30 bg-[#3b82f6]/10 text-[#3b82f6]", "border-[#22c55e]/30 bg-[#22c55e]/10 text-[#22c55e]", "border-[#f59e0b]/30 bg-[#f59e0b]/10 text-[#f59e0b]"][i];
+            return (
+              <div key={a.title} className="rounded-2xl border border-[#162035]/50 bg-[#0d1322]/60 p-8 text-center">
+                <span className={cn("mx-auto grid h-16 w-16 place-items-center rounded-xl border", tone)}><I className="h-7 w-7" /></span>
+                <h3 className="mt-5 text-[17.6px] font-bold">{a.title}</h3>
+                <p className="mt-3 text-[16px] leading-[1.7] text-muted-foreground">{a.body}</p>
+              </div>
+            );
+          })}
         </div>
       </section>
 
       {/* why poscura */}
       <section id="why-poscura" className={cn(wrap, "scroll-mt-24 pt-28")}>
         <Head eyebrow={WHY.eyebrow} lines={WHY.title} sub={WHY.sub} />
-        <div className="mt-12 grid grid-cols-5 gap-4 max-[1099px]:grid-cols-3 max-[699px]:grid-cols-1">
-          {WHY.items.map((w) => (
-            <div key={w.title} className={cn(card, "p-4")}>
-              <Glow />
-              <span className={cn(gTile, "relative h-10 w-10")}><Sparkles className="h-4 w-4" /></span>
-              <h3 className="relative mt-4 text-[16px] font-semibold leading-snug">{w.title}</h3>
-              <p className="relative mt-1.5 text-[14px] leading-relaxed text-muted-foreground">{w.body}</p>
-            </div>
-          ))}
+        <div className="mx-auto mt-12 grid max-w-[900px] grid-cols-3 gap-6 max-[899px]:grid-cols-2 max-[599px]:grid-cols-1">
+          {WHY.items.map((w, i) => {
+            const I = [Zap, Activity, Shield, Target, TrendingUp][i];
+            return (
+              <div key={w.title} className="rounded-2xl border border-[#162035]/50 bg-[#0d1322]/60 p-7">
+                <span className={cn(siteTile, "h-12 w-12")}><I className="h-5 w-5" /></span>
+                <h3 className="mt-5 text-[16px] font-bold leading-snug">{w.title}</h3>
+                <p className="mt-2 text-[15px] leading-[1.6] text-muted-foreground">{w.body}</p>
+              </div>
+            );
+          })}
         </div>
       </section>
 
@@ -269,35 +272,37 @@ export function SiteHome({ section }: { section?: string }) {
 
       {/* testimonials */}
       <section className={cn(wrap, "pt-28")}>
-        <Head lines={[TESTIMONIALS.title]} sub={TESTIMONIALS.sub} />
-        <div className="mt-12 grid grid-cols-3 gap-4 max-[899px]:grid-cols-1">
+        <div className="mx-auto max-w-[760px] text-center">
+          <Quote className="mx-auto h-10 w-10 fill-[#3b82f6]/40 text-[#3b82f6]/0" />
+          <h2 className="mt-4 text-[48px] font-bold leading-[1.2] max-[699px]:text-[32px]">{TESTIMONIALS.title}</h2>
+          <p className="mt-4 text-[18px] leading-[1.6] text-muted-foreground">{TESTIMONIALS.sub}</p>
+        </div>
+        <div className="mt-14 grid grid-cols-3 gap-6 max-[899px]:grid-cols-1">
           {TESTIMONIALS.items.map((t) => (
-            <figure key={t.name} className={cn(card, "flex flex-col p-5")}>
-              <Glow />
-              <Quote className="relative h-6 w-6 text-primary" />
-              <blockquote className="relative mt-4 flex-1 text-[15.5px] leading-relaxed text-foreground/90">"{t.quote}"</blockquote>
-              <figcaption className={cn(inner, "relative mt-5 flex items-center gap-3 p-3")}>
-                <span className={cn(gTile, "h-10 w-10 rounded-full text-[13px] font-semibold")}>{t.name.split(" ").map((x) => x[0]).join("")}</span>
-                <span><span className="block text-[15px] font-semibold">{t.name}</span><span className="block text-[13px] text-muted-foreground">{t.role}</span></span>
-              </figcaption>
+            <figure key={t.name} className="flex flex-col rounded-2xl border border-[#162035]/50 bg-[#0d1322]/60 p-8">
+              <div className="flex gap-1 text-[#f59e0b]">{[0, 1, 2, 3, 4].map((k) => <Star key={k} className="h-5 w-5 fill-current" />)}</div>
+              <blockquote className="mt-5 flex-1 text-[17px] font-medium leading-[1.6] text-foreground/95">"{t.quote}"</blockquote>
+              <figcaption className="mt-6 border-t border-white/[0.06] pt-5"><span className="block text-[15.2px] font-semibold">{t.name}</span><span className="block text-[14px] text-muted-foreground">{t.role}</span></figcaption>
             </figure>
           ))}
         </div>
       </section>
 
-      {/* download */}
+      {/* download banner */}
       <section className={cn(wrap, "pt-28")}>
-        <div className={cn(card, "p-8 max-[699px]:p-5")}>
-          <Glow />
-          <div className="relative grid grid-cols-[0.85fr_1.1fr_1.1fr] gap-5 max-[1023px]:grid-cols-1">
-            <div className="self-center"><h2 className="text-[36px] font-bold leading-[1.2]">{DOWNLOAD.title}</h2><p className="mt-3 text-[15.5px] leading-relaxed text-muted-foreground">{DOWNLOAD.sub}</p></div>
-            {[{ ...DOWNLOAD.mobile, I: Smartphone, btns: [<StoreBtn key="a" mark={<AppleMark className="h-6 w-6" />} small="Download on the" big="App Store" />, <StoreBtn key="g" mark={<PlayMark className="h-5 w-5" />} small="GET IT ON" big="Google Play" />] },
-              { ...DOWNLOAD.desktop, I: Monitor, btns: [<StoreBtn key="m" mark={<AppleMark className="h-6 w-6" />} small="Download for" big="Mac OS" />, <StoreBtn key="w" mark={<WinMark className="h-5 w-5" />} small="Download for" big="Windows" />] }].map((d) => (
-              <div key={d.title} className={cn(inner, "p-5")}>
-                <span className={cn(gTile, "h-12 w-12")}><d.I className="h-5 w-5" /></span>
-                <h3 className="mt-4 text-[19px] font-semibold">{d.title}</h3>
-                <p className="mt-2 text-[14.5px] leading-relaxed text-muted-foreground">{d.body}</p>
-                <div className="mt-5 flex flex-wrap gap-2.5">{d.btns}</div>
+        <div className="relative overflow-hidden rounded-2xl bg-cover bg-center" style={{ backgroundImage: `url(${bannerImg})` }}>
+          <div className="relative grid grid-cols-[1fr_387px_387px] items-center gap-8 p-12 max-[1099px]:grid-cols-1 max-[699px]:p-6">
+            <div className="text-right max-[1099px]:text-left">
+              <h2 className="text-[36px] font-bold leading-[1.25]">{DOWNLOAD.title}</h2>
+              <p className="mt-4 text-[17px] leading-[1.6] text-white/85">{DOWNLOAD.sub}</p>
+            </div>
+            {[{ ...DOWNLOAD.mobile, I: TabletSmartphone, bg: "bg-[#0e76bc]/40", btns: [<StoreBtn key="a" tone="blue" mark={<AppleMark className="h-6 w-6" />} small="Download on the" big="App Store" />, <StoreBtn key="g" tone="gold" mark={<PlayMark className="h-6 w-6" />} small="GET IT ON" big="Google Play" />] },
+              { ...DOWNLOAD.desktop, I: MonitorSmartphone, bg: "bg-[#c88b2c]/[0.79]", btns: [<StoreBtn key="m" tone="blue" mark={<AppleMark className="h-6 w-6" />} small="Download for" big="Mac OS" />, <StoreBtn key="w" tone="gold" mark={<WinMark className="h-6 w-6" />} small="Download for" big="Windows" />] }].map((d) => (
+              <div key={d.title} className={cn("flex flex-col items-center rounded-2xl p-6 text-center backdrop-blur-sm", d.bg)}>
+                <d.I className="h-12 w-12" strokeWidth={1.5} />
+                <h3 className="mt-3 text-[24px] font-bold">{d.title}</h3>
+                <p className="mt-2 text-[16px] leading-[1.5] text-white/90">{d.body}</p>
+                <div className="mt-5 grid gap-3">{d.btns}</div>
               </div>
             ))}
           </div>
@@ -305,17 +310,16 @@ export function SiteHome({ section }: { section?: string }) {
       </section>
 
       {/* start today */}
-      <section className={cn(wrap, "pt-28")}>
-        <div className="grid grid-cols-[1.2fr_1fr] items-center gap-12 max-[899px]:grid-cols-1">
-          <div>
-            <Eyebrow>{START.eyebrow}</Eyebrow>
-            <Title lines={START.title} className="mt-3" />
-            <p className="mt-5 text-[16px] leading-relaxed text-muted-foreground">{START.body}</p>
-            <Link to="/login" className={cn(gradBtn, "mt-8 h-[45px] text-[16px]")}>{START.cta}<ArrowRight className="h-4 w-4" /></Link>
-          </div>
-          <Card title={START.getTitle} icon={ListChecks}>
-            <Checks items={START.get} />
-          </Card>
+      <section className="mt-28 border-y border-[#162035]/60 bg-[#0d1322]/40 py-24">
+        <div className="mx-auto w-[min(900px,calc(100%-40px))] rounded-2xl border border-[#162035]/50 bg-[#0d1322]/60 p-16 text-center max-[699px]:p-7">
+          <Eyebrow>{START.eyebrow}</Eyebrow>
+          <Title lines={START.title} className="mt-3" />
+          <p className="mx-auto mt-5 max-w-[560px] text-[18px] leading-[1.6] text-muted-foreground">{START.body}</p>
+          <div className="mt-10 text-[12px] font-bold tracking-[0.2em] text-muted-foreground">{START.getTitle}</div>
+          <ul className="mx-auto mt-5 grid max-w-[560px] grid-cols-2 gap-x-10 gap-y-3 text-left max-[599px]:grid-cols-1">
+            {START.get.map((g) => <li key={g} className="flex items-center gap-2.5 text-[15px]"><CircleCheck className="h-[18px] w-[18px] shrink-0 text-[#3b82f6]" />{g}</li>)}
+          </ul>
+          <Link to="/login" className={cn(gradBtn, "mt-10 h-[45px] text-[16px]")}>{START.cta} <ArrowRight className="h-4 w-4" /></Link>
         </div>
       </section>
 
@@ -332,49 +336,51 @@ export function SiteHome({ section }: { section?: string }) {
   );
 }
 
-function Seg<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: [T, ReactNode][] }) {
-  return (
-    <div role="radiogroup" className="inline-flex rounded-full bg-white/[0.04] p-1 ring-1 ring-inset ring-white/[0.06]">
-      {options.map(([v, label]) => (
-        <button key={v} role="radio" aria-checked={value === v} onClick={() => onChange(v)}
-          className={cn("inline-flex h-10 items-center gap-2 rounded-full px-5 text-[15px] font-semibold transition", value === v ? "bg-[#3b82f6] text-white" : "text-muted-foreground hover:text-foreground")}>{label}</button>
-      ))}
-    </div>
-  );
-}
-
 function Pricing() {
   const [who, setWho] = useState<"personal" | "business">("personal");
   const [term, setTerm] = useState<"monthly" | "annual">("monthly");
   const plans: Plan[] = PRICING[who][term];
+  const pill = "rounded-full bg-[#1d293d] px-4 py-1 text-[17px] font-semibold";
   return (
     <section id="pricing" className={cn(wrap, "scroll-mt-24 pt-28")}>
       <Head eyebrow={PRICING.eyebrow} lines={PRICING.title} sub={PRICING.sub} />
-      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-        <Seg value={who} onChange={setWho} options={[["personal", "Personal"], ["business", "Business"]]} />
-        <Seg value={term} onChange={setTerm} options={[["monthly", "Monthly"], ["annual", <>Annual <span className="rounded-md bg-success/15 px-1.5 py-0.5 text-[10.5px] font-bold text-success">{PRICING.save[who]}</span></>]]} />
-      </div>
-      <div className={cn("mt-10 grid gap-4", plans.length === 3 ? "grid-cols-3 max-[1023px]:grid-cols-1" : "mx-auto max-w-[820px] grid-cols-2 max-[799px]:grid-cols-1")}>
-        {plans.map((p) => (
-          <div key={p.name} className={cn("relative flex flex-col rounded-2xl border bg-[#0d1322]/60 p-8", p.popular ? "border-primary/40 shadow-[0_0_40px_-10px_rgba(59,130,246,0.3)]" : "border-[#162035]/50")}>
-            {p.popular && <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-[#3b82f6] px-4 py-0.5 text-[12px] font-bold text-white">Most Popular</span>}
-            <div className="text-[17px] font-bold tracking-[0.06em]">{p.name}</div>
-            {p.tag && <div className="mt-1 text-[13px] text-foreground/75">{p.tag}</div>}
-            {p.range && <div className="mt-1 text-[13px] text-foreground/75">{p.range}</div>}
-            <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              {p.old && <span className="text-[16px] text-muted-foreground line-through">{p.old}</span>}
-              {p.save && <span className="rounded-2xl bg-[#ffd981] px-2 py-0.5 text-[12.5px] font-semibold text-[#0b0f1a]">{p.save}</span>}
-            </div>
-            <div className="mt-1 text-[36px] font-extrabold tracking-[-0.02em] tabular-nums">{p.price}</div>
-            <div className="text-[13.5px] text-muted-foreground">{p.unit}</div>
-            <div className="my-6 h-px bg-white/[0.06]" />
-            {p.biz && <div className="mb-3 text-[12px] font-semibold tracking-[0.16em] text-muted-foreground">Member Benefits</div>}
-            <Checks items={p.points} />
-            {p.biz && <><div className="mb-3 mt-6 text-[12px] font-semibold tracking-[0.16em] text-muted-foreground">Business Benefits</div><Checks items={p.biz} /></>}
-            <div className="flex-1" />
-            <Link to="/subscribe" className={cn(p.popular ? gradBtn : ghostBtn, "mt-8 h-12 w-full text-[15px]")}>{PRICING.cta}</Link>
-          </div>
+      <div className="mt-8 flex justify-center">
+        {(["personal", "business"] as const).map((v) => (
+          <button key={v} onClick={() => setWho(v)} className={cn("border-b-2 px-5 py-2.5 text-[14px] font-semibold capitalize transition", who === v ? "border-[#3b82f6] text-[#3b82f6]" : "border-transparent text-muted-foreground hover:text-foreground")}>{v}</button>
         ))}
+      </div>
+      <div className="mt-5 flex justify-center">
+        <div role="radiogroup" className="inline-flex rounded-full border border-[#162035] bg-[#101829] p-1">
+          {(["monthly", "annual"] as const).map((v) => (
+            <button key={v} role="radio" aria-checked={term === v} onClick={() => setTerm(v)} className={cn("inline-flex items-center gap-2 rounded-full px-5 py-2 text-[14px] font-semibold capitalize transition", term === v ? "bg-[#3b82f6] text-white" : "text-muted-foreground hover:text-foreground")}>
+              {v}{v === "annual" && <span className="rounded-md bg-[#22c55e]/15 px-1.5 py-0.5 text-[10.5px] font-bold normal-case text-[#22c55e]">{PRICING.save[who]}</span>}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className={cn("mx-auto mt-12 grid gap-6", plans.length === 3 ? "max-w-[960px] grid-cols-3 max-[899px]:grid-cols-1" : "max-w-[632px] grid-cols-2 max-[699px]:grid-cols-1")}>
+        {plans.map((p) => {
+          const trial = p.points[0] === "3 months free trial";
+          const points = trial ? p.points.slice(1) : p.points;
+          return (
+            <div key={p.name} className={cn("relative flex flex-col rounded-2xl border bg-[#0d1322]/60 p-8", p.popular ? "border-[#3b82f6]/40 shadow-[0_0_40px_-10px_rgba(59,130,246,0.3)]" : "border-[#162035]/50")}>
+              {p.popular && <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#3b82f6] px-4 py-0.5 text-[12px] font-bold text-white">Most Popular</span>}
+              <div className="text-[16px] font-extrabold tracking-[0.04em]">{p.name}</div>
+              {p.tag && <div className={cn(pill, "mt-2 self-start text-muted-foreground")}>{p.tag}</div>}
+              {p.range && <div className="mt-1 text-[14px] text-muted-foreground">{p.range}</div>}
+              {p.old && <div className="mt-3 flex items-center gap-2"><span className="text-[15px] font-semibold text-muted-foreground line-through">{p.old}</span>{p.save && <span className="rounded-2xl bg-[#ffd981] px-2 py-0.5 text-[12.5px] font-semibold text-[#0b0f1a]">{p.save}</span>}</div>}
+              <div className={cn("text-[36px] font-extrabold leading-tight tracking-[-0.01em]", !p.old && "mt-1")}>{p.price}</div>
+              <div className="text-[14px] text-muted-foreground">{p.unit}</div>
+              {trial && <div className={cn(pill, "mt-4 self-start text-[#93c5fd]")}>3 months free trial</div>}
+              <div className="my-6 h-px bg-white/[0.07]" />
+              {p.biz && <div className="mb-3 text-[12px] font-bold tracking-[0.14em] text-muted-foreground">MEMBER BENEFITS</div>}
+              <ul className="grid gap-3.5">{points.map((t) => <li key={t} className="flex items-start gap-3 text-[15px]"><CircleCheck className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#22c55e]" />{t}</li>)}</ul>
+              {p.biz && <><div className="mb-3 mt-6 text-[12px] font-bold tracking-[0.14em] text-muted-foreground">BUSINESS BENEFITS</div><ul className="grid gap-3.5">{p.biz.map((t) => <li key={t} className="flex items-start gap-3 text-[15px]"><CircleCheck className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#22c55e]" />{t}</li>)}</ul></>}
+              <div className="flex-1" />
+              <Link to="/subscribe" className={cn("mt-10 flex h-[45px] items-center justify-center rounded-lg text-[17px] font-bold transition", p.popular ? "bg-[linear-gradient(#3b82f6,#2563eb)] text-white shadow-[0_4px_14px_rgba(59,130,246,0.35)] hover:brightness-110" : "border border-[#3b82f6]/70 bg-[#0f1a33] text-[#3b82f6] hover:bg-[#13213f]")}>{PRICING.cta}</Link>
+            </div>
+          );
+        })}
       </div>
     </section>
   );
@@ -383,29 +389,23 @@ function Pricing() {
 function Contact() {
   const [sent, setSent] = useState(false);
   const f = CONTACT.fields;
-  const field = "relative h-[53px] w-full rounded-lg border border-[#1d293d] bg-[#0f1628] px-4 text-[15px] text-foreground placeholder:text-muted-foreground/70 transition focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30";
+  const field = "h-[53px] w-full rounded-lg border border-[#1d293d] bg-[#0f1628] px-3.5 text-[14px] font-medium text-foreground placeholder:text-muted-foreground transition focus:border-[#3b82f6] focus:outline-none";
+  const rows: [typeof Globe, string, string][] = [[Globe, CONTACT.web, "https://www.poscura.ca"], ...CONTACT.phones.map((p) => [Phone, p, "tel:" + p.replace(/[^+\d]/g, "")] as [typeof Globe, string, string]), [Mail, CONTACT.email, "mailto:" + CONTACT.email]];
   return (
     <section id="contact" className={cn(wrap, "scroll-mt-24 pt-28")}>
-      <div className="grid grid-cols-[1fr_1.3fr] gap-12 max-[899px]:grid-cols-1">
-        <div>
-          <Eyebrow>{CONTACT.eyebrow}</Eyebrow>
-          <Title lines={CONTACT.title} className="mt-3" />
-          <p className="mt-5 text-[16px] leading-relaxed text-muted-foreground">{CONTACT.sub}</p>
-          <ul className="mt-8 grid max-w-[360px] gap-2.5">
-            {[[Globe, CONTACT.web, "https://www.poscura.ca"], ...CONTACT.phones.map((p) => [Phone, p, "tel:" + p.replace(/[^+\d]/g, "")]), [Mail, CONTACT.email, "mailto:" + CONTACT.email]].map(([I, label, href]) => {
-              const Icon = I as typeof Globe;
-              return <li key={label as string}><a href={href as string} className={cn(inner, "flex items-center gap-3 p-2.5 pr-4 text-[15px] text-foreground/85 transition hover:border-white/[0.14] hover:text-foreground")}><span className="grid h-9 w-9 place-items-center rounded-xl bg-primary/[0.13] text-primary"><Icon className="h-4 w-4" /></span>{label as string}</a></li>;
-            })}
-          </ul>
-        </div>
-        <form onSubmit={(e) => { e.preventDefault(); setSent(true); }} className={cn(card, "grid grid-cols-2 gap-3 p-5 max-[599px]:grid-cols-1")}>
+      <Head eyebrow={CONTACT.eyebrow} lines={CONTACT.title} sub={CONTACT.sub} />
+      <div className="mt-14 grid grid-cols-[430px_1fr] items-start gap-8 max-[899px]:grid-cols-1">
+        <ul className="grid gap-5 rounded-2xl border border-[#162035]/50 bg-[#0d1322]/60 p-8">
+          {rows.map(([Icon, label, href]) => <li key={label}><a href={href} className="flex items-center gap-4 text-[14.4px] font-medium text-muted-foreground transition hover:text-foreground"><Icon className="h-5 w-5 text-[#3b82f6]" />{label}</a></li>)}
+        </ul>
+        <form onSubmit={(e) => { e.preventDefault(); setSent(true); }} className="grid grid-cols-2 gap-4 rounded-2xl border border-[#162035]/50 bg-[#0d1322]/60 p-10 max-[599px]:grid-cols-1 max-[599px]:p-5">
           <input required placeholder={f.first} className={field} />
           <input required placeholder={f.last} className={field} />
-          <input required type="email" placeholder={f.email} className={field} />
+          <input required type="email" placeholder={f.email} className={cn(field, "col-span-2 max-[599px]:col-span-1")} />
           <input placeholder={f.business} className={field} />
-          <input placeholder={f.phone} className={cn(field, "col-span-2 max-[599px]:col-span-1")} />
-          <textarea placeholder={f.message} rows={5} className={cn(field, "col-span-2 h-auto py-3 max-[599px]:col-span-1")} />
-          <button className={cn(gradBtn, "col-span-2 h-12 text-[15px] max-[599px]:col-span-1")} disabled={sent}>{sent ? <Check className="h-4 w-4" /> : CONTACT.submit}</button>
+          <input placeholder={f.phone} className={field} />
+          <textarea placeholder={f.message} rows={4} className={cn(field, "col-span-2 h-[112px] py-3 max-[599px]:col-span-1")} />
+          <button className={cn(gradBtn, "col-span-2 h-[45px] text-[16px] max-[599px]:col-span-1")} disabled={sent}>{sent ? <Check className="h-4 w-4" /> : <>{CONTACT.submit} <Send className="h-4 w-4" /></>}</button>
         </form>
       </div>
     </section>
