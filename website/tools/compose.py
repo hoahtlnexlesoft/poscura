@@ -1,0 +1,116 @@
+"""Compose the poscura.ca replacement images from real app screenshots (shots/).
+Each canvas is rendered at its original pixel size (@1x) and at @2x, transparent background."""
+import base64, sys
+from playwright.sync_api import sync_playwright
+
+S = "website/tools/shots/"
+OUT = sys.argv[1]
+
+
+def uri(name):
+    ext = "jpeg" if name.endswith(".jpg") else "png"
+    return f"data:image/{ext};base64," + base64.b64encode(open(S + name, "rb").read()).decode()
+
+
+SIG = ('<svg width="{s}" height="{s}" viewBox="0 0 24 24" fill="#fff"><rect x="2" y="15" width="3.5" height="6" rx="1"/><rect x="7.5" y="11" width="3.5" height="10" rx="1"/><rect x="13" y="7" width="3.5" height="14" rx="1"/><rect x="18.5" y="3" width="3.5" height="18" rx="1"/></svg>'
+       '<svg width="{s}" height="{s}" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1" fill="#fff"/></svg>'
+       '<svg width="{s}" height="{s}" viewBox="0 0 28 24" fill="none"><rect x="1" y="6" width="22" height="12" rx="3.5" stroke="#fff" stroke-opacity=".5" stroke-width="1.6"/><rect x="3" y="8" width="16" height="8" rx="2" fill="#fff"/><rect x="24.5" y="10" width="2" height="4" rx="1" fill="#fff" fill-opacity=".5"/></svg>')
+
+
+def phone(img, h, x, y, rot=0, z=2, glow=True):
+    """iPhone-style frame around a 390x844 app screen; h = outer height in px"""
+    w = h * 410 / (864 + 48)
+    r = w * 0.155
+    sb = w * 0.968 * 48 / 390  # status bar height, in the screen's scale
+    fs = sb * 0.36
+    return f"""
+<div class="phone" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;border-radius:{r}px;transform:rotate({rot}deg);z-index:{z};{'' if glow else 'box-shadow:none'}">
+  <div class="screen" style="border-radius:{r*0.86}px">
+    <div class="sb" style="height:{sb}px;font-size:{fs}px;padding:0 {sb*0.62}px"><b>9:41</b><span>{SIG.format(s=fs*1.05)}</span></div>
+    <img src="{uri(img)}" style="height:calc(100% - {sb}px)"/>
+    <div class="island" style="width:{w*0.28}px;height:{w*0.075}px;top:{w*0.028}px"></div>
+  </div>
+</div>"""
+
+
+CSS = """
+*{margin:0;box-sizing:border-box} html,body{background:transparent;overflow:hidden}
+.c{position:relative;overflow:hidden}
+.phone{position:absolute;padding:1.6%;background:linear-gradient(145deg,#3a4150,#14181f 40%,#2a303b);
+  box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 30px 60px -20px rgba(0,0,0,.85),0 0 60px -10px rgba(47,140,255,.35)}
+.phone .screen{position:relative;width:100%;height:100%;overflow:hidden;background:#05070b}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.sb{display:flex;align-items:center;justify-content:space-between;color:#fff;font-family:-apple-system,"SF Pro Text","Inter",sans-serif;background:#05070b}.sb span{display:flex;gap:.3em;align-items:center}
+.island{position:absolute;left:50%;transform:translateX(-50%);background:#000;border-radius:999px}
+.glow{position:absolute;border-radius:50%;filter:blur(40px);opacity:.55}
+.win{position:absolute;border-radius:14px;overflow:hidden;background:#0b0f17;
+  box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 70px -25px rgba(0,0,0,.9),0 0 70px -20px rgba(47,140,255,.35)}
+.win .bar{height:22px;background:#141a24;display:flex;align-items:center;gap:6px;padding:0 10px}
+.win .bar i{width:8px;height:8px;border-radius:50%;display:block}
+.win img{display:block;width:100%}
+.photo{position:absolute;border-radius:18px;overflow:hidden;box-shadow:0 30px 70px -30px rgba(0,0,0,.9)}
+.photo img{width:100%;height:100%;object-fit:cover}
+svg.net{position:absolute;inset:0}
+"""
+
+
+def net(w, h, pts, edges, col="#2fb8d6"):
+    lines = "".join(f'<line x1="{pts[a][0]}" y1="{pts[a][1]}" x2="{pts[b][0]}" y2="{pts[b][1]}" stroke="{col}" stroke-opacity=".45" stroke-width="1.2"/>' for a, b in edges)
+    dots = "".join(f'<circle cx="{x}" cy="{y}" r="{3.2 if i%3 else 5}" fill="{col}" fill-opacity=".9"/><circle cx="{x}" cy="{y}" r="11" fill="{col}" fill-opacity=".12"/>' for i, (x, y) in enumerate(pts))
+    return f'<svg class="net" viewBox="0 0 {w} {h}" width="{w}" height="{h}">{lines}{dots}</svg>'
+
+
+def glow(x, y, d, col):
+    return f'<div class="glow" style="left:{x-d/2}px;top:{y-d/2}px;width:{d}px;height:{d}px;background:{col}"></div>'
+
+
+def window(img, x, y, w):
+    return f'<div class="win" style="left:{x}px;top:{y}px;width:{w}px"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div><img src="{uri(img)}"/></div>'
+
+
+CANVASES = {
+    # hero: office photo panel, the phone running a live check in front, network lines like the current hero
+    "hero": (1416, 825, lambda: "".join([
+        glow(820, 420, 620, "radial-gradient(#1e6fd9,transparent 70%)"),
+        net(1416, 825, [(150, 330), (300, 140), (430, 520), (250, 640), (1240, 120), (1360, 300), (1300, 560), (1150, 720), (90, 470)],
+            [(0, 1), (0, 2), (2, 3), (0, 8), (8, 3), (1, 2), (4, 5), (5, 6), (6, 7), (4, 6)]),
+        f'<div class="photo" style="left:250px;top:205px;width:860px;height:450px"><img src="{uri("office-night.jpg")}" style="object-position:20% 40%"/></div>',
+        phone("live4.png", 740, 840, 42),
+    ])),
+    # real-time: the desktop app mid-check behind, the phone in front, same detection on both
+    "real-time": (650, 500, lambda: "".join([
+        glow(330, 250, 380, "radial-gradient(#1e6fd9,transparent 70%)"),
+        window("desklive3.png", 40, 70, 470),
+        phone("live4.png", 430, 420, 50, z=3),
+    ])),
+    # understand-what: the post-session report and a body part's detail
+    "understand-what": (650, 500, lambda: "".join([
+        glow(330, 260, 400, "radial-gradient(#1aa6b7,transparent 70%)"),
+        phone("report.png", 450, 105, 35, rot=-4),
+        phone("body.png", 450, 335, 20, rot=4, z=3),
+    ])),
+    # personalized-workouts: the plan + today's sessions, and an exercise ready to start
+    "personalized-workouts": (650, 500, lambda: "".join([
+        glow(330, 260, 400, "radial-gradient(#5b5bf0,transparent 70%)"),
+        phone("wlist.png", 450, 105, 35, rot=-4),
+        phone("exlist.png", 450, 335, 20, rot=4, z=3),
+    ])),
+    # community-support: the feed and a post with its replies
+    "community-support": (650, 500, lambda: "".join([
+        glow(330, 260, 400, "radial-gradient(#1e6fd9,transparent 70%)"),
+        phone("community.png", 450, 105, 35, rot=-4),
+        phone("post.png", 450, 335, 20, rot=4, z=3),
+    ])),
+}
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    for name, (w, h, body) in CANVASES.items():
+        html = f"<html><head><style>{CSS}</style></head><body><div class='c' style='width:{w}px;height:{h}px'>{body()}</div></body></html>"
+        for scale, suffix in ((1, ""), (2, "@2x")):
+            pg = b.new_page(viewport={"width": w, "height": h}, device_scale_factor=scale)
+            pg.set_content(html)
+            pg.wait_for_timeout(300)
+            pg.screenshot(path=f"{OUT}/{name}{suffix}.png", omit_background=True)
+            pg.close()
+    b.close()

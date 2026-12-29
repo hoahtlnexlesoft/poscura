@@ -1,0 +1,55 @@
+# poscura.ca — updated images and demo video
+
+The images and demo video on https://poscura.ca/en still show the old app. This folder holds replacements
+made from the current app (the same screens as this repo's prototype on Vercel). No page code, layout or
+copy changes are needed: swap the files.
+
+## Images — drop-in replacements
+
+Same file names and same pixel sizes as the files the site serves today. All are PNG with a transparent
+background, like the originals. An `@2x` copy is included for sharper images on high-density screens
+(optional: use it through `next/image` or `srcset` if you want).
+
+| Website section | Replace on the site | With | Size (@2x) | What it shows |
+|---|---|---|---|---|
+| Hero — "Your AI Personalized Posture Coach" | `/assets/core/hero.png` | `assets/core/hero.png` | 1416×825 (2832×1650) | Office photo with the phone running a live check: "Head forward" alert, angle lines, Posture now · Poor |
+| Real-Time AI Posture Coaching | `/assets/core/real-time.png` | `assets/core/real-time.png` | 650×500 (1300×1000) | Desktop app mid-check behind, the phone in front, same detection on both |
+| Understand What's Causing Your Discomfort | `/assets/core/understand-what.png` | `assets/core/understand-what.png` | 650×500 (1300×1000) | Posture Summary (score 62, Posture Assessment, body map) and a body part's detail (Head & Neck, Deviation over time, Joint angles) |
+| Personalized Workouts Built Just For You | `/assets/core/personalized-workouts.png` | `assets/core/personalized-workouts.png` | 650×500 (1300×1000) | Workout (Current workout, Today's sessions) and Workout's Exercise (Your exercises, All exercises) |
+| Community & AI Support | `/assets/core/community-support.png` | `assets/core/community-support.png` | 650×500 (1300×1000) | Community feed and a post with its replies |
+
+Not changed: the logo, the download banner (`/assets/download/banner-download.jpg`) and the store icons. They
+show no app screens.
+
+Note for "Community & AI Support": the app has no AI chat screen today, so the image shows the Community
+screens only. The old image showed an AI chat. Keep the section copy as it is, or ask the BA if it should
+change.
+
+## Demo video — "Watch Demo"
+
+- `video/poscura-demo.mp4`: 1920×1080, 30 fps, H.264, no audio, 79 s, 7.5 MB, `faststart` for streaming.
+- `video/poscura-demo-poster.jpg`: still for the player before it plays.
+
+The phone walks through the current app in order: Dashboard → Posture Monitor (live check, detection
+alerts) → Posture Summary → Head & Neck detail → Workout → Workout's Exercise → Community.
+
+Today "Watch Demo" opens a YouTube embed ("How Poscura works"). Either:
+1. upload `poscura-demo.mp4` to the Poscura YouTube channel and swap the embed's video ID, or
+2. host the mp4 with the site and play it in the modal with
+   `<video src="/assets/video/poscura-demo.mp4" poster="/assets/video/poscura-demo-poster.jpg" controls playsinline autoplay muted>`.
+
+The old YouTube video has a narrated story with stock footage. This one shows only the app, with no
+voice-over or captions, so nothing in it needs approval as new copy. If the narrated version should stay,
+keep it and use this as a second, product-only clip.
+
+## Making them again
+
+`tools/` holds the scripts that made these files from the running prototype, so they can be redone after
+the app changes:
+
+1. Run the prototype: `bun install && bunx vite dev --host 127.0.0.1 --port 5173`
+2. `python3 website/tools/shoot.py` takes the app screenshots into `website/tools/shots/` (Playwright,
+   390×844 @3x, Quicksand from `tools/quicksand.woff2`).
+3. `python3 website/tools/compose.py website/assets/core` builds the five images (@1x and @2x).
+4. `python3 website/tools/video.py` records the walkthrough (webm), then convert it:
+   `ffmpeg -ss 0.5 -i rec/*.webm -t 79 -vf "fps=30,format=yuv420p" -c:v libx264 -preset veryfast -crf 20 -movflags +faststart -an website/video/poscura-demo.mp4`
