@@ -1,7 +1,7 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import {
-  Activity, ArrowRight, Briefcase, Building2, Camera, ChartColumn, Check, CircleCheck, Dumbbell, Eye, Facebook, FileSearch, FileText, Globe, GraduationCap,
+  Activity, ArrowRight, ArrowUp, Briefcase, Building2, Camera, ChartColumn, Check, CircleCheck, Dumbbell, Eye, Facebook, FileSearch, FileText, Globe, GraduationCap,
   Instagram, Linkedin, ListChecks, Mail, Menu, Monitor, MonitorSmartphone, Phone, Play, Quote, Send, Shield, Smartphone, Sparkles, Star, TabletSmartphone, Target, TrendingUp, Users, X, Zap,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -102,8 +102,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [far, setFar] = useState(false);
   useEffect(() => {
-    const f = () => setScrolled(window.scrollY > 8);
+    const f = () => { setScrolled(window.scrollY > 8); setFar(window.scrollY > 500); };
     f(); window.addEventListener("scroll", f, { passive: true });
     return () => window.removeEventListener("scroll", f);
   }, []);
@@ -128,6 +129,11 @@ export function SiteShell({ children }: { children: ReactNode }) {
         {open && <nav className={cn(wrap, "grid gap-1 pb-4 min-[1024px]:hidden")}>{NAV.map(item)}</nav>}
       </header>
       <main>{children}</main>
+      {/* back to top, as on poscura.ca */}
+      <button aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        className={cn("fixed bottom-20 right-14 z-50 grid h-10 w-10 place-items-center rounded-full bg-[#3b82f6] text-white shadow-[0_6px_20px_rgba(59,130,246,0.45)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 max-[699px]:bottom-6 max-[699px]:right-5", far ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0")}>
+        <ArrowUp className="h-5 w-5" />
+      </button>
       <footer className="mt-24 border-t border-[#162035] bg-[#0d1322]/30 pb-8 pt-24">
         <div className="grid w-full grid-cols-4 gap-10 px-6 max-[899px]:grid-cols-2 max-[499px]:grid-cols-1 min-[1024px]:px-10">
           <div>
