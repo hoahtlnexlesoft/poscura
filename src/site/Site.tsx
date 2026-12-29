@@ -433,40 +433,39 @@ function TrialDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: 
     const on = who === k;
     return (
       <button type="button" role="radio" aria-checked={on} onClick={() => setWho(k)}
-        className={cn("group relative flex flex-col items-center rounded-2xl border px-4 pb-5 pt-6 text-center transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3b82f6]/60",
+        className={cn("group relative flex items-center gap-3.5 rounded-2xl border p-4 pr-11 text-left transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3b82f6]/60",
           on ? "border-[#3b82f6]/70 bg-[linear-gradient(160deg,rgba(59,130,246,0.18),rgba(59,130,246,0.04))] shadow-[0_0_0_1px_rgba(59,130,246,0.25),0_18px_40px_-18px_rgba(59,130,246,0.6)]" : "border-white/[0.07] bg-white/[0.02] hover:border-white/15 hover:bg-white/[0.04]")}>
-        <span className={cn("absolute right-4 top-4 grid h-5 w-5 place-items-center rounded-full border-2 transition", on ? "border-[#3b82f6]" : "border-white/25")}>
+        <span className={cn("absolute right-4 top-1/2 grid h-5 w-5 -translate-y-1/2 place-items-center rounded-full border-2 transition", on ? "border-[#3b82f6]" : "border-white/25")}>
           <span className={cn("h-2.5 w-2.5 rounded-full bg-[#3b82f6] transition", on ? "scale-100" : "scale-0")} />
         </span>
-        <span className={cn("grid h-14 w-14 place-items-center rounded-2xl transition", on ? "bg-[linear-gradient(135deg,#3b82f6,#2563eb)] text-white shadow-[0_10px_24px_-8px_rgba(59,130,246,0.8)]" : "bg-white/[0.06] text-muted-foreground")}><I className="h-6 w-6" /></span>
-        <span className="mt-4 text-[17px] font-bold">{t.title}</span>
-        <span className="mt-1 text-[14px] text-muted-foreground">{t.sub}</span>
+        <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-xl transition", on ? "bg-[linear-gradient(135deg,#3b82f6,#2563eb)] text-white shadow-[0_10px_24px_-8px_rgba(59,130,246,0.8)]" : "bg-white/[0.06] text-muted-foreground")}><I className="h-5 w-5" /></span>
+        <span className="min-w-0"><span className="block text-[16px] font-bold">{t.title}</span><span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">{t.sub}</span></span>
       </button>
     );
   };
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="pc-site max-h-[calc(100dvh-32px)] w-[min(620px,calc(100vw-24px))] max-w-none gap-0 overflow-y-auto !rounded-[28px] border border-[#3b82f6]/30 bg-[#0b1020] p-0 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9),0_0_80px_-30px_rgba(59,130,246,0.5)]">
+      <DialogContent className="pc-site max-h-[calc(100dvh-32px)] w-[min(680px,calc(100vw-24px))] max-w-none gap-0 overflow-y-auto !rounded-[28px] border border-[#3b82f6]/30 bg-[#0b1020] p-0 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9),0_0_80px_-30px_rgba(59,130,246,0.5)]">
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(60%_100%_at_50%_0%,rgba(59,130,246,0.22),transparent)]" />
-        <div className="relative px-8 pb-8 pt-10 max-[599px]:px-5">
-          <img src={logo} alt="" className="mx-auto h-11 w-11 object-contain" />
-          <DialogTitle className="mt-4 text-center text-[28px] font-bold leading-tight tracking-[-0.01em] max-[599px]:text-[23px]">{TRIAL.title}</DialogTitle>
-          <DialogDescription className="mt-2 text-center text-[16px] text-muted-foreground">{TRIAL.who}</DialogDescription>
-          <div role="radiogroup" className="mt-7 grid grid-cols-2 gap-3 max-[459px]:grid-cols-1">
+        <div className="relative px-7 pb-7 pt-7 max-[599px]:px-5">
+          <img src={logo} alt="" className="mx-auto h-9 w-9 object-contain" />
+          <DialogTitle className="mt-3 text-center text-[24px] font-bold leading-tight tracking-[-0.01em] max-[599px]:text-[23px]">{TRIAL.title}</DialogTitle>
+          <DialogDescription className="mt-1 text-center text-[15px] text-muted-foreground">{TRIAL.who}</DialogDescription>
+          <div role="radiogroup" className="mt-5 grid grid-cols-2 gap-3 max-[519px]:grid-cols-1">
             {choose("individual", User, TRIAL.individual)}
             {choose("business", Building, TRIAL.business)}
           </div>
-          <div className={cn("grid transition-[grid-template-rows,opacity,margin] duration-300 ease-out", who === "individual" ? "mt-7 grid-rows-[1fr] opacity-100" : "mt-0 grid-rows-[0fr] opacity-0")}>
+          <div className={cn("grid transition-[grid-template-rows,opacity,margin] duration-300 ease-out", who === "individual" ? "mt-5 grid-rows-[1fr] opacity-100" : "mt-0 grid-rows-[0fr] opacity-0")}>
             <div className="overflow-hidden">
-              <div className="text-center text-[16px] font-semibold">{TRIAL.goalsTitle} <span className="text-[#f87171]">*</span></div>
-              <div role="group" className="mt-4 grid gap-2.5">
+              <div className="text-center text-[15px] font-semibold">{TRIAL.goalsTitle} <span className="text-[#f87171]">*</span></div>
+              <div role="group" className="mt-3 grid grid-cols-2 gap-2 max-[519px]:grid-cols-1">
                 {TRIAL.goals.map((g) => {
                   const on = goals.includes(g);
                   return (
-                    <button key={g} type="button" role="checkbox" aria-checked={on} onClick={() => setGoals((v) => on ? v.filter((x) => x !== g) : [...v, g])}
-                      className={cn("flex h-[54px] items-center gap-3.5 rounded-xl border px-4 text-left text-[15.5px] transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3b82f6]/60",
+                    <button key={g} type="button" role="checkbox" aria-checked={on} data-last={g === TRIAL.goals[TRIAL.goals.length - 1] || undefined} onClick={() => setGoals((v) => on ? v.filter((x) => x !== g) : [...v, g])}
+                      className={cn("flex min-h-[46px] items-center gap-3 rounded-xl border px-3.5 py-2 text-left text-[14px] leading-snug data-[last]:col-span-2 max-[519px]:data-[last]:col-span-1 transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3b82f6]/60",
                         on ? "border-[#3b82f6]/60 bg-[#3b82f6]/[0.12] text-foreground" : "border-white/[0.07] bg-white/[0.02] text-foreground/90 hover:border-white/15 hover:bg-white/[0.04]")}>
-                      <span className={cn("grid h-[22px] w-[22px] shrink-0 place-items-center !rounded-[6px] border-2 transition", on ? "border-[#3b82f6] bg-[#3b82f6] text-white" : "border-white/25")}>{on && <Check className="h-3.5 w-3.5" strokeWidth={3.5} />}</span>
+                      <span className={cn("grid h-5 w-5 shrink-0 place-items-center !rounded-[6px] border-2 transition", on ? "border-[#3b82f6] bg-[#3b82f6] text-white" : "border-white/25")}>{on && <Check className="h-3.5 w-3.5" strokeWidth={3.5} />}</span>
                       {g}
                     </button>
                   );
@@ -475,7 +474,7 @@ function TrialDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: 
             </div>
           </div>
           <button disabled={!ready} onClick={() => { onOpenChange(false); if (who === "business") go("contact"); else navigate({ to: "/login" }); }}
-            className={cn(gradBtn, "mt-8 h-[52px] w-full text-[16px] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none")}>
+            className={cn(gradBtn, "mt-6 h-12 w-full text-[16px] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none")}>
             {who === "business" ? TRIAL.demo : TRIAL.start}<ArrowRight className="h-4 w-4" />
           </button>
         </div>
