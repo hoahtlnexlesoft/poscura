@@ -60,10 +60,10 @@ function Title({ lines, as = "h2", className }: { lines: readonly string[]; as?:
 
 function Head({ eyebrow, lines, sub, center = true }: { eyebrow?: string; lines: readonly string[]; sub?: string; center?: boolean }) {
   return (
-    <div className={cn("max-w-[720px]", center && "mx-auto text-center")}>
+    <div className={cn("max-w-[1100px]", center && "mx-auto text-center")}>
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
       <Title lines={lines} className="mt-3" />
-      {sub && <p className="mt-4 text-[17px] leading-relaxed text-muted-foreground">{sub}</p>}
+      {sub && <p className={cn("mt-4 max-w-[720px] text-[17px] leading-relaxed text-muted-foreground", center && "mx-auto")}>{sub}</p>}
     </div>
   );
 }
@@ -230,10 +230,10 @@ export function SiteHome({ section }: { section?: string }) {
 
       {/* the invisible problem */}
       <section className={cn(wrap, "pt-28")}>
-        <div className="mx-auto max-w-[760px] text-center">
+        <div className="mx-auto max-w-[1100px] text-center">
           <Eyebrow>{PROBLEM.eyebrow}</Eyebrow>
           <Title lines={PROBLEM.title} className="mt-3" />
-          <p className="mt-5 text-[18px] leading-[1.6] text-muted-foreground">{PROBLEM.body}</p>
+          <p className="mx-auto mt-5 max-w-[640px] text-[18px] leading-[1.6] text-muted-foreground">{PROBLEM.body}</p>
           <p className="mt-10 text-[22px] font-semibold italic leading-snug text-foreground/90">"{PROBLEM.quote}"</p>
         </div>
         <div className="mt-12 grid grid-cols-3 gap-6 max-[899px]:grid-cols-1">
