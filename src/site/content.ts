@@ -270,3 +270,16 @@ export const DELETION: LegalDoc = {
     { title: "CONTACT US", blocks: [{ p: ["If you have any questions, contact us at info@motionfuture.ca."] }] },
   ],
 };
+
+/* "Start Free Trial" popup — the live site's copy, word for word */
+export const TRIAL = {
+  title: "Your Better Posture Starts Here",
+  who: "Tell us who you are?",
+  individual: { title: "Individual User", sub: "For personal posture improvement" },
+  business: { title: "Business User", sub: "For teams and organizations" },
+  goalsTitle: "What would you like to improve your posture for?",
+  goals: ["Reduce head, neck, or back pain", "Maintain upright posture", "Develop healthy movement habits", "Measure posture improvement", "Other"],
+  start: "Get started",
+  demo: "Request Demo",
+};
+

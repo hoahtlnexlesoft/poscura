@@ -1,7 +1,7 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import {
-  Activity, ArrowRight, ArrowUp, Briefcase, Building2, Camera, ChartColumn, Check, CircleCheck, Dumbbell, Eye, Facebook, FileSearch, FileText, Globe, GraduationCap,
+  Activity, ArrowRight, ArrowUp, Building, User, Briefcase, Building2, Camera, ChartColumn, Check, CircleCheck, Dumbbell, Eye, Facebook, FileSearch, FileText, Globe, GraduationCap,
   Instagram, Linkedin, ListChecks, Mail, Menu, Monitor, MonitorSmartphone, Phone, Play, Quote, Send, Shield, Smartphone, Sparkles, Star, TabletSmartphone, Target, TrendingUp, Users, X, Zap,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -19,7 +19,7 @@ import communityImg from "@/assets/site/community-support.webp";
 import demoMp4 from "@/assets/site/poscura-demo.mp4";
 import demoPoster from "@/assets/site/poscura-demo-poster.jpg";
 import bannerImg from "@/assets/site/download-banner.jpg";
-import { ABOUT, CONTACT, DOWNLOAD, FOOTER, HERO, NAV, OUTCOMES, PRICING, PROBLEM, START, STEPS, STORY, TESTIMONIALS, WHY, type LegalDoc, type Plan } from "./content";
+import { ABOUT, CONTACT, DOWNLOAD, FOOTER, HERO, TRIAL, NAV, OUTCOMES, PRICING, PROBLEM, START, STEPS, STORY, TESTIMONIALS, WHY, type LegalDoc, type Plan } from "./content";
 
 /* poscura.ca rebuilt in the app's "calm premium" style: tonal surfaces, hairline borders, one blue accent,
    the gradient only on the main call to action. Copy is the live site's, word for word (see content.ts). */
@@ -170,6 +170,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
 /* ---------- Home ---------- */
 export function SiteHome({ section }: { section?: string }) {
   const [demo, setDemo] = useState(false);
+  const [trial, setTrial] = useState(false);
   useEffect(() => {
     if (!section) return;
     const t = setTimeout(() => document.getElementById(section)?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
@@ -187,7 +188,7 @@ export function SiteHome({ section }: { section?: string }) {
             {HERO.body.map((p) => <p key={p} className="mt-5 max-w-[560px] text-[16px] font-medium leading-[1.7] text-muted-foreground">{p}</p>)}
             <div className="mt-7 text-[14px] font-bold tracking-[0.2em] text-primary">{HERO.tagline}</div>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link to="/login" className={cn(gradBtn, "h-[45px] text-[16px]")}>{HERO.primary}<ArrowRight className="h-4 w-4" /></Link>
+              <button onClick={() => setTrial(true)} className={cn(gradBtn, "h-[45px] text-[16px]")}>{HERO.primary}<ArrowRight className="h-4 w-4" /></button>
               <button onClick={() => setDemo(true)} className={cn(ghostBtn, "h-[45px] text-[16px]")}><Play className="h-4 w-4 fill-current" />{HERO.secondary}</button>
             </div>
           </div>
@@ -325,11 +326,13 @@ export function SiteHome({ section }: { section?: string }) {
           <ul className="mx-auto mt-5 grid max-w-[560px] grid-cols-2 gap-x-10 gap-y-3 text-left max-[599px]:grid-cols-1">
             {START.get.map((g) => <li key={g} className="flex items-center gap-2.5 text-[14.4px]"><CircleCheck className="h-[18px] w-[18px] shrink-0 text-[#3b82f6]" />{g}</li>)}
           </ul>
-          <Link to="/login" className={cn(gradBtn, "mt-10 h-[45px] text-[16px]")}>{START.cta} <ArrowRight className="h-4 w-4" /></Link>
+          <button onClick={() => setTrial(true)} className={cn(gradBtn, "mt-10 h-[45px] text-[16px]")}>{START.cta} <ArrowRight className="h-4 w-4" /></button>
         </div>
       </section>
 
       <Contact />
+
+      <TrialDialog open={trial} onOpenChange={setTrial} />
 
       <Dialog open={demo} onOpenChange={setDemo}>
         <DialogContent className="max-w-[min(1100px,calc(100vw-48px))] gap-0 overflow-hidden rounded-[24px] border-white/[0.08] bg-black p-0">
@@ -415,6 +418,69 @@ function Contact() {
         </form>
       </div>
     </section>
+  );
+}
+
+/* ---------- "Start Free Trial": who you are, and (for individuals) what to improve ---------- */
+function TrialDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+  const navigate = useNavigate();
+  const go = useGoSection();
+  const [who, setWho] = useState<"individual" | "business">("individual");
+  const [goals, setGoals] = useState<string[]>([]);
+  useEffect(() => { if (open) { setWho("individual"); setGoals([]); } }, [open]);
+  const ready = who === "business" || goals.length > 0;
+  const choose = (k: "individual" | "business", I: typeof User, t: { title: string; sub: string }) => {
+    const on = who === k;
+    return (
+      <button type="button" role="radio" aria-checked={on} onClick={() => setWho(k)}
+        className={cn("group relative flex flex-col items-center rounded-2xl border px-4 pb-5 pt-6 text-center transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3b82f6]/60",
+          on ? "border-[#3b82f6]/70 bg-[linear-gradient(160deg,rgba(59,130,246,0.18),rgba(59,130,246,0.04))] shadow-[0_0_0_1px_rgba(59,130,246,0.25),0_18px_40px_-18px_rgba(59,130,246,0.6)]" : "border-white/[0.07] bg-white/[0.02] hover:border-white/15 hover:bg-white/[0.04]")}>
+        <span className={cn("absolute right-4 top-4 grid h-5 w-5 place-items-center rounded-full border-2 transition", on ? "border-[#3b82f6]" : "border-white/25")}>
+          <span className={cn("h-2.5 w-2.5 rounded-full bg-[#3b82f6] transition", on ? "scale-100" : "scale-0")} />
+        </span>
+        <span className={cn("grid h-14 w-14 place-items-center rounded-2xl transition", on ? "bg-[linear-gradient(135deg,#3b82f6,#2563eb)] text-white shadow-[0_10px_24px_-8px_rgba(59,130,246,0.8)]" : "bg-white/[0.06] text-muted-foreground")}><I className="h-6 w-6" /></span>
+        <span className="mt-4 text-[17px] font-bold">{t.title}</span>
+        <span className="mt-1 text-[14px] text-muted-foreground">{t.sub}</span>
+      </button>
+    );
+  };
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="pc-site max-h-[calc(100dvh-32px)] w-[min(620px,calc(100vw-24px))] max-w-none gap-0 overflow-y-auto !rounded-[28px] border border-[#3b82f6]/30 bg-[#0b1020] p-0 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9),0_0_80px_-30px_rgba(59,130,246,0.5)]">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(60%_100%_at_50%_0%,rgba(59,130,246,0.22),transparent)]" />
+        <div className="relative px-8 pb-8 pt-10 max-[599px]:px-5">
+          <img src={logo} alt="" className="mx-auto h-11 w-11 object-contain" />
+          <DialogTitle className="mt-4 text-center text-[28px] font-bold leading-tight tracking-[-0.01em] max-[599px]:text-[23px]">{TRIAL.title}</DialogTitle>
+          <DialogDescription className="mt-2 text-center text-[16px] text-muted-foreground">{TRIAL.who}</DialogDescription>
+          <div role="radiogroup" className="mt-7 grid grid-cols-2 gap-3 max-[459px]:grid-cols-1">
+            {choose("individual", User, TRIAL.individual)}
+            {choose("business", Building, TRIAL.business)}
+          </div>
+          <div className={cn("grid transition-[grid-template-rows,opacity,margin] duration-300 ease-out", who === "individual" ? "mt-7 grid-rows-[1fr] opacity-100" : "mt-0 grid-rows-[0fr] opacity-0")}>
+            <div className="overflow-hidden">
+              <div className="text-center text-[16px] font-semibold">{TRIAL.goalsTitle} <span className="text-[#f87171]">*</span></div>
+              <div role="group" className="mt-4 grid gap-2.5">
+                {TRIAL.goals.map((g) => {
+                  const on = goals.includes(g);
+                  return (
+                    <button key={g} type="button" role="checkbox" aria-checked={on} onClick={() => setGoals((v) => on ? v.filter((x) => x !== g) : [...v, g])}
+                      className={cn("flex h-[54px] items-center gap-3.5 rounded-xl border px-4 text-left text-[15.5px] transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3b82f6]/60",
+                        on ? "border-[#3b82f6]/60 bg-[#3b82f6]/[0.12] text-foreground" : "border-white/[0.07] bg-white/[0.02] text-foreground/90 hover:border-white/15 hover:bg-white/[0.04]")}>
+                      <span className={cn("grid h-[22px] w-[22px] shrink-0 place-items-center !rounded-[6px] border-2 transition", on ? "border-[#3b82f6] bg-[#3b82f6] text-white" : "border-white/25")}>{on && <Check className="h-3.5 w-3.5" strokeWidth={3.5} />}</span>
+                      {g}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+          <button disabled={!ready} onClick={() => { onOpenChange(false); if (who === "business") go("contact"); else navigate({ to: "/login" }); }}
+            className={cn(gradBtn, "mt-8 h-[52px] w-full text-[16px] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none")}>
+            {who === "business" ? TRIAL.demo : TRIAL.start}<ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
