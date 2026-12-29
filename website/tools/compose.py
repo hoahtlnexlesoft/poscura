@@ -17,8 +17,16 @@ SIG = ('<svg width="{s}" height="{s}" viewBox="0 0 24 24" fill="#fff"><rect x="2
        '<svg width="{s}" height="{s}" viewBox="0 0 28 24" fill="none"><rect x="1" y="6" width="22" height="12" rx="3.5" stroke="#fff" stroke-opacity=".5" stroke-width="1.6"/><rect x="3" y="8" width="16" height="8" rx="2" fill="#fff"/><rect x="24.5" y="10" width="2" height="4" rx="1" fill="#fff" fill-opacity=".5"/></svg>')
 
 
+FRAME = False  # poscura.ca shows the app screens on their own, as rounded cards, with no phone frame
+
+
 def phone(img, h, x, y, rot=0, z=2, glow=True):
-    """iPhone-style frame around a 390x844 app screen; h = outer height in px"""
+    """A 390x844 app screen: a rounded card (FRAME = False) or inside an iPhone-style frame; h = outer height in px"""
+    if not FRAME:
+        w = h * 410 / (864 + 48)
+        ch = w * 844 / 390
+        return (f'<div class="card" style="left:{x}px;top:{y + (h - ch) / 2}px;width:{w}px;height:{ch}px;border-radius:{w*0.075}px;'
+                f'transform:rotate({rot}deg);z-index:{z};{"" if glow else "box-shadow:none"}"><img src="{uri(img)}"/></div>')
     # real proportions: thin titanium band, black bezel, screen 390 x (844 + status bar)
     w = h * 410 / (864 + 48)
     ring, bez = w * 0.012, w * 0.03
@@ -51,6 +59,8 @@ CSS = """
 .sb{display:flex;align-items:center;justify-content:space-between;color:#fff;font-family:-apple-system,"SF Pro Text","Inter",sans-serif;background:#05070b}.sb span{display:flex;gap:.3em;align-items:center}
 .island{position:absolute;left:50%;transform:translateX(-50%);background:#000;border-radius:999px}
 .glow{position:absolute;border-radius:50%;filter:blur(40px);opacity:.55}
+.card{position:absolute;overflow:hidden;background:#05070b;box-shadow:0 0 0 1px rgba(140,180,240,.16),0 40px 70px -25px rgba(0,0,0,.9),0 0 70px -12px rgba(47,140,255,.35)}
+.card img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 .win{position:absolute;border-radius:14px;overflow:hidden;background:#0b0f17;
   box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 70px -25px rgba(0,0,0,.9),0 0 70px -20px rgba(47,140,255,.35)}
 .win .bar{height:22px;background:#141a24;display:flex;align-items:center;gap:6px;padding:0 10px}
