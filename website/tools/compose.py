@@ -155,7 +155,9 @@ CANVASES = {
     "real-time": (650, 500, lambda: "".join([
         f'<div style="position:absolute;inset:0;background:url({uri("rt_base@2x.png")}) 0 0/650px 500px no-repeat;clip-path:inset(0 0 0 392px)"></div>',
         glow(190, 250, 380, "radial-gradient(#1e6fd9,transparent 70%)"),
-        crop("live4.png", 50, 268, 1048, 1948, 70, 18, 250, z=3, cls="zoom cam"),
+        crop("live4.png", 50, 268, 1048, 1948, 50, 18, 250, z=3, cls="zoom cam"),
+        # in place of the desktop window: the scores of past checks from the desktop app, so the card says "every check is kept"
+        crop("desklive3.png", 2172, 62, 626, 646, 212, 296, 180, iw=2880, ih=1800, rot=-2.5, z=4),
     ])),
     # understand-what: the report on the phone, with its key parts lifted out and magnified beside it
     "understand-what": (650, 500, lambda: "".join([
