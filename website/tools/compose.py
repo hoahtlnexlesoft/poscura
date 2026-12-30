@@ -159,22 +159,27 @@ CANVASES = {
         # in place of the desktop window: the scores of past checks from the desktop app, so the card says "every check is kept"
         crop("desklive3.png", 2172, 62, 626, 646, 212, 296, 180, iw=2880, ih=1800, rot=-2.5, z=4),
     ])),
-    # understand-what: the report on the phone, with its key parts lifted out and magnified beside it
+    # understand-what: the post-session report taken apart — Posture Overview (score, duration, level) and the body map
+    # on the left, Smart Guidance (workplace tips, daily habits, the workout plan) large on the right
     "understand-what": (650, 500, lambda: "".join([
         deco(flip=False),
-        glow(250, 260, 400, "radial-gradient(#1aa6b7,transparent 70%)"),
-        phone("report.png", 450, 70, 25, rot=-4, z=2),
-        lead([(240, 140, 330, 95), (210, 330, 330, 300)]),
-        crop("body.png", 60, 470, 1050, 345, 335, 45, 270, rot=2),
-        crop("body.png", 40, 1060, 1090, 720, 335, 220, 285, rot=-1.5),
+        glow(330, 260, 420, "radial-gradient(#1aa6b7,transparent 70%)"),
+        crop("d_report.png", 281, 89, 545, 298, 22, 34, 292, iw=1440, ih=900, rot=-2, z=4),
+        crop("d_report.png", 281, 404, 545, 388, 34, 218, 280, iw=1440, ih=900, rot=1.5, z=3),
+        crop("d_report.png", 855, 89, 544, 597, 336, 66, 296, iw=1440, ih=900, rot=2, z=5),
     ])),
-    # personalized-workouts: two phones fanned like cards — today's plan behind, the exercise list in front, one exercise lifted out
+    # personalized-workouts: a guided exercise (her neck stretch, ready to play) beside two phones fanned like cards —
+    # today's plan behind, the exercise list in front — with one exercise row lifted out
     "personalized-workouts": (650, 500, lambda: "".join([
         deco(flip=True),
         glow(330, 260, 420, "radial-gradient(#5b5bf0,transparent 70%)"),
-        phone("wlist.png", 420, 130, 55, rot=-10, z=2),
-        phone("exlist.png", 450, 300, 20, rot=6, z=3),
-        crop("exlist.png", 40, 1728, 1090, 228, 28, 372, 290, rot=-3, z=5),
+        f'<div class="photo" style="left:16px;top:52px;width:300px;height:200px;transform:rotate(-3deg);z-index:4;box-shadow:0 0 0 1px rgba(140,180,240,.22),0 26px 50px -20px rgba(0,0,0,.95),0 0 50px -14px rgba(91,91,240,.5)">'
+        f'<img src="{uri("workout-photo.jpg")}" style="object-position:45% 30%"/>'
+        '<div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(5,7,11,.55))"></div>'
+        '<div style="position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(10,14,24,.55);backdrop-filter:blur(6px);box-shadow:0 0 0 1px rgba(255,255,255,.35)"><svg viewBox="0 0 24 24" width="22" height="22" style="margin:12px 0 0 13px" fill="#fff"><path d="M7 5.5v13l11-6.5z"/></svg></div></div>',
+        phone("wlist.png", 420, 262, 50, rot=-6, z=2),
+        phone("exlist.png", 450, 420, 22, rot=5, z=3),
+        crop("exlist.png", 40, 1728, 1090, 228, 26, 330, 300, rot=-2, z=5),
     ])),
     # community-support: the desktop feed in perspective, replies from a post floating out of it
     "community-support": (650, 500, lambda: "".join([
