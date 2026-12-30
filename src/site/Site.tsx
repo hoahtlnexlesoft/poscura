@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import {
   Activity, ArrowRight, ArrowUp, Building, User, Briefcase, Building2, Camera, ChartColumn, Check, CircleCheck, Dumbbell, Eye, Facebook, FileSearch, FileText, Globe, GraduationCap,
   Instagram, Linkedin, ListChecks, Mail, Menu, Monitor, MonitorSmartphone, Phone, Play, Quote, Send, Shield, Smartphone, Sparkles, Star, TabletSmartphone, Target, TrendingUp, Users, X, Zap,
+  ArrowUpRight,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
@@ -418,7 +419,6 @@ function Contact() {
   const [sent, setSent] = useState(false);
   const f = CONTACT.fields;
   const field = "h-[52px] w-full rounded-2xl border border-white/[0.06] bg-[#0a0f1c] px-4.5 text-[14.5px] font-medium text-foreground placeholder:text-muted-foreground/80 transition hover:border-white/[0.14] focus:border-[#3b82f6]/70 focus:bg-white/[0.05] focus:outline-none focus:ring-4 focus:ring-[#3b82f6]/15";
-  const rows: [typeof Globe, string, string][] = [[Globe, CONTACT.web, "https://www.poscura.ca"], ...CONTACT.phones.map((p) => [Phone, p, "tel:" + p.replace(/[^+\d]/g, "")] as [typeof Globe, string, string]), [Mail, CONTACT.email, "mailto:" + CONTACT.email]];
   return (
     <section id="contact" className={cn(wrap, "scroll-mt-24 pt-20")}>
       <div className="mx-auto grid max-w-[1120px] grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] items-center gap-16 max-[999px]:grid-cols-1 max-[999px]:gap-10">
@@ -427,13 +427,21 @@ function Contact() {
           <Eyebrow>{CONTACT.eyebrow}</Eyebrow>
           <Title lines={CONTACT.title} br className="mt-3 !whitespace-normal" />
           <p className="mt-5 max-w-[420px] text-[17px] leading-[1.65] text-muted-foreground">{CONTACT.sub}</p>
-          <ul className="mt-9 grid max-w-[440px] grid-cols-2 gap-2.5 max-[459px]:grid-cols-1">
-            {rows.map(([Icon, label, href], i) => (
-              <li key={label} className={cn((i === 0 || i === rows.length - 1) && "col-span-2 max-[459px]:col-span-1")}>
-                <a href={href} className="group flex items-center gap-3 rounded-2xl bg-[#0d1322]/80 p-3 ring-1 ring-inset ring-white/[0.06] transition duration-300 hover:-translate-y-0.5 hover:bg-[#111a2e] hover:shadow-[0_14px_40px_-18px_rgba(59,130,246,0.35)] hover:ring-[#3b82f6]/30">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#3b82f6]/15 text-[#60a5fa]"><Icon className="h-4 w-4" /></span>
-                  <span className="min-w-0 truncate text-[13.5px] font-medium text-foreground/85 transition group-hover:text-foreground">{label}</span>
-                </a>
+          {/* one quiet panel, one row per way to reach us — the icon on the left, the value, and an arrow that slides in on hover */}
+          <ul className="mt-9 max-w-[460px] divide-y divide-white/[0.06] overflow-hidden rounded-[22px] bg-[linear-gradient(160deg,#111b31_0%,#0d1322_60%)] ring-1 ring-inset ring-white/[0.07] shadow-[0_30px_60px_-40px_rgba(59,130,246,0.45)]">
+            {([[Globe, [[CONTACT.web, "https://www.poscura.ca"]], "#3b82f6"],
+               [Phone, CONTACT.phones.map((p) => [p, "tel:" + p.replace(/[^+\d]/g, "")]), "#14b8a6"],
+               [Mail, [[CONTACT.email, "mailto:" + CONTACT.email]], "#8b5cf6"]] as [typeof Globe, string[][], string][]).map(([Icon, links, tone]) => (
+              <li key={links[0][0]} className="flex items-center gap-4 px-5 py-4">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl" style={{ background: `${tone}1f`, color: tone, boxShadow: `inset 0 0 0 1px ${tone}33` }}><Icon className="h-[18px] w-[18px]" /></span>
+                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1">
+                  {links.map(([label, href], i) => (
+                    <a key={label} href={href} className={cn("group inline-flex min-w-0 items-center gap-1.5 text-[15px] font-medium text-foreground/90 transition hover:text-white", i > 0 && "border-l border-white/10 pl-4")}>
+                      <span className="truncate">{label}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 -translate-x-1 opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100" style={{ color: tone }} />
+                    </a>
+                  ))}
+                </div>
               </li>
             ))}
           </ul>
