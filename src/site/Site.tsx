@@ -90,11 +90,11 @@ const WinMark = (p: { className?: string }) => <svg viewBox="0 0 24 24" {...p}><
 const XMark = (p: { className?: string }) => <svg viewBox="0 0 24 24" fill="currentColor" {...p}><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77L17.75 3Zm-1.08 16.2h1.7L7.4 4.73H5.58l11.09 14.47Z" /></svg>;
 
 function StoreBtn({ mark, small, big }: { mark: ReactNode; small: string; big: string }) {
-  /* a white store badge: solid, soft shadow, no border */
+  /* a dark store badge, like Apple's and Google's own: near-black, hairline border, white type */
   return (
-    <button type="button" className="inline-flex h-[52px] items-center gap-3 rounded-[14px] bg-white px-5 text-left text-[#0b0f1a] shadow-[0_10px_24px_-12px_rgba(0,0,0,0.7)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-14px_rgba(0,0,0,0.8)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
-      <span className="grid h-6 w-6 shrink-0 place-items-center">{mark}</span>
-      <span className="leading-tight"><span className="block text-[10px] font-medium text-[#64748b]">{small}</span><span className="block text-[15px] font-bold tracking-[-0.01em]">{big}</span></span>
+    <button type="button" className="inline-flex h-[44px] items-center gap-2.5 rounded-xl border border-white/[0.14] bg-black/60 px-3.5 text-left text-white transition hover:-translate-y-0.5 hover:border-white/30 hover:bg-black/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50">
+      <span className="grid h-5 w-5 shrink-0 place-items-center [&_svg]:h-5 [&_svg]:w-5">{mark}</span>
+      <span className="leading-tight"><span className="block text-[9.5px] font-medium text-white/60">{small}</span><span className="block text-[14px] font-semibold tracking-[-0.01em]">{big}</span></span>
     </button>
   );
 }
@@ -298,8 +298,8 @@ export function SiteHome({ section }: { section?: string }) {
         </div>
       </section>
 
-      {/* download: the title over the starry banner, then one deep-coloured card per kind of device (blue for mobile,
-          amber for desktop), each with its words and store badges on the left and the app itself bleeding off the
+      {/* download: the title over the starry banner, then one dark glass card per kind of device (a soft blue glow for mobile,
+          amber for desktop, hairline tinted edge), each with its words and dark store badges on the left and the app itself bleeding off the
           card's lower right corner — a phone running a live check, a desktop window with the report. No borders */}
       <section className="relative mt-28 overflow-hidden py-20 max-[699px]:py-14">
         <div aria-hidden className="absolute inset-0 bg-cover bg-center opacity-70 [mask-image:linear-gradient(180deg,transparent,black_18%,black_82%,transparent)]" style={{ backgroundImage: `url(${bannerImg})` }} />
@@ -308,22 +308,23 @@ export function SiteHome({ section }: { section?: string }) {
             <h2 className="text-[44px] font-bold leading-[1.12] tracking-[-0.025em] max-[699px]:text-[30px]">{DOWNLOAD.title}</h2>
             <p className="mx-auto mt-5 max-w-[620px] text-[17px] leading-[1.65] text-white/70">{DOWNLOAD.sub}</p>
           </div>
-          <div className="mt-12 grid grid-cols-2 gap-6 max-[999px]:grid-cols-1">
-            {[{ ...DOWNLOAD.mobile, I: TabletSmartphone, bg: "linear-gradient(135deg,#1a63d6 0%,#0d2f73 48%,#081430 100%)", glow: "#5fb0ff",
-                art: <img src={dlPhone} alt="" className="absolute -bottom-[38%] right-[7%] w-[34%] min-w-[150px] rotate-[8deg] rounded-[26px] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9),0_0_0_6px_rgba(10,14,24,0.9)] transition duration-500 group-hover:-translate-y-2 max-[699px]:-bottom-[24%] max-[699px]:right-[6%] max-[699px]:w-[48%]" />,
+          <div className="mx-auto mt-12 grid max-w-[1080px] grid-cols-2 gap-6 max-[999px]:grid-cols-1">
+            {[{ ...DOWNLOAD.mobile, I: TabletSmartphone, bg: "#3b82f6", glow: "#3b82f6",
+                art: <img src={dlPhone} alt="" className="absolute -bottom-[46%] right-[8%] w-[27%] min-w-[120px] rotate-[8deg] rounded-[22px] opacity-90 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9),0_0_0_5px_rgba(10,14,24,0.95)] transition duration-500 group-hover:-translate-y-2 max-[699px]:-bottom-[30%] max-[699px]:w-[36%]" />,
                 btns: [<StoreBtn key="a" mark={<AppleMark className="h-6 w-6" />} small="Download on the" big="App Store" />, <StoreBtn key="g" mark={<PlayMark className="h-6 w-6" />} small="GET IT ON" big="Google Play" />] },
-              { ...DOWNLOAD.desktop, I: MonitorSmartphone, bg: "linear-gradient(135deg,#d98a1c 0%,#7a3f0c 48%,#2a1406 100%)", glow: "#ffc061",
-                art: <img src={dlDesk} alt="" className="absolute -bottom-[22%] -right-[14%] w-[66%] min-w-[260px] -rotate-[4deg] rounded-[14px] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9),0_0_0_6px_rgba(10,14,24,0.9)] transition duration-500 group-hover:-translate-y-2 max-[699px]:-bottom-[4%] max-[699px]:w-[90%]" />,
+              { ...DOWNLOAD.desktop, I: MonitorSmartphone, bg: "#f5a524", glow: "#f5a524",
+                art: <img src={dlDesk} alt="" className="absolute -bottom-[22%] -right-[10%] w-[50%] min-w-[220px] -rotate-[4deg] rounded-[12px] opacity-90 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9),0_0_0_5px_rgba(10,14,24,0.95)] transition duration-500 group-hover:-translate-y-2 max-[699px]:-bottom-[10%] max-[699px]:w-[70%]" />,
                 btns: [<StoreBtn key="m" mark={<AppleMark className="h-6 w-6" />} small="Download for" big="Mac OS" />, <StoreBtn key="w" mark={<WinMark className="h-6 w-6" />} small="Download for" big="Windows" />] }].map((d) => (
-              <div key={d.title} className="group relative isolate min-h-[380px] overflow-hidden rounded-[28px] p-10 shadow-[0_40px_80px_-40px_rgba(0,0,0,0.9)] max-[699px]:min-h-[620px] max-[699px]:p-7" style={{ background: d.bg }}>
-                <div aria-hidden className="pointer-events-none absolute -left-24 -top-24 -z-10 h-72 w-72 rounded-full opacity-40 blur-3xl" style={{ background: d.glow }} />
-                <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-[0.07] [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:18px_18px] [mask-image:linear-gradient(120deg,black,transparent_60%)]" />
+              <div key={d.title} className="group relative isolate min-h-[250px] overflow-hidden rounded-[22px] bg-[#0d1322]/85 p-7 shadow-[0_30px_70px_-40px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md max-[699px]:min-h-[420px] max-[699px]:p-6"
+                style={{ boxShadow: `inset 0 0 0 1px ${d.bg}33, inset 0 1px 0 rgba(255,255,255,0.06), 0 30px 70px -40px rgba(0,0,0,0.9)` }}>
+                <div aria-hidden className="pointer-events-none absolute -left-20 -top-28 -z-10 h-64 w-64 rounded-full opacity-[0.22] blur-3xl" style={{ background: d.glow }} />
+                <div aria-hidden className="pointer-events-none absolute -bottom-24 right-0 -z-10 h-56 w-56 rounded-full opacity-[0.12] blur-3xl" style={{ background: d.glow }} />
                 {d.art}
-                <div className="relative max-w-[56%] max-[699px]:max-w-none">
-                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/15 text-white backdrop-blur-md"><d.I className="h-6 w-6" strokeWidth={1.8} /></span>
-                  <h3 className="mt-6 text-[28px] font-bold tracking-[-0.02em]">{d.title}</h3>
-                  <p className="mt-3 text-[16px] leading-[1.6] text-white/80">{d.body}</p>
-                  <div className="mt-8 grid w-[196px] gap-3 [&>button]:w-full">{d.btns}</div>
+                <div className="relative max-w-[64%] max-[699px]:max-w-none">
+                  <span className="grid h-10 w-10 place-items-center rounded-xl" style={{ background: `${d.bg}1f`, color: d.bg }}><d.I className="h-5 w-5" strokeWidth={1.8} /></span>
+                  <h3 className="mt-4 text-[22px] font-bold tracking-[-0.015em]">{d.title}</h3>
+                  <p className="mt-2 max-w-[280px] text-[14.5px] leading-[1.6] text-muted-foreground">{d.body}</p>
+                  <div className="mt-6 flex flex-wrap gap-2.5 min-[1000px]:flex-nowrap">{d.btns}</div>
                 </div>
               </div>
             ))}
