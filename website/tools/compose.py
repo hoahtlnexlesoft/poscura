@@ -70,6 +70,7 @@ CSS = """
 .photo img{width:100%;height:100%;object-fit:cover}
 svg.net{position:absolute;inset:0}
 .zoom{position:absolute;border-radius:16px;box-shadow:0 0 0 1px rgba(140,180,240,.22),0 26px 50px -20px rgba(0,0,0,.95),0 0 50px -14px rgba(47,140,255,.45)}
+.cam{border-radius:24px}
 .persp{position:absolute;inset:0;perspective:1400px}
 .persp .win{transform:rotateY(18deg) rotateX(4deg);transform-origin:left center}
 """
@@ -149,11 +150,12 @@ CANVASES = {
         net(1416, 825, [(150, 330), (330, 360), (470, 520), (250, 640), (330, 200)], [(0, 1), (1, 2), (2, 3), (1, 3), (1, 4), (4, 0)]),
         phone("live4.png", 790, 708 - 790 * 410 / 912 / 2, 18),
     ])),
-    # real-time: the desktop app mid-check behind, the phone in front, same detection on both
+    # real-time: as on the live site — the live check on its own as the camera card (she appears once), beside the
+    # original posture icons and the devices tile (rt_base@2x.png keeps those; only its right part is used)
     "real-time": (650, 500, lambda: "".join([
-        glow(330, 250, 380, "radial-gradient(#1e6fd9,transparent 70%)"),
-        window("desklive3.png", 40, 70, 470),
-        phone("live4.png", 430, 420, 50, z=3),
+        f'<div style="position:absolute;inset:0;background:url({uri("rt_base@2x.png")}) 0 0/650px 500px no-repeat;clip-path:inset(0 0 0 392px)"></div>',
+        glow(190, 250, 380, "radial-gradient(#1e6fd9,transparent 70%)"),
+        crop("live4.png", 50, 268, 1048, 1948, 70, 18, 250, z=3, cls="zoom cam"),
     ])),
     # understand-what: the report on the phone, with its key parts lifted out and magnified beside it
     "understand-what": (650, 500, lambda: "".join([
