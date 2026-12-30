@@ -51,7 +51,7 @@ CSS = """
 *{margin:0;box-sizing:border-box} html,body{background:transparent;overflow:hidden}
 .c{position:relative;overflow:hidden}
 .phone{position:absolute;background:linear-gradient(135deg,#b9bec7 0%,#5b616b 12%,#2a2e35 35%,#1c1f24 60%,#4d535d 85%,#aab0ba 100%);
-  box-shadow:0 0 0 .5px rgba(255,255,255,.25) inset,0 40px 70px -25px rgba(0,0,0,.9),0 0 70px -12px rgba(47,140,255,.35)}
+  box-shadow:0 0 0 .5px rgba(255,255,255,.25) inset,0 0 0 2px rgba(80,160,255,.75),0 0 18px 2px rgba(47,140,255,.65),0 0 70px 6px rgba(47,140,255,.45),0 40px 70px -25px rgba(0,0,0,.9)}
 .phone .bez{width:100%;height:100%;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.06) inset}
 .btn{position:absolute;display:block;border-radius:2px;background:linear-gradient(90deg,#3a3f47,#9aa0a9,#3a3f47)}
 .phone .screen{position:relative;width:100%;height:100%;overflow:hidden;background:#05070b}
@@ -164,9 +164,9 @@ CANVASES = {
     "understand-what": (650, 500, lambda: "".join([
         deco(flip=False),
         glow(330, 260, 420, "radial-gradient(#1aa6b7,transparent 70%)"),
-        crop("d_report.png", 281, 89, 545, 298, 22, 34, 292, iw=1440, ih=900, rot=-2, z=4),
-        crop("d_report.png", 281, 404, 545, 388, 34, 218, 280, iw=1440, ih=900, rot=1.5, z=3),
-        crop("d_report.png", 855, 89, 544, 597, 336, 66, 296, iw=1440, ih=900, rot=2, z=5),
+        crop("d_report.png", 281, 89, 549, 298, 22, 34, 292, iw=1440, ih=900, rot=-2, z=4),
+        crop("d_report.png", 281, 404, 549, 388, 34, 218, 280, iw=1440, ih=900, rot=1.5, z=3),
+        crop("d_report.png", 859, 89, 549, 597, 336, 66, 296, iw=1440, ih=900, rot=2, z=5),
     ])),
     # personalized-workouts: a guided exercise (her neck stretch, ready to play) beside two phones fanned like cards —
     # today's plan behind, the exercise list in front — with one exercise row lifted out
@@ -190,13 +190,20 @@ CANVASES = {
         crop("post.png", 40, 1010, 1090, 350, 388, 252, 236, rot=-2, z=5),
         crop("post.png", 160, 1370, 980, 300, 412, 370, 206, rot=2, z=6),
     ])),
+    # devices (prototype site only, download banner): the desktop app's report in a window and the phone's live check
+    # in front, so the banner shows both kinds of device
+    "devices": (900, 640, lambda: "".join([
+        glow(470, 330, 620, "radial-gradient(#1e6fd9,transparent 70%)"),
+        window("d_report.png", 30, 90, 700),
+        phone("live4z.png", 560, 620, 50, z=3),
+    ])),
 }
 
 with sync_playwright() as p:
     b = p.chromium.launch()
     for name, (w, h, body) in CANVASES.items():
         html = f"<html><head><style>{CSS}</style></head><body><div class='c' style='width:{w}px;height:{h}px'>{body()}</div></body></html>"
-        for scale, suffix in ((1, ""), (2, "@2x")):
+        for scale, suffix in ((1, ""), (2, "@2x"), (3, "@3x")):
             pg = b.new_page(viewport={"width": w, "height": h}, device_scale_factor=scale)
             pg.set_content(html)
             pg.wait_for_timeout(300)
