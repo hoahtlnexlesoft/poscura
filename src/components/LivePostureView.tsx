@@ -6,7 +6,7 @@ import { useFitFrame } from "@/hooks/useFitFrame";
 import photoGood from "@/assets/posture-good.jpg";
 import photoLean from "@/assets/posture-lean.jpg";
 import photoHead from "@/assets/posture-head.jpg";
-import photoShrug from "@/assets/posture-shrug.jpg";
+import photoShrug from "@/assets/posture-shoulder-left.jpg";
 
 /* ---------- real-person photos (941 × 1672, 9:16), one per posture, with the measured points on each ---------- */
 type Shot = "good" | "lean" | "head" | "shrug";
@@ -16,15 +16,17 @@ const SHOTS: Record<Shot, { src: string; tragus: Pt; c7: Pt; midhip: Pt; ls: Pt;
   good: { src: photoGood, tragus: { x: 760, y: 725 }, c7: { x: 822, y: 870 }, midhip: { x: 822, y: 1437 }, ls: { x: 787, y: 939 }, rs: { x: 863, y: 919 } }, // upright
   lean: { src: photoLean, tragus: { x: 553, y: 877 }, c7: { x: 663, y: 939 }, midhip: { x: 898, y: 1423 }, ls: { x: 677, y: 1015 }, rs: { x: 753, y: 988 } }, // leaning in, head forward
   head: { src: photoHead, tragus: { x: 622, y: 822 }, c7: { x: 725, y: 891 }, midhip: { x: 843, y: 1423 }, ls: { x: 698, y: 967 }, rs: { x: 774, y: 939 } }, // head forward
-  shrug: { src: photoShrug, tragus: { x: 753, y: 746 }, c7: { x: 801, y: 836 }, midhip: { x: 822, y: 1409 }, ls: { x: 760, y: 884 }, rs: { x: 836, y: 843 } }, // shoulders raised
+  shrug: { src: photoShrug, tragus: { x: 520, y: 745 }, c7: { x: 650, y: 1000 }, midhip: { x: 650, y: 1800 }, ls: { x: 282, y: 1025 }, rs: { x: 930, y: 1119 } }, // seen from the front, mirrored like the selfie camera: LS on the left, riding higher
 };
 const shotFor = (key: string): Shot => (key === "shoulders" ? "shrug" : key === "lean" || key === "lean-head" ? "lean" : key === "head" ? "head" : "good");
 // photo space: the 941 × 1672 photos drawn at PW × PH
 const PW = 1300, PH = 2310;
 // framing in photo units: 9:16 around the person (head to feet; a shorter frame keeps the top, so the head stays near the coaching card); 4:3 for the open foldable (head to seat, pulled back on the left for the coaching card); 5:4 card header (first login): head and shoulders
 // card header (media): each photo is shifted so the top of the head sits just under the coaching card, whatever the pose
-const HEAD_TOP: Record<Shot, number> = { good: 566, lean: 711, head: 663, shrug: 594 };
+const HEAD_TOP: Record<Shot, number> = { good: 566, lean: 711, head: 663, shrug: 514 };
 const MEDIA_HEAD_Y = 545;
+// the front-view shot is centred on the person, so it is nudged right to sit in the middle of the tall crop
+const DX: Record<Shot, number> = { good: 0, lean: 0, head: 0, shrug: 70 };
 // Dashboard pane: where the top of the head sits (px from the top of the frame) — lower when the coaching card is taller or the Tragus label sits above the ear
 const HEAD_AT: Record<Shot, number> = { good: 64, shrug: 70, head: 92, lean: 114 }; // px below the frame's top edge (just under the coaching card)
 const VB_TALL = "207 345 1040 1849", VB_WIDE = "-138 442 1438 1079", VB_MEDIA = "110 318 1209 967", VB_BACKDROP = `0 0 ${PW} ${PH}`;
@@ -271,8 +273,9 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, stil
   }, []);
 
   const b = useMemo(() => body(pose), [pose]);
-  const torsoDeg = Math.round(pose.lean);
-  const neckDeg = Math.round(pose.neck - pose.lean); // head forward, measured against the torso
+  // a flagged area shows the number its alert names (the pose is still easing toward it); others follow the live pose
+  const torsoDeg = Math.round(phase.flags?.includes("torso") ? phase.pose.lean : pose.lean);
+  const neckDeg = Math.round(phase.flags?.includes("neck") ? phase.pose.neck - phase.pose.lean : pose.neck - pose.lean); // head forward, measured against the torso
 
   const flagged = (a: Area) => !!phase.flags?.includes(a);
   const shoulderDeg = flagged("shoulders") ? 14 : Math.max(0, Math.round(pose.shrug));
@@ -320,12 +323,12 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, stil
       {/* the photo's edges melt into the fill */}
       <g mask={`url(#${uid}-mv)`}><g mask={`url(#${uid}-mh)`}>
         {shotOrder.map((k) => (
-          <image key={k} href={SHOTS[k].src} x="0" y={dyFor(k)} width={PW} height={PH} preserveAspectRatio="xMidYMid slice"
+          <image key={k} href={SHOTS[k].src} x={DX[k]} y={dyFor(k)} width={PW} height={PH} preserveAspectRatio="xMidYMid slice"
             style={shotFade(k)} />
         ))}
       </g></g>
       {/* like the real app: nothing drawn while posture is good; each flagged area shows only its own points and line */}
-      <g key={shot + flagKey} className="animate-in fade-in duration-500" transform={dyFor(shot) ? `translate(0 ${dyFor(shot)})` : undefined}>
+      <g key={shot + flagKey} className="animate-in fade-in duration-500" transform={dyFor(shot) || DX[shot] ? `translate(${DX[shot]} ${dyFor(shot)})` : undefined}>
         {(() => {
           const T = S.tragus, C = S.c7, H = S.midhip;
           const u = media || squat ? 1.35 : wide ? 1.3 : 1.54; // marks keep their on-screen size whatever the crop
@@ -353,8 +356,9 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, stil
           }
           if (flagged("shoulders")) {
             const c = lineColor("shoulders");
+            // like the real app: LS – RS line, angle beside the lower shoulder
             out.push(<g key="sh"><line x1={S.ls.x} y1={S.ls.y} x2={S.rs.x} y2={S.rs.y} stroke={c} strokeWidth={5 * u} strokeLinecap="round" />
-              {deg(S.ls.x - 30, S.ls.y + 18, shoulderDeg, c, "end")}{dot(S.ls, c, "RS", "r", 6)}{dot(S.rs, c, "LS")}</g>);
+              {deg(S.rs.x + 30 * u, S.rs.y + 4 * u, shoulderDeg, c)}{dot(S.ls, c, "LS")}{dot(S.rs, c, "RS", "l")}</g>);
           }
           return out;
         })()}
