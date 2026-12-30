@@ -20,9 +20,9 @@ SIG = ('<svg width="{s}" height="{s}" viewBox="0 0 24 24" fill="#fff"><rect x="2
 FRAME = False  # poscura.ca shows the app screens on their own, as rounded cards, with no phone frame
 
 
-def phone(img, h, x, y, rot=0, z=2, glow=True):
+def phone(img, h, x, y, rot=0, z=2, glow=True, frame=None):
     """A 390x844 app screen: a rounded card (FRAME = False) or inside an iPhone-style frame; h = outer height in px"""
-    if not FRAME:
+    if not (FRAME if frame is None else frame):
         w = h * 410 / (864 + 48)
         ch = w * 844 / 390
         return (f'<div class="card" style="left:{x}px;top:{y + (h - ch) / 2}px;width:{w}px;height:{ch}px;border-radius:{w*0.075}px;'
@@ -148,7 +148,7 @@ CANVASES = {
         side_photo("office-night.jpg", 150, 160, 420, 540, 0, 150, 1.8),
         side_photo("office-night.jpg", 846, 160, 420, 540, 606, 150, 1.8),
         net(1416, 825, [(150, 330), (330, 360), (470, 520), (250, 640), (330, 200)], [(0, 1), (1, 2), (2, 3), (1, 3), (1, 4), (4, 0)]),
-        phone("live4z.png", 790, 708 - 790 * 410 / 912 / 2, 18),
+        phone("live4z.png", 790, 708 - 790 * 410 / 912 / 2, 18, frame=True),
     ])),
     # real-time: as on the live site — the live check on its own as the camera card (she appears once), beside the
     # original posture icons and the devices tile (rt_base@2x.png keeps those; only its right part is used)
