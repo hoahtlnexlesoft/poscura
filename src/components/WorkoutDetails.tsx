@@ -1,6 +1,6 @@
 /* Workout detail pages, as in the approved revamp:
  *   WorkoutResult    → "Workout's Result" for the current plan (?results=current) or a past one (?results=back-basics)
- *   WorkoutExercises → "Workout's Exercise", the plan's exercises (?exercises=true)
+ *   WorkoutExercises → "All Exercises", the plan's exercises (?exercises=true)
  * Copy is verbatim from the revamp. */
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -222,7 +222,7 @@ function ExerciseList({ items }: { items: Exercise[] }) {
   );
 }
 
-/* ---------- Workout's Exercise ---------- */
+/* ---------- All Exercises ---------- */
 /** the plan's exercises. Opened from a suggested plan that hasn't started (notStarted): no routine time or today's counts yet,
  *  and the hero ends with the same "Ready when you are · Start plan" bar as the Workout and Dashboard cards */
 export function WorkoutExercises({ onBack, notStarted = false }: { onBack: () => void; notStarted?: boolean }) {
@@ -231,7 +231,7 @@ export function WorkoutExercises({ onBack, notStarted = false }: { onBack: () =>
   const stats = [["546", "sessions", Activity], ["5", "exercises", Dumbbell], ["6", "weeks", CalendarDays]] as const;
   return (
     <div className={wrap}>
-      <Head title="Workout's Exercise" onBack={onBack} />
+      <Head title="All Exercises" onBack={onBack} />
       <section className="ps-rise relative overflow-hidden rounded-[26px] border border-white/[0.08] bg-[#0d1524] p-5 shadow-[0_24px_60px_-28px_rgba(0,0,0,.9),inset_0_1px_0_rgba(255,255,255,.05)] land:self-start">
         {/* soft light from the top-right, fine grid texture fading out */}
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_100%_0%,color-mix(in_oklab,var(--color-primary)_22%,transparent),transparent_60%)]" />
