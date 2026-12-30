@@ -429,12 +429,12 @@ function Contact() {
           <p className="mt-5 max-w-[420px] text-[17px] leading-[1.65] text-muted-foreground">{CONTACT.sub}</p>
           {/* no panel here — the form is the only framed thing in this section; one open row per way to reach us,
               the tinted icon on the left, the value, and an arrow that slides in on hover */}
-          <ul className="mt-10 grid max-w-[460px] gap-6">
+          <ul className="mt-10 grid max-w-[460px] gap-5">
             {([[Globe, [[CONTACT.web, "https://www.poscura.ca"]], "#3b82f6"],
                [Phone, CONTACT.phones.map((p) => [p, "tel:" + p.replace(/[^+\d]/g, "")]), "#14b8a6"],
                [Mail, [[CONTACT.email, "mailto:" + CONTACT.email]], "#8b5cf6"]] as [typeof Globe, string[][], string][]).map(([Icon, links, tone]) => (
-              <li key={links[0][0]} className="flex items-center gap-5">
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[14px] text-white" style={{ background: `linear-gradient(145deg, ${tone}, color-mix(in oklab, ${tone} 55%, #0b0f1a))`, boxShadow: `inset 0 1px 0 rgba(255,255,255,0.25), 0 12px 24px -12px ${tone}` }}><Icon className="h-5 w-5" strokeWidth={2} /></span>
+              <li key={links[0][0]} className="flex items-center gap-4">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] text-white" style={{ background: `linear-gradient(145deg, ${tone}, color-mix(in oklab, ${tone} 55%, #0b0f1a))`, boxShadow: `inset 0 1px 0 rgba(255,255,255,0.25), 0 8px 18px -10px ${tone}` }}><Icon className="h-4 w-4" strokeWidth={2} /></span>
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   {links.map(([label, href], i) => (
                     <a key={label} href={href} className={cn("group inline-flex w-fit min-w-0 items-center gap-1.5 text-[17px] font-semibold tracking-[-0.01em] text-white/90 transition hover:text-white", i > 0 && "")}>
