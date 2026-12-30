@@ -37,8 +37,8 @@ const siteTile = "grid shrink-0 place-items-center rounded-lg border border-[#3b
 const gTile = "grid shrink-0 place-items-center rounded-lg border border-primary/20 bg-primary/10 text-primary";
 /* the app's inner tile, used inside cards */
 const inner = "rounded-2xl border border-[#162035]/50 bg-[#0d1322]/60";
-// lift + blue glow on hover, shared by the steps, outcomes, why, testimonial and pricing cards
-const glowHover ="transition duration-300 hover:-translate-y-1 hover:border-[#3b82f6]/45 hover:shadow-[0_0_0_1px_rgba(59,130,246,0.18),0_18px_50px_-12px_rgba(59,130,246,0.45),0_0_70px_-20px_rgba(34,211,238,0.35)]";
+// a light lift + soft blue glow on hover, shared by every card on the landing and its subpages
+const glowHover = "transition duration-300 hover:-translate-y-0.5 hover:border-[#3b82f6]/30 hover:shadow-[0_14px_40px_-18px_rgba(59,130,246,0.35),0_0_40px_-24px_rgba(34,211,238,0.25)]";
 const Glow = () => null;
 
 /* ---------- scrolling to a home-page section (works from any site page) ---------- */
@@ -318,7 +318,7 @@ export function SiteHome({ section }: { section?: string }) {
               { ...DOWNLOAD.desktop, I: MonitorSmartphone, bg: "#f5a524", glow: "#f5a524",
                 art: <img src={dlDesk} alt="" className="absolute -bottom-[22%] -right-[10%] w-[50%] min-w-[220px] -rotate-[4deg] rounded-[12px] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9),0_0_0_5px_rgba(10,14,24,0.95)] transition duration-500 group-hover:-translate-y-2 max-[699px]:-bottom-[10%] max-[699px]:w-[70%]" />,
                 btns: [<StoreBtn key="m" mark={<AppleMark className="h-6 w-6" />} small="Download for" big="Mac OS" />, <StoreBtn key="w" mark={<WinMark className="h-6 w-6" />} small="Download for" big="Windows" />] }].map((d) => (
-              <div key={d.title} className="group relative isolate min-h-[250px] overflow-hidden rounded-[22px] p-7 transition duration-300 hover:-translate-y-1 max-[699px]:min-h-[420px] max-[699px]:p-6"
+              <div key={d.title} className="group relative isolate min-h-[250px] overflow-hidden rounded-[22px] p-7 transition duration-300 hover:-translate-y-0.5 max-[699px]:min-h-[420px] max-[699px]:p-6"
                 style={{ background: `linear-gradient(135deg, ${d.bg}47 0%, ${d.bg}14 38%, #0d1322 70%)`, boxShadow: `0 40px 80px -40px ${d.bg}66, inset 0 1px 0 rgba(255,255,255,0.08)` }}>
                 <div aria-hidden className="pointer-events-none absolute -left-20 -top-28 -z-10 h-72 w-72 rounded-full opacity-[0.45] blur-3xl" style={{ background: d.glow }} />
                 <div aria-hidden className="pointer-events-none absolute -bottom-24 right-0 -z-10 h-56 w-56 rounded-full opacity-[0.25] blur-3xl" style={{ background: d.glow }} />
@@ -430,7 +430,7 @@ function Contact() {
           <ul className="mt-9 grid max-w-[440px] grid-cols-2 gap-2.5 max-[459px]:grid-cols-1">
             {rows.map(([Icon, label, href], i) => (
               <li key={label} className={cn((i === 0 || i === rows.length - 1) && "col-span-2 max-[459px]:col-span-1")}>
-                <a href={href} className="group flex items-center gap-3 rounded-2xl bg-[#0d1322]/80 p-3 ring-1 ring-inset ring-white/[0.06] transition hover:bg-[#111a2e] hover:ring-[#3b82f6]/35">
+                <a href={href} className="group flex items-center gap-3 rounded-2xl bg-[#0d1322]/80 p-3 ring-1 ring-inset ring-white/[0.06] transition duration-300 hover:-translate-y-0.5 hover:bg-[#111a2e] hover:shadow-[0_14px_40px_-18px_rgba(59,130,246,0.35)] hover:ring-[#3b82f6]/30">
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#3b82f6]/15 text-[#60a5fa]"><Icon className="h-4 w-4" /></span>
                   <span className="min-w-0 truncate text-[13.5px] font-medium text-foreground/85 transition group-hover:text-foreground">{label}</span>
                 </a>
@@ -551,7 +551,7 @@ function TeamCard({ name, role, img }: { name: string; role: string; img: string
   const [broken, setBroken] = useState(false);
   const check = (el: HTMLImageElement | null) => { if (el && el.complete && el.naturalWidth === 0) setBroken(true); };
   return (
-    <li className={cn(card, "p-2")}>
+    <li className={cn(card, "p-2", glowHover)}>
       <div className="aspect-square overflow-hidden rounded-[16px] bg-white/[0.03]">
         {broken ? <div className="grid h-full place-items-center text-[40px] font-semibold text-primary/70">{name.split(" ").map((x) => x[0]).join("")}</div>
           /* the real team photos stay on poscura.ca; the prototype shows them from there */
@@ -590,7 +590,7 @@ export function SiteLegal({ doc }: { doc: LegalDoc }) {
       {doc.intro?.map((p) => <p key={p} className="mt-5 text-[16px] leading-relaxed text-muted-foreground">{p}</p>)}
       <ol className="mt-10 grid gap-3">
         {doc.sections.map((s, i) => (
-          <li key={s.title} className={cn(card, "px-5 pb-5 pt-3.5")}>
+          <li key={s.title} className={cn(card, "px-5 pb-5 pt-3.5", glowHover)}>
             <Glow />
             <h2 className="relative -mx-5 mb-1 flex items-center gap-3 border-b border-border px-5 pb-3 text-[14px] font-semibold tracking-[0.06em] text-foreground/90">
               <span className={cn(gTile, "h-7 w-7 rounded-lg text-[12px] tabular-nums")}>{String(i + 1).padStart(2, "0")}</span>{s.title}
