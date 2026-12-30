@@ -514,7 +514,7 @@ function HowTo({ phase, setPhase, withExtras }: { phase: Phase; setPhase: (p: Ph
       {withExtras && (
         <div className="grid grid-cols-2 gap-3">
           <Extra icon={Target} label="Goal" text="Improve mobility and reduce muscle tension in the neck." tone="bg-primary/12 text-primary" />
-          <Extra icon={Package} label="You need" text="No equipment. A chair or a yoga mat is enough." tone="bg-secondary/12 text-secondary" />
+          <Extra icon={Package} label="Equipment" text="No equipment. A chair or a yoga mat is enough." tone="bg-secondary/12 text-secondary" />
         </div>
       )}
       <div className="grid grid-cols-3 rounded-full border border-white/[0.06] bg-white/[0.03] p-1">

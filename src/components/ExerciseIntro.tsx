@@ -64,7 +64,7 @@ export function ExerciseIntro({
           </div>
           <div className="mt-2 grid grid-cols-2 gap-2 desk:mt-3 desk:gap-3">
             <Info icon={<Target className="h-4 w-4" />} label="Goal" value={g.goal} />
-            <Info icon={<Armchair className="h-4 w-4" />} label="You need" value={g.need} />
+            <Info icon={<Armchair className="h-4 w-4" />} label="Equipment" value={g.need} />
           </div>
         </div>
 
