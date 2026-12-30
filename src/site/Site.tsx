@@ -29,7 +29,8 @@ import { ABOUT, CONTACT, DOWNLOAD, FOOTER, HERO, TRIAL, NAV, OUTCOMES, PRICING, 
 
 const IMG: Record<string, string> = { "real-time": realTimeImg, "understand-what": understandImg, "personalized-workouts": workoutsImg, "community-support": communityImg };
 const FEATURE_ICON = { "real-time": Camera, "understand-what": ChartColumn, "personalized-workouts": Dumbbell, "community-support": Users } as const;
-const wrap = "mx-auto w-full max-w-[1320px] px-6 max-[699px]:px-5";
+/* the live site's containers: 1400 px wide; sections inset 32 px, the hero 24 px, the header 36 px, the footer 16 px */
+const wrap = "mx-auto w-full max-w-[1400px] px-8 max-[699px]:px-5";
 const card = "glass-card relative overflow-hidden";
 /* the app's gradient icon tile (as on the plan card) */
 const siteTile = "grid shrink-0 place-items-center rounded-lg border border-[#3b82f6]/20 bg-[#3b82f6]/10 text-[#3b82f6]";
@@ -119,7 +120,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   return (
     <div className="pc-site min-h-screen bg-background text-foreground">
       <header className={cn("sticky top-0 z-50 border-b bg-[#0b0f1a]/80 backdrop-blur-xl transition-colors", scrolled ? "border-[#162035]" : "border-transparent")}>
-        <div className="flex h-[65px] w-full items-center gap-4 px-10 max-[699px]:px-5">
+        <div className="mx-auto flex h-[65px] w-full max-w-[1400px] items-center gap-4 px-9 max-[699px]:px-5">
           <Link to="/landing" search={{ s: undefined }} className="flex items-center gap-2.5" aria-label="Poscura home">
             <img src={logo} alt="" className="h-9 w-9 object-contain" />
             <span className="-ml-1.5 text-[24px] font-extrabold tracking-[0.01em]">OSCURA</span>
@@ -138,7 +139,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         <ArrowUp className="h-5 w-5" />
       </button>
       <footer className="mt-24 border-t border-[#162035] bg-[#0d1322]/30 pb-8 pt-24">
-        <div className="grid w-full grid-cols-4 gap-10 px-6 max-[899px]:grid-cols-2 max-[499px]:grid-cols-1 min-[1024px]:px-10">
+        <div className="mx-auto grid w-full max-w-[1400px] grid-cols-4 gap-10 px-5 max-[899px]:grid-cols-2 max-[499px]:grid-cols-1 min-[1024px]:pl-4 min-[1024px]:pr-8">
           <div>
             <Link to="/landing" search={{ s: undefined }} className="flex items-center" aria-label="Poscura home"><img src={logo} alt="" className="h-9 w-9 object-contain" /><span className="-ml-1.5 text-[24px] font-extrabold">OSCURA</span></Link>
             <p className="mt-5 max-w-[260px] text-[16px] leading-[1.7] text-muted-foreground">{FOOTER.tagline}</p>
@@ -155,7 +156,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
             </div>
           ))}
         </div>
-        <div className="mt-14 flex items-center justify-between gap-4 border-t border-[#162035] px-6 pt-8 min-[1024px]:px-10">
+        <div className="mx-auto mt-14 flex w-full max-w-[1400px] items-center justify-between gap-4 border-t border-[#162035] px-5 pt-8 min-[1024px]:pl-4 min-[1024px]:pr-8">
           <span className="text-[16px] text-muted-foreground">{FOOTER.copy}</span>
           <div className="flex gap-3">
             {FOOTER.social.map(([n, href]) => {
@@ -183,7 +184,7 @@ export function SiteHome({ section }: { section?: string }) {
     <>
       {/* hero */}
       <section className="relative overflow-hidden">
-        <div className={cn(wrap, "relative grid grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] items-center gap-10 pb-16 pt-14 max-[1023px]:grid-cols-1")}>
+        <div className={cn(wrap, "relative grid grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] items-center gap-10 px-6 pb-16 pt-14 max-[1023px]:grid-cols-1")}>
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-1.5 text-[14px] font-semibold text-primary"><span className="h-2 w-2 rounded-full bg-[#22c55e]" />{HERO.eyebrow}</span>
             <Title as="h1" lines={HERO.title} className="mt-5" />
