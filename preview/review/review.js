@@ -114,9 +114,14 @@
       // key groups by page; full keeps the search too (e.g. /workout?exercises=true) so a click lands on the exact screen
       return { doc: f.contentDocument, win: w, frame: f, key: 'app:' + route, full: (w.location.hash || '#/').slice(1) || '/' };
     }
+    // the landing page (landing.html, served at /landing) is the app itself at #/landing, no device frame around it
+    if (/landing(\.html)?$/.test(location.pathname) || /^#\/landing/.test(location.hash)) {
+      var lr = (location.hash || '#/landing').slice(1).split('?')[0] || '/landing';
+      return { doc: document, win: window, frame: null, key: 'app:' + lr, full: (location.hash || '#/landing').slice(1) };
+    }
     return { doc: document, win: window, frame: null, key: 'site:' + topRoute() };
   }
-  var PAGE_NAMES = { '/login': 'Sign in', '/onboarding': 'Onboarding', '/': 'Home', '/posture-monitor': 'Posture Monitor', '/workout': 'Workout', '/community': 'Community', '/notifications': 'Notifications', '/discomfort': 'Log Discomfort', '/account': 'My Account', '/checkout': 'Checkout', '/settings': 'Settings', '/support': 'Support', '/support/report': 'Report an Issue', '/support/tickets': 'My Tickets', '/viewer': 'Device viewer' };
+  var PAGE_NAMES = { '/login': 'Sign in', '/onboarding': 'Onboarding', '/': 'Home', '/posture-monitor': 'Posture Monitor', '/workout': 'Workout', '/community': 'Community', '/notifications': 'Notifications', '/discomfort': 'Log Discomfort', '/account': 'My Account', '/checkout': 'Checkout', '/settings': 'Settings', '/support': 'Support', '/support/report': 'Report an Issue', '/support/tickets': 'My Tickets', '/viewer': 'Device viewer', '/landing': 'Landing page' };
   function humanSlug(x) { x = decodeURIComponent(String(x || '')).replace(/[-_]+/g, ' ').trim(); return x ? x.charAt(0).toUpperCase() + x.slice(1) : ''; }
   function labelFor(key) {
     key = String(key || '');
