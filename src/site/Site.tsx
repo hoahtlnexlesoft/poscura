@@ -90,11 +90,11 @@ const WinMark = (p: { className?: string }) => <svg viewBox="0 0 24 24" {...p}><
 const XMark = (p: { className?: string }) => <svg viewBox="0 0 24 24" fill="currentColor" {...p}><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77L17.75 3Zm-1.08 16.2h1.7L7.4 4.73H5.58l11.09 14.47Z" /></svg>;
 
 function StoreBtn({ mark, small, big }: { mark: ReactNode; small: string; big: string }) {
-  /* a dark store badge, like Apple's and Google's own: near-black, hairline border, white type */
+  /* a white store badge — the brightest thing on its card, so it reads as the action */
   return (
-    <button type="button" className="inline-flex h-[44px] items-center gap-2.5 rounded-xl border border-white/[0.14] bg-black/60 px-3.5 text-left text-white transition hover:-translate-y-0.5 hover:border-white/30 hover:bg-black/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50">
+    <button type="button" className="inline-flex h-[46px] items-center gap-2.5 rounded-xl bg-white px-4 text-left text-[#0b0f1a] shadow-[0_10px_24px_-10px_rgba(0,0,0,0.8)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-12px_rgba(255,255,255,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
       <span className="grid h-5 w-5 shrink-0 place-items-center [&_svg]:h-5 [&_svg]:w-5">{mark}</span>
-      <span className="leading-tight"><span className="block text-[9.5px] font-medium text-white/60">{small}</span><span className="block text-[14px] font-semibold tracking-[-0.01em]">{big}</span></span>
+      <span className="leading-tight"><span className="block text-[9.5px] font-medium text-[#64748b]">{small}</span><span className="block text-[14.5px] font-bold tracking-[-0.01em]">{big}</span></span>
     </button>
   );
 }
@@ -298,7 +298,7 @@ export function SiteHome({ section }: { section?: string }) {
         </div>
       </section>
 
-      {/* download: the title over the starry banner, then one dark glass card per kind of device (a soft blue glow for mobile,
+      {/* download: the title over the starry banner, then one glowing card per kind of device (blue for mobile,
           amber for desktop, no border), each with its words and dark store badges on the left and the app itself bleeding off the
           card's lower right corner — a phone running a live check, a desktop window with the report. No borders */}
       <section className="relative mt-28 overflow-hidden py-20 max-[699px]:py-14">
@@ -310,18 +310,18 @@ export function SiteHome({ section }: { section?: string }) {
           </div>
           <div className="mx-auto mt-12 grid max-w-[1080px] grid-cols-2 gap-6 max-[999px]:grid-cols-1">
             {[{ ...DOWNLOAD.mobile, I: TabletSmartphone, bg: "#3b82f6", glow: "#3b82f6",
-                art: <img src={dlPhone} alt="" className="absolute -bottom-[46%] right-[8%] w-[27%] min-w-[120px] rotate-[8deg] rounded-[22px] opacity-90 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9),0_0_0_5px_rgba(10,14,24,0.95)] transition duration-500 group-hover:-translate-y-2 max-[699px]:-bottom-[30%] max-[699px]:w-[36%]" />,
+                art: <img src={dlPhone} alt="" className="absolute -bottom-[46%] right-[8%] w-[27%] min-w-[120px] rotate-[8deg] rounded-[22px] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9),0_0_0_5px_rgba(10,14,24,0.95)] transition duration-500 group-hover:-translate-y-2 max-[699px]:-bottom-[30%] max-[699px]:w-[36%]" />,
                 btns: [<StoreBtn key="a" mark={<AppleMark className="h-6 w-6" />} small="Download on the" big="App Store" />, <StoreBtn key="g" mark={<PlayMark className="h-6 w-6" />} small="GET IT ON" big="Google Play" />] },
               { ...DOWNLOAD.desktop, I: MonitorSmartphone, bg: "#f5a524", glow: "#f5a524",
-                art: <img src={dlDesk} alt="" className="absolute -bottom-[22%] -right-[10%] w-[50%] min-w-[220px] -rotate-[4deg] rounded-[12px] opacity-90 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9),0_0_0_5px_rgba(10,14,24,0.95)] transition duration-500 group-hover:-translate-y-2 max-[699px]:-bottom-[10%] max-[699px]:w-[70%]" />,
+                art: <img src={dlDesk} alt="" className="absolute -bottom-[22%] -right-[10%] w-[50%] min-w-[220px] -rotate-[4deg] rounded-[12px] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9),0_0_0_5px_rgba(10,14,24,0.95)] transition duration-500 group-hover:-translate-y-2 max-[699px]:-bottom-[10%] max-[699px]:w-[70%]" />,
                 btns: [<StoreBtn key="m" mark={<AppleMark className="h-6 w-6" />} small="Download for" big="Mac OS" />, <StoreBtn key="w" mark={<WinMark className="h-6 w-6" />} small="Download for" big="Windows" />] }].map((d) => (
-              <div key={d.title} className="group relative isolate min-h-[250px] overflow-hidden rounded-[22px] bg-[#0d1322]/85 p-7 backdrop-blur-md max-[699px]:min-h-[420px] max-[699px]:p-6"
-                style={{ boxShadow: "0 30px 70px -40px rgba(0,0,0,0.9)" }}>
-                <div aria-hidden className="pointer-events-none absolute -left-20 -top-28 -z-10 h-64 w-64 rounded-full opacity-[0.22] blur-3xl" style={{ background: d.glow }} />
-                <div aria-hidden className="pointer-events-none absolute -bottom-24 right-0 -z-10 h-56 w-56 rounded-full opacity-[0.12] blur-3xl" style={{ background: d.glow }} />
+              <div key={d.title} className="group relative isolate min-h-[250px] overflow-hidden rounded-[22px] p-7 transition duration-300 hover:-translate-y-1 max-[699px]:min-h-[420px] max-[699px]:p-6"
+                style={{ background: `linear-gradient(135deg, ${d.bg}47 0%, ${d.bg}14 38%, #0d1322 70%)`, boxShadow: `0 40px 80px -40px ${d.bg}66, inset 0 1px 0 rgba(255,255,255,0.08)` }}>
+                <div aria-hidden className="pointer-events-none absolute -left-20 -top-28 -z-10 h-72 w-72 rounded-full opacity-[0.45] blur-3xl" style={{ background: d.glow }} />
+                <div aria-hidden className="pointer-events-none absolute -bottom-24 right-0 -z-10 h-56 w-56 rounded-full opacity-[0.25] blur-3xl" style={{ background: d.glow }} />
                 {d.art}
                 <div className="relative max-w-[64%] max-[699px]:max-w-none">
-                  <span className="grid h-10 w-10 place-items-center rounded-xl" style={{ background: `${d.bg}1f`, color: d.bg }}><d.I className="h-5 w-5" strokeWidth={1.8} /></span>
+                  <span className="grid h-10 w-10 place-items-center rounded-xl" style={{ background: `${d.bg}33`, color: d.bg, boxShadow: `0 0 24px -4px ${d.bg}99` }}><d.I className="h-5 w-5" strokeWidth={1.8} /></span>
                   <h3 className="mt-4 text-[22px] font-bold tracking-[-0.015em]">{d.title}</h3>
                   <p className="mt-2 max-w-[280px] text-[14.5px] leading-[1.6] text-muted-foreground">{d.body}</p>
                   <div className="mt-6 flex flex-wrap gap-2.5 min-[1000px]:flex-nowrap">{d.btns}</div>
@@ -414,7 +414,7 @@ function Pricing() {
 function Contact() {
   const [sent, setSent] = useState(false);
   const f = CONTACT.fields;
-  const field = "h-[52px] w-full rounded-2xl border border-white/[0.07] bg-[#0b1020]/70 px-4.5 text-[14.5px] font-medium text-foreground placeholder:text-muted-foreground/80 transition hover:border-white/[0.14] focus:border-[#3b82f6]/70 focus:bg-white/[0.05] focus:outline-none focus:ring-4 focus:ring-[#3b82f6]/15";
+  const field = "h-[52px] w-full rounded-2xl border border-white/[0.06] bg-[#0a0f1c] px-4.5 text-[14.5px] font-medium text-foreground placeholder:text-muted-foreground/80 transition hover:border-white/[0.14] focus:border-[#3b82f6]/70 focus:bg-white/[0.05] focus:outline-none focus:ring-4 focus:ring-[#3b82f6]/15";
   const rows: [typeof Globe, string, string][] = [[Globe, CONTACT.web, "https://www.poscura.ca"], ...CONTACT.phones.map((p) => [Phone, p, "tel:" + p.replace(/[^+\d]/g, "")] as [typeof Globe, string, string]), [Mail, CONTACT.email, "mailto:" + CONTACT.email]];
   return (
     <section id="contact" className={cn(wrap, "scroll-mt-24 pt-28")}>
@@ -424,13 +424,12 @@ function Contact() {
           <Eyebrow>{CONTACT.eyebrow}</Eyebrow>
           <Title lines={CONTACT.title} br className="mt-3 !whitespace-normal" />
           <p className="mt-5 max-w-[420px] text-[17px] leading-[1.65] text-muted-foreground">{CONTACT.sub}</p>
-          <ul className="mt-10 max-w-[420px] divide-y divide-white/[0.06] border-y border-white/[0.06]">
-            {rows.map(([Icon, label, href]) => (
-              <li key={label}>
-                <a href={href} className="group flex items-center gap-4 py-4 transition">
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(135deg,rgba(59,130,246,0.22),rgba(15,169,104,0.12))] text-[#7cb3ff] ring-1 ring-inset ring-white/[0.08] transition group-hover:ring-[#3b82f6]/40"><Icon className="h-[18px] w-[18px]" /></span>
-                  <span className="text-[15.5px] font-medium text-foreground/85 transition group-hover:text-foreground">{label}</span>
-                  <ArrowRight className="ml-auto h-4 w-4 -translate-x-1 text-[#60a5fa] opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
+          <ul className="mt-9 grid max-w-[440px] grid-cols-2 gap-2.5 max-[459px]:grid-cols-1">
+            {rows.map(([Icon, label, href], i) => (
+              <li key={label} className={cn((i === 0 || i === rows.length - 1) && "col-span-2 max-[459px]:col-span-1")}>
+                <a href={href} className="group flex items-center gap-3 rounded-2xl bg-[#0d1322]/80 p-3 ring-1 ring-inset ring-white/[0.06] transition hover:bg-[#111a2e] hover:ring-[#3b82f6]/35">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#3b82f6]/15 text-[#60a5fa]"><Icon className="h-4 w-4" /></span>
+                  <span className="min-w-0 truncate text-[13.5px] font-medium text-foreground/85 transition group-hover:text-foreground">{label}</span>
                 </a>
               </li>
             ))}
@@ -439,7 +438,7 @@ function Contact() {
         {/* the form, raised on its own glass card */}
         <div className="relative">
           <div aria-hidden className="absolute -inset-6 -z-10 rounded-[40px] bg-[radial-gradient(60%_60%_at_70%_30%,rgba(59,130,246,0.18),transparent_70%)] blur-2xl" />
-          <form onSubmit={(e) => { e.preventDefault(); setSent(true); }} className="relative grid grid-cols-2 gap-4 overflow-hidden rounded-[28px] bg-[linear-gradient(180deg,rgba(255,255,255,0.055),rgba(255,255,255,0.02))] p-9 shadow-[0_50px_100px_-50px_rgba(0,0,0,0.95),inset_0_0_0_1px_rgba(255,255,255,0.07)] backdrop-blur-xl max-[599px]:grid-cols-1 max-[599px]:p-5">
+          <form onSubmit={(e) => { e.preventDefault(); setSent(true); }} className="relative grid grid-cols-2 gap-4 overflow-hidden rounded-[28px] bg-[linear-gradient(160deg,#13203a_0%,#0e1628_45%,#0c1222_100%)] p-9 shadow-[0_50px_100px_-50px_rgba(0,0,0,0.95),inset_0_0_0_1px_rgba(120,160,255,0.10)] max-[599px]:grid-cols-1 max-[599px]:p-5">
             <div aria-hidden className="absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,#3b82f6,#0fa968,transparent)] opacity-70" />
             <input required placeholder={f.first} className={field} />
             <input required placeholder={f.last} className={field} />
