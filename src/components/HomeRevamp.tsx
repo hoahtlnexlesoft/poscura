@@ -35,24 +35,31 @@ export function HomeRevamp({ state: initial = "today", hl }: { state?: HomeState
       <div className="space-y-4">
         {hl === "b" ? <HighlightsB /> : hl === "c" ? <HighlightsC /> : <Highlights />}
         {/* the next step comes right under the highlights: the suggested workout (no plan yet), get your next plan
-            (plan ended) or today's sessions (plan running). On two columns the summary moves right so both columns stay even */}
+            (plan ended) or today's sessions (plan running). On two columns: no plan / plan ended, the summary moves right
+            so both columns stay even; plan running, Today's sessions leads the right column and the summary stays left (Ruby) */}
         {state === "none" ? <Suggested onStart={() => setAskTime(true)} /> : state === "next" ? <NextPlan art={false} compact /> : planRunning ? (
-          <Card title="Today's sessions" icon={CalendarCheck}>
-            <div className="grid gap-2.5">
-              <UpNext {...UP_NEXT} />
-              <SessionList />
-            </div>
-          </Card>
+          <div className="land:hidden"><TodaySessions /></div>
         ) : null}
-        <div className="land:hidden"><Summary /></div>
+        <div className={cn(!planRunning && "land:hidden")}><Summary /></div>
       </div>
       <div className="space-y-4">
-        <div className="hidden land:block"><Summary /></div>
+        {planRunning ? <div className="hidden land:block"><TodaySessions /></div> : <div className="hidden land:block"><Summary /></div>}
         <HowYouFeel />
         {planRunning && <Assessment stage={state === "mid" || state === "final" ? state : "today"} />}
       </div>
       <StartPlanDialog open={askTime} onOpenChange={setAskTime} planName={PLAN.name} onStart={() => setState("today")} />
     </div>
+  );
+}
+
+function TodaySessions() {
+  return (
+    <Card title="Today's sessions" icon={CalendarCheck}>
+      <div className="grid gap-2.5">
+        <UpNext {...UP_NEXT} />
+        <SessionList />
+      </div>
+    </Card>
   );
 }
 

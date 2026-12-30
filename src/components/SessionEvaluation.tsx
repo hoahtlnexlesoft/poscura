@@ -1,7 +1,7 @@
 import { useImmersive } from "@/hooks/useImmersive";
 import { BackButton } from "@/components/BackButton";
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, MessageSquareText, ScanLine, Video, Play, Pause, RotateCcw, AlertCircle, CircleCheck } from "lucide-react";
+import { ChevronLeft, MessageSquareText, Video, Play, Pause, RotateCcw, AlertCircle, CircleCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ScoreRing } from "@/components/SessionResult";
 import { stepsFor, stepBand, coachFocus, type StepScore } from "@/lib/stepEval";
@@ -75,10 +75,7 @@ export function SessionEvaluation({ exerciseName, score, when, videoUrl, onBack 
 
       <div className="space-y-4">
         <section className="rounded-[22px] border border-white/[0.06] bg-card p-5">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="flex items-center gap-2 text-[14px] font-semibold"><MessageSquareText className="h-4 w-4 text-primary" /> Coach comment</h2>
-            <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10.5px] font-semibold text-primary ring-1 ring-inset ring-primary/20"><ScanLine className="h-3 w-3" /> AI form check</span>
-          </div>
+          <h2 className="flex items-center gap-2 text-[14px] font-semibold"><MessageSquareText className="h-4 w-4 text-primary" /> Coach comment</h2>
           {focus ? (
             <div className="mt-3">
               <div className="flex gap-2.5">
