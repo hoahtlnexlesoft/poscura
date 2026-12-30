@@ -51,7 +51,7 @@ CSS = """
 *{margin:0;box-sizing:border-box} html,body{background:transparent;overflow:hidden}
 .c{position:relative;overflow:hidden}
 .phone{position:absolute;background:linear-gradient(135deg,#b9bec7 0%,#5b616b 12%,#2a2e35 35%,#1c1f24 60%,#4d535d 85%,#aab0ba 100%);
-  box-shadow:0 0 0 .5px rgba(255,255,255,.25) inset,0 0 0 2px rgba(80,160,255,.75),0 0 18px 2px rgba(47,140,255,.65),0 0 70px 6px rgba(47,140,255,.45),0 40px 70px -25px rgba(0,0,0,.9)}
+  box-shadow:0 0 0 .5px rgba(255,255,255,.25) inset,0 0 0 1.5px rgba(80,160,255,.5),0 0 12px rgba(47,140,255,.35),0 0 24px rgba(47,140,255,.15),0 30px 50px -25px rgba(0,0,0,.9)}
 .phone .bez{width:100%;height:100%;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.06) inset}
 .btn{position:absolute;display:block;border-radius:2px;background:linear-gradient(90deg,#3a3f47,#9aa0a9,#3a3f47)}
 .phone .screen{position:relative;width:100%;height:100%;overflow:hidden;background:#05070b}
@@ -148,7 +148,7 @@ CANVASES = {
         side_photo("office-night.jpg", 150, 160, 420, 540, 0, 150, 1.8),
         side_photo("office-night.jpg", 846, 160, 420, 540, 606, 150, 1.8),
         net(1416, 825, [(150, 330), (330, 360), (470, 520), (250, 640), (330, 200)], [(0, 1), (1, 2), (2, 3), (1, 3), (1, 4), (4, 0)]),
-        phone("live4z.png", 790, 708 - 790 * 410 / 912 / 2, 18, frame=True),
+        phone("live4z.png", 760, 708 - 760 * 410 / 912 / 2, 32, frame=True),
     ])),
     # real-time: as on the live site — the live check on its own as the camera card (she appears once), beside the
     # original posture icons and the devices tile (rt_base@2x.png keeps those; only its right part is used)
