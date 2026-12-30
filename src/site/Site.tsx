@@ -414,35 +414,44 @@ function Pricing() {
 function Contact() {
   const [sent, setSent] = useState(false);
   const f = CONTACT.fields;
-  const field = "h-12 w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 text-[14.5px] font-medium text-foreground placeholder:text-muted-foreground/80 transition hover:border-white/[0.14] focus:border-[#3b82f6]/70 focus:bg-white/[0.05] focus:outline-none focus:ring-4 focus:ring-[#3b82f6]/15";
+  const field = "h-[52px] w-full rounded-2xl border border-white/[0.07] bg-[#0b1020]/70 px-4.5 text-[14.5px] font-medium text-foreground placeholder:text-muted-foreground/80 transition hover:border-white/[0.14] focus:border-[#3b82f6]/70 focus:bg-white/[0.05] focus:outline-none focus:ring-4 focus:ring-[#3b82f6]/15";
   const rows: [typeof Globe, string, string][] = [[Globe, CONTACT.web, "https://www.poscura.ca"], ...CONTACT.phones.map((p) => [Phone, p, "tel:" + p.replace(/[^+\d]/g, "")] as [typeof Globe, string, string]), [Mail, CONTACT.email, "mailto:" + CONTACT.email]];
   return (
     <section id="contact" className={cn(wrap, "scroll-mt-24 pt-28")}>
-      <Head eyebrow={CONTACT.eyebrow} lines={CONTACT.title} sub={CONTACT.sub} />
-      <div className="mx-auto mt-14 grid max-w-[1080px] grid-cols-[340px_1fr] overflow-hidden rounded-[24px] bg-[#0d1322]/70 shadow-[0_40px_90px_-50px_rgba(0,0,0,0.9),inset_0_0_0_1px_rgba(255,255,255,0.05)] max-[899px]:grid-cols-1">
-        <ul className="relative isolate grid content-start gap-3 overflow-hidden p-8 max-[599px]:p-5">
-          <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(160deg,rgba(59,130,246,0.16),rgba(15,169,104,0.06)_60%,transparent)]" />
-          <div aria-hidden className="absolute -left-16 -top-16 -z-10 h-56 w-56 rounded-full bg-[#3b82f6]/20 blur-3xl" />
-          {rows.map(([Icon, label, href]) => (
-            <li key={label}>
-              <a href={href} className="group flex items-center gap-3.5 rounded-xl px-3 py-2.5 transition hover:bg-white/[0.04]">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#3b82f6]/12 text-[#60a5fa] ring-1 ring-inset ring-[#3b82f6]/20 transition group-hover:bg-[#3b82f6]/20"><Icon className="h-[18px] w-[18px]" /></span>
-                <span className="text-[15px] font-medium text-foreground/85 transition group-hover:text-foreground">{label}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-        <form onSubmit={(e) => { e.preventDefault(); setSent(true); }} className="grid grid-cols-2 gap-4 border-l border-white/[0.06] p-8 max-[899px]:border-l-0 max-[899px]:border-t max-[599px]:grid-cols-1 max-[599px]:p-5">
-          <input required placeholder={f.first} className={field} />
-          <input required placeholder={f.last} className={field} />
-          <input required type="email" placeholder={f.email} className={cn(field, "col-span-2 max-[599px]:col-span-1")} />
-          <input placeholder={f.business} className={field} />
-          <input placeholder={f.phone} className={field} />
-          <textarea placeholder={f.message} rows={4} className={cn(field, "col-span-2 h-[120px] resize-none py-3 max-[599px]:col-span-1")} />
-          <div className="col-span-2 flex justify-end max-[599px]:col-span-1">
-            <button className={cn(gradBtn, "h-11 px-7 text-[15px] max-[599px]:w-full")} disabled={sent}>{sent ? <Check className="h-4 w-4" /> : <>{CONTACT.submit} <Send className="h-4 w-4" /></>}</button>
-          </div>
-        </form>
+      <div className="mx-auto grid max-w-[1120px] grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] items-center gap-16 max-[999px]:grid-cols-1 max-[999px]:gap-10">
+        {/* the heading and the ways to reach us, on the page itself */}
+        <div>
+          <Eyebrow>{CONTACT.eyebrow}</Eyebrow>
+          <Title lines={CONTACT.title} br className="mt-3 !whitespace-normal" />
+          <p className="mt-5 max-w-[420px] text-[17px] leading-[1.65] text-muted-foreground">{CONTACT.sub}</p>
+          <ul className="mt-10 max-w-[420px] divide-y divide-white/[0.06] border-y border-white/[0.06]">
+            {rows.map(([Icon, label, href]) => (
+              <li key={label}>
+                <a href={href} className="group flex items-center gap-4 py-4 transition">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(135deg,rgba(59,130,246,0.22),rgba(15,169,104,0.12))] text-[#7cb3ff] ring-1 ring-inset ring-white/[0.08] transition group-hover:ring-[#3b82f6]/40"><Icon className="h-[18px] w-[18px]" /></span>
+                  <span className="text-[15.5px] font-medium text-foreground/85 transition group-hover:text-foreground">{label}</span>
+                  <ArrowRight className="ml-auto h-4 w-4 -translate-x-1 text-[#60a5fa] opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        {/* the form, raised on its own glass card */}
+        <div className="relative">
+          <div aria-hidden className="absolute -inset-6 -z-10 rounded-[40px] bg-[radial-gradient(60%_60%_at_70%_30%,rgba(59,130,246,0.18),transparent_70%)] blur-2xl" />
+          <form onSubmit={(e) => { e.preventDefault(); setSent(true); }} className="relative grid grid-cols-2 gap-4 overflow-hidden rounded-[28px] bg-[linear-gradient(180deg,rgba(255,255,255,0.055),rgba(255,255,255,0.02))] p-9 shadow-[0_50px_100px_-50px_rgba(0,0,0,0.95),inset_0_0_0_1px_rgba(255,255,255,0.07)] backdrop-blur-xl max-[599px]:grid-cols-1 max-[599px]:p-5">
+            <div aria-hidden className="absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,#3b82f6,#0fa968,transparent)] opacity-70" />
+            <input required placeholder={f.first} className={field} />
+            <input required placeholder={f.last} className={field} />
+            <input required type="email" placeholder={f.email} className={cn(field, "col-span-2 max-[599px]:col-span-1")} />
+            <input placeholder={f.business} className={field} />
+            <input placeholder={f.phone} className={field} />
+            <textarea placeholder={f.message} rows={4} className={cn(field, "col-span-2 h-[132px] resize-none py-3.5 max-[599px]:col-span-1")} />
+            <div className="col-span-2 mt-2 flex justify-end max-[599px]:col-span-1">
+              <button className={cn(gradBtn, "h-12 rounded-full px-8 text-[15px] max-[599px]:w-full")} disabled={sent}>{sent ? <Check className="h-4 w-4" /> : <>{CONTACT.submit} <Send className="h-4 w-4" /></>}</button>
+            </div>
+          </form>
+        </div>
       </div>
     </section>
   );
