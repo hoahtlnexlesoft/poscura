@@ -9,8 +9,8 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { cn } from "@/lib/utils";
 import { Card } from "@/components/PostureSummary";
 /* poscura.ca's own buttons: 12 px corners, blue top-to-bottom gradient, bold label */
-const gradBtn = "inline-flex items-center justify-center gap-2 rounded-xl bg-[linear-gradient(#3b82f6,#2563eb)] px-8 font-bold text-white shadow-[0_4px_14px_rgba(59,130,246,0.35)] transition hover:brightness-110 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 disabled:opacity-60";
-const ghostBtn = "inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 px-8 font-bold text-foreground transition hover:border-white/30 hover:bg-white/[0.04] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60";
+const gradBtn = "inline-flex items-center justify-center gap-2 rounded-[12px] bg-[linear-gradient(#3b82f6,#2563eb)] px-8 font-bold text-white shadow-[0_4px_14px_rgba(59,130,246,0.35)] transition hover:brightness-110 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 disabled:opacity-60";
+const ghostBtn = "inline-flex items-center justify-center gap-2 rounded-[12px] border border-white/15 px-8 font-bold text-foreground transition hover:border-white/30 hover:bg-white/[0.04] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60";
 import logo from "@/assets/poscura-logo.png";
 import heroImg from "@/assets/site/hero.webp";
 import realTimeImg from "@/assets/site/real-time.webp";
@@ -130,7 +130,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           </Link>
           <nav className="mx-auto flex items-center gap-1 max-[1023px]:hidden">{NAV.map(item)}</nav>
           <span aria-label="English" title="English" className="h-[18px] w-[26px] shrink-0 overflow-hidden rounded-[3px] bg-[repeating-linear-gradient(#b22234_0_1.4px,#fff_1.4px_2.8px)] relative max-[1023px]:ml-auto"><span className="absolute left-0 top-0 h-[10px] w-[11px] bg-[#3c3b6e]" /></span>
-          <button onClick={() => go("contact")} className={cn(gradBtn, "h-[34px] rounded-lg px-4 text-[14px]")}>Book A Demo</button>
+          <button onClick={() => go("contact")} className={cn(gradBtn, "h-[34px] rounded-[8px] px-4 text-[14px]")}>Book A Demo</button>
           <button onClick={() => setOpen((o) => !o)} aria-label="Menu" className="hidden h-10 w-10 place-items-center rounded-full border border-white/10 max-[1023px]:grid">{open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}</button>
         </div>
         {open && <nav className={cn(wrap, "grid gap-1 pb-4 min-[1024px]:hidden")}>{NAV.map(item)}</nav>}
@@ -346,7 +346,7 @@ export function SiteHome({ section }: { section?: string }) {
           <ul className="mx-auto mt-5 grid max-w-[560px] grid-cols-2 gap-x-10 gap-y-3 text-left max-[599px]:grid-cols-1">
             {START.get.map((g) => <li key={g} className="flex items-center gap-2.5 text-[14.4px]"><CircleCheck className="h-[18px] w-[18px] shrink-0 text-[#3b82f6]" />{g}</li>)}
           </ul>
-          <button onClick={() => setTrial(true)} className={cn(gradBtn, "mt-10 h-[45px] text-[16px]")}>{START.cta} <ArrowRight className="h-4 w-4" /></button>
+          <button onClick={() => setTrial(true)} className={cn(gradBtn, "mt-10 h-[45px] rounded-[8px] text-[16px]")}>{START.cta} <ArrowRight className="h-4 w-4" /></button>
         </div>
       </section>
 
@@ -406,7 +406,7 @@ function Pricing() {
               <ul className="grid gap-3.5">{points.map((t) => <li key={t} className="flex items-start gap-3 text-[14px]"><CircleCheck className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#22c55e]" />{t}</li>)}</ul>
               {p.biz && <><div className="mb-3 mt-6 text-[12px] font-bold tracking-[0.14em] text-muted-foreground">BUSINESS BENEFITS</div><ul className="grid gap-3.5">{p.biz.map((t) => <li key={t} className="flex items-start gap-3 text-[14px]"><CircleCheck className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#22c55e]" />{t}</li>)}</ul></>}
               <div className="flex-1" />
-              <Link to="/subscribe" className={cn("mt-10 flex h-[45px] items-center justify-center rounded-lg text-[16px] font-bold transition", p.popular ? "bg-[linear-gradient(#3b82f6,#2563eb)] text-white shadow-[0_4px_14px_rgba(59,130,246,0.35)] hover:brightness-110" : "border border-[#3b82f6]/70 bg-[#0f1a33] text-[#3b82f6] hover:bg-[#13213f]")}>{PRICING.cta}</Link>
+              <Link to="/subscribe" className={cn("mt-10 flex h-[45px] items-center justify-center rounded-[8px] text-[16px] font-bold transition", p.popular ? "bg-[linear-gradient(#3b82f6,#2563eb)] text-white shadow-[0_4px_14px_rgba(59,130,246,0.35)] hover:brightness-110" : "border border-[#3b82f6]/70 bg-[#0f1a33] text-[#3b82f6] hover:bg-[#13213f]")}>{PRICING.cta}</Link>
             </div>
           );
         })}
@@ -459,7 +459,7 @@ function Contact() {
             <input placeholder={f.phone} className={field} />
             <textarea placeholder={f.message} rows={4} className={cn(field, "col-span-2 h-[132px] resize-none py-3.5 max-[599px]:col-span-1")} />
             <div className="col-span-2 mt-2 flex justify-end max-[599px]:col-span-1">
-              <button className={cn(gradBtn, "h-12 rounded-full px-8 text-[15px] max-[599px]:w-full")} disabled={sent}>{sent ? <Check className="h-4 w-4" /> : <>{CONTACT.submit} <Send className="h-4 w-4" /></>}</button>
+              <button className={cn(gradBtn, "h-[45px] rounded-[12px] px-8 text-[16px] max-[599px]:w-full")} disabled={sent}>{sent ? <Check className="h-4 w-4" /> : <>{CONTACT.submit} <Send className="h-4 w-4" /></>}</button>
             </div>
           </form>
         </div>
