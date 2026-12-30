@@ -427,16 +427,17 @@ function Contact() {
           <Eyebrow>{CONTACT.eyebrow}</Eyebrow>
           <Title lines={CONTACT.title} br className="mt-3 !whitespace-normal" />
           <p className="mt-5 max-w-[420px] text-[17px] leading-[1.65] text-muted-foreground">{CONTACT.sub}</p>
-          {/* one quiet panel, one row per way to reach us — the icon on the left, the value, and an arrow that slides in on hover */}
-          <ul className="mt-9 max-w-[460px] divide-y divide-white/[0.06] overflow-hidden rounded-[22px] bg-[linear-gradient(160deg,#111b31_0%,#0d1322_60%)] ring-1 ring-inset ring-white/[0.07] shadow-[0_30px_60px_-40px_rgba(59,130,246,0.45)]">
+          {/* no panel here — the form is the only framed thing in this section; one open row per way to reach us,
+              the tinted icon on the left, the value, and an arrow that slides in on hover */}
+          <ul className="mt-10 grid max-w-[460px] gap-5">
             {([[Globe, [[CONTACT.web, "https://www.poscura.ca"]], "#3b82f6"],
                [Phone, CONTACT.phones.map((p) => [p, "tel:" + p.replace(/[^+\d]/g, "")]), "#14b8a6"],
                [Mail, [[CONTACT.email, "mailto:" + CONTACT.email]], "#8b5cf6"]] as [typeof Globe, string[][], string][]).map(([Icon, links, tone]) => (
-              <li key={links[0][0]} className="flex items-center gap-4 px-5 py-4">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl" style={{ background: `${tone}1f`, color: tone, boxShadow: `inset 0 0 0 1px ${tone}33` }}><Icon className="h-[18px] w-[18px]" /></span>
+              <li key={links[0][0]} className="flex items-center gap-4">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full" style={{ background: `${tone}1f`, color: tone, boxShadow: `0 0 24px -6px ${tone}88` }}><Icon className="h-[18px] w-[18px]" /></span>
                 <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1">
                   {links.map(([label, href], i) => (
-                    <a key={label} href={href} className={cn("group inline-flex min-w-0 items-center gap-1.5 text-[15px] font-medium text-foreground/90 transition hover:text-white", i > 0 && "border-l border-white/10 pl-4")}>
+                    <a key={label} href={href} className={cn("group inline-flex min-w-0 items-center gap-1.5 text-[16px] font-medium text-foreground/90 transition hover:text-white", i > 0 && "border-l border-white/10 pl-4 max-[699px]:border-0 max-[699px]:pl-0")}>
                       <span className="truncate">{label}</span>
                       <ArrowUpRight className="h-3.5 w-3.5 shrink-0 -translate-x-1 opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100" style={{ color: tone }} />
                     </a>
