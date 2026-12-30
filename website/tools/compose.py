@@ -69,6 +69,9 @@ CSS = """
 .photo{position:absolute;border-radius:18px;overflow:hidden;box-shadow:0 30px 70px -30px rgba(0,0,0,.9)}
 .photo img{width:100%;height:100%;object-fit:cover}
 svg.net{position:absolute;inset:0}
+.zoom{position:absolute;border-radius:16px;box-shadow:0 0 0 1px rgba(140,180,240,.22),0 26px 50px -20px rgba(0,0,0,.95),0 0 50px -14px rgba(47,140,255,.45)}
+.persp{position:absolute;inset:0;perspective:1400px}
+.persp .win{transform:rotateY(18deg) rotateX(4deg);transform-origin:left center}
 """
 
 
@@ -113,6 +116,19 @@ def window(img, x, y, w):
     return f'<div class="win" style="left:{x}px;top:{y}px;width:{w}px"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div><img src="{uri(img)}"/></div>'
 
 
+def crop(img, sx, sy, sw, sh, x, y, w, iw=1170, ih=2532, rot=0, z=4, cls="zoom"):
+    """a floating card showing one region (sx, sy, sw, sh) of a screenshot, w px wide"""
+    k = w / sw
+    return (f'<div class="{cls}" style="left:{x}px;top:{y}px;width:{w}px;height:{sh*k}px;transform:rotate({rot}deg);z-index:{z};'
+            f'background:url({uri(img)}) {-sx*k}px {-sy*k}px/{iw*k}px {ih*k}px no-repeat"></div>')
+
+
+def lead(pts, col="#5aa8ff"):
+    """dashed leader lines from the phone to the zoomed cards"""
+    return "".join(f'<svg class="net" viewBox="0 0 650 500" width="650" height="500" style="z-index:1"><path d="M{a} {b} C{(a+c)/2} {b}, {(a+c)/2} {d}, {c} {d}" fill="none" stroke="{col}" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="4 5"/>'
+                   f'<circle cx="{a}" cy="{b}" r="3.5" fill="{col}"/></svg>' for a, b, c, d in pts)
+
+
 CANVASES = {
     # hero: office photo panel, the phone running a live check in front, network lines like the current hero
     "hero": (1416, 825, lambda: "".join([
@@ -131,26 +147,31 @@ CANVASES = {
         window("desklive3.png", 40, 70, 470),
         phone("live4.png", 430, 420, 50, z=3),
     ])),
-    # understand-what: the post-session report and a body part's detail
+    # understand-what: the report on the phone, with its key parts lifted out and magnified beside it
     "understand-what": (650, 500, lambda: "".join([
         deco(flip=False),
-        glow(330, 260, 400, "radial-gradient(#1aa6b7,transparent 70%)"),
-        window("d_report.png", 28, 92, 455),
-        phone("body.png", 400, 425, 60, rot=0, z=3),
+        glow(250, 260, 400, "radial-gradient(#1aa6b7,transparent 70%)"),
+        phone("report.png", 450, 70, 25, rot=-4, z=2),
+        lead([(240, 140, 330, 95), (210, 330, 330, 300)]),
+        crop("body.png", 60, 470, 1050, 345, 335, 45, 270, rot=2),
+        crop("body.png", 40, 1060, 1090, 720, 335, 220, 285, rot=-1.5),
     ])),
-    # personalized-workouts: the plan + today's sessions, and an exercise ready to start
+    # personalized-workouts: two phones fanned like cards — today's plan behind, the exercise list in front, one exercise lifted out
     "personalized-workouts": (650, 500, lambda: "".join([
         deco(flip=True),
-        glow(330, 260, 400, "radial-gradient(#5b5bf0,transparent 70%)"),
-        window("d_workout.png", 28, 92, 455),
-        phone("exlist.png", 400, 425, 60, rot=0, z=3),
+        glow(330, 260, 420, "radial-gradient(#5b5bf0,transparent 70%)"),
+        phone("wlist.png", 420, 130, 55, rot=-10, z=2),
+        phone("exlist.png", 450, 300, 20, rot=6, z=3),
+        crop("exlist.png", 40, 1728, 1090, 228, 28, 372, 290, rot=-3, z=5),
     ])),
-    # community-support: the feed and a post with its replies
+    # community-support: the desktop feed in perspective, replies from a post floating out of it
     "community-support": (650, 500, lambda: "".join([
         deco(flip=False),
-        glow(330, 260, 400, "radial-gradient(#1e6fd9,transparent 70%)"),
-        window("d_community.png", 28, 92, 455),
-        phone("post.png", 400, 425, 60, rot=0, z=3),
+        glow(300, 250, 420, "radial-gradient(#1e6fd9,transparent 70%)"),
+        '<div class="persp">' + window("d_community.png", 20, 95, 430) + '</div>',
+        crop("post.png", 40, 230, 1090, 680, 352, 42, 262, rot=3, z=4),
+        crop("post.png", 40, 1010, 1090, 350, 388, 252, 236, rot=-2, z=5),
+        crop("post.png", 160, 1370, 980, 300, 412, 370, 206, rot=2, z=6),
     ])),
 }
 
