@@ -418,7 +418,7 @@ function Pricing() {
 function Contact() {
   const [sent, setSent] = useState(false);
   const f = CONTACT.fields;
-  const field = "h-[52px] w-full rounded-2xl border border-white/[0.06] bg-[#0a0f1c] px-4.5 text-[14.5px] font-medium text-foreground placeholder:text-muted-foreground/80 transition hover:border-white/[0.14] focus:border-[#3b82f6]/70 focus:bg-white/[0.05] focus:outline-none focus:ring-4 focus:ring-[#3b82f6]/15";
+  const field = "h-[52px] w-full rounded-[12px] border border-white/[0.06] bg-[#0a0f1c] px-4.5 text-[14.5px] font-medium text-foreground placeholder:text-muted-foreground/80 transition hover:border-white/[0.14] focus:border-[#3b82f6]/70 focus:bg-white/[0.05] focus:outline-none focus:ring-4 focus:ring-[#3b82f6]/15";
   return (
     <section id="contact" className={cn(wrap, "scroll-mt-24 pt-20")}>
       <div className="mx-auto grid max-w-[1120px] grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] items-center gap-16 max-[999px]:grid-cols-1 max-[999px]:gap-10">
@@ -429,15 +429,15 @@ function Contact() {
           <p className="mt-5 max-w-[420px] text-[17px] leading-[1.65] text-muted-foreground">{CONTACT.sub}</p>
           {/* no panel here — the form is the only framed thing in this section; one open row per way to reach us,
               the tinted icon on the left, the value, and an arrow that slides in on hover */}
-          <ul className="mt-10 grid max-w-[460px] gap-5">
+          <ul className="mt-10 grid max-w-[460px] gap-6">
             {([[Globe, [[CONTACT.web, "https://www.poscura.ca"]], "#3b82f6"],
                [Phone, CONTACT.phones.map((p) => [p, "tel:" + p.replace(/[^+\d]/g, "")]), "#14b8a6"],
                [Mail, [[CONTACT.email, "mailto:" + CONTACT.email]], "#8b5cf6"]] as [typeof Globe, string[][], string][]).map(([Icon, links, tone]) => (
-              <li key={links[0][0]} className="flex items-center gap-4">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full" style={{ background: `${tone}1f`, color: tone, boxShadow: `0 0 24px -6px ${tone}88` }}><Icon className="h-[18px] w-[18px]" /></span>
-                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1">
+              <li key={links[0][0]} className="flex items-center gap-5">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[14px] text-white" style={{ background: `linear-gradient(145deg, ${tone}, color-mix(in oklab, ${tone} 55%, #0b0f1a))`, boxShadow: `inset 0 1px 0 rgba(255,255,255,0.25), 0 12px 24px -12px ${tone}` }}><Icon className="h-5 w-5" strokeWidth={2} /></span>
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
                   {links.map(([label, href], i) => (
-                    <a key={label} href={href} className={cn("group inline-flex min-w-0 items-center gap-1.5 text-[16px] font-medium text-foreground/90 transition hover:text-white", i > 0 && "border-l border-white/10 pl-4 max-[699px]:border-0 max-[699px]:pl-0")}>
+                    <a key={label} href={href} className={cn("group inline-flex w-fit min-w-0 items-center gap-1.5 text-[17px] font-semibold tracking-[-0.01em] text-white/90 transition hover:text-white", i > 0 && "")}>
                       <span className="truncate">{label}</span>
                       <ArrowUpRight className="h-3.5 w-3.5 shrink-0 -translate-x-1 opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100" style={{ color: tone }} />
                     </a>
