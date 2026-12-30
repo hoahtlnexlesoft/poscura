@@ -414,23 +414,34 @@ function Pricing() {
 function Contact() {
   const [sent, setSent] = useState(false);
   const f = CONTACT.fields;
-  const field = "h-[53px] w-full rounded-lg border border-[#1d293d] bg-[#0f1628] px-3.5 text-[14px] font-medium text-foreground placeholder:text-muted-foreground transition focus:border-[#3b82f6] focus:outline-none";
+  const field = "h-12 w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 text-[14.5px] font-medium text-foreground placeholder:text-muted-foreground/80 transition hover:border-white/[0.14] focus:border-[#3b82f6]/70 focus:bg-white/[0.05] focus:outline-none focus:ring-4 focus:ring-[#3b82f6]/15";
   const rows: [typeof Globe, string, string][] = [[Globe, CONTACT.web, "https://www.poscura.ca"], ...CONTACT.phones.map((p) => [Phone, p, "tel:" + p.replace(/[^+\d]/g, "")] as [typeof Globe, string, string]), [Mail, CONTACT.email, "mailto:" + CONTACT.email]];
   return (
     <section id="contact" className={cn(wrap, "scroll-mt-24 pt-28")}>
       <Head eyebrow={CONTACT.eyebrow} lines={CONTACT.title} sub={CONTACT.sub} />
-      <div className="mt-14 grid grid-cols-[430px_1fr] items-start gap-8 max-[899px]:grid-cols-1">
-        <ul className="grid gap-5 rounded-2xl border border-[#162035]/50 bg-[#0d1322]/60 p-8">
-          {rows.map(([Icon, label, href]) => <li key={label}><a href={href} className="flex items-center gap-4 text-[14.4px] font-medium text-muted-foreground transition hover:text-foreground"><Icon className="h-5 w-5 text-[#3b82f6]" />{label}</a></li>)}
+      <div className="mx-auto mt-14 grid max-w-[1080px] grid-cols-[340px_1fr] overflow-hidden rounded-[24px] bg-[#0d1322]/70 shadow-[0_40px_90px_-50px_rgba(0,0,0,0.9),inset_0_0_0_1px_rgba(255,255,255,0.05)] max-[899px]:grid-cols-1">
+        <ul className="relative isolate grid content-start gap-3 overflow-hidden p-8 max-[599px]:p-5">
+          <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(160deg,rgba(59,130,246,0.16),rgba(15,169,104,0.06)_60%,transparent)]" />
+          <div aria-hidden className="absolute -left-16 -top-16 -z-10 h-56 w-56 rounded-full bg-[#3b82f6]/20 blur-3xl" />
+          {rows.map(([Icon, label, href]) => (
+            <li key={label}>
+              <a href={href} className="group flex items-center gap-3.5 rounded-xl px-3 py-2.5 transition hover:bg-white/[0.04]">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#3b82f6]/12 text-[#60a5fa] ring-1 ring-inset ring-[#3b82f6]/20 transition group-hover:bg-[#3b82f6]/20"><Icon className="h-[18px] w-[18px]" /></span>
+                <span className="text-[15px] font-medium text-foreground/85 transition group-hover:text-foreground">{label}</span>
+              </a>
+            </li>
+          ))}
         </ul>
-        <form onSubmit={(e) => { e.preventDefault(); setSent(true); }} className="grid grid-cols-2 gap-4 rounded-2xl border border-[#162035]/50 bg-[#0d1322]/60 p-10 max-[599px]:grid-cols-1 max-[599px]:p-5">
+        <form onSubmit={(e) => { e.preventDefault(); setSent(true); }} className="grid grid-cols-2 gap-4 border-l border-white/[0.06] p-8 max-[899px]:border-l-0 max-[899px]:border-t max-[599px]:grid-cols-1 max-[599px]:p-5">
           <input required placeholder={f.first} className={field} />
           <input required placeholder={f.last} className={field} />
           <input required type="email" placeholder={f.email} className={cn(field, "col-span-2 max-[599px]:col-span-1")} />
           <input placeholder={f.business} className={field} />
           <input placeholder={f.phone} className={field} />
-          <textarea placeholder={f.message} rows={4} className={cn(field, "col-span-2 h-[112px] py-3 max-[599px]:col-span-1")} />
-          <button className={cn(gradBtn, "col-span-2 h-[45px] text-[16px] max-[599px]:col-span-1")} disabled={sent}>{sent ? <Check className="h-4 w-4" /> : <>{CONTACT.submit} <Send className="h-4 w-4" /></>}</button>
+          <textarea placeholder={f.message} rows={4} className={cn(field, "col-span-2 h-[120px] resize-none py-3 max-[599px]:col-span-1")} />
+          <div className="col-span-2 flex justify-end max-[599px]:col-span-1">
+            <button className={cn(gradBtn, "h-11 px-7 text-[15px] max-[599px]:w-full")} disabled={sent}>{sent ? <Check className="h-4 w-4" /> : <>{CONTACT.submit} <Send className="h-4 w-4" /></>}</button>
+          </div>
         </form>
       </div>
     </section>
