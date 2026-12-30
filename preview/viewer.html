@@ -157,7 +157,7 @@
   <div class="orient" id="frameopt" title="Option for the client: camera frame on open foldables"><span class="fo-l">Camera</span><button type="button" data-f="wide">4:3</button><button type="button" data-f="tall">9:16</button><button type="button" data-f="full">Full</button></div>
   <div class="orient" id="orient"><button type="button" data-o="portrait">Portrait</button><button type="button" data-o="landscape">Landscape</button></div>
   <div class="tools">
-    <a class="site-link" href="site.html" title="poscura.ca, rebuilt with the current app's screens"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>Open website<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+    <a class="site-link" id="landing-link" href="landing" title="poscura.ca, rebuilt with the current app's screens"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>Open website<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
     <button id="reload" type="button">Reload screen</button>
   </div>
 </section>
@@ -222,13 +222,13 @@
     { n:"12", label:"Settings", path:"/settings" },
     { n:"13", label:"Support", path:"/support" },
     { n:"14", label:"How Poscura Works", path:"/how-it-works" },
-    { group:"Website (poscura.ca)" },
-    { n:"W1", label:"Home", path:"/site", auth:false, sub:true },
-    { n:"W2", label:"About Us", path:"/site/about", auth:false, sub:true },
-    { n:"W3", label:"Our Story", path:"/site/our-story", auth:false, sub:true },
-    { n:"W4", label:"Privacy Policy", path:"/site/privacy-policy", auth:false, sub:true },
-    { n:"W5", label:"Terms Of Service", path:"/site/term-of-service", auth:false, sub:true },
-    { n:"W6", label:"Data Deletion", path:"/site/data-deletion", auth:false, sub:true }
+    { group:"Landing (poscura.ca)" },
+    { n:"W1", label:"Home", path:"/landing", auth:false, sub:true },
+    { n:"W2", label:"About Us", path:"/landing/about", auth:false, sub:true },
+    { n:"W3", label:"Our Story", path:"/landing/our-story", auth:false, sub:true },
+    { n:"W4", label:"Privacy Policy", path:"/landing/privacy-policy", auth:false, sub:true },
+    { n:"W5", label:"Terms Of Service", path:"/landing/term-of-service", auth:false, sub:true },
+    { n:"W6", label:"Data Deletion", path:"/landing/data-deletion", auth:false, sub:true }
   ];
   var DEVICES = [
     { id:"ip16pm", name:"iPhone 18 Pro Max", w:440, h:956, kind:"island", unit:"pt", color:"#8d8577" },
@@ -681,6 +681,10 @@
 })();
 </script>
 <script src="review/config.js?v=1"></script><script src="review/review.js?v=14" defer></script>
+<script>
+/* /landing is a Vercel rewrite; anywhere else (a Claude artifact, a local server) open the file itself */
+(function () { var a = document.getElementById("landing-link"); if (a && !/vercel\.app$/.test(location.hostname)) a.href = "landing.html"; })();
+</script>
 <script>
 /* live reload: when a new deploy goes live, reload on the same screen and device (state is kept in storage).
    Waits while someone is typing (a comment, a field in the app) and shows a small pill instead. */

@@ -43,8 +43,8 @@ function useGoSection() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   return (id: string) => {
-    if (pathname === "/site" || pathname === "/site/") document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-    else navigate({ to: "/site", search: { s: id } });
+    if (pathname === "/landing" || pathname === "/landing/") document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    else navigate({ to: "/landing", search: { s: id } });
   };
 }
 
@@ -120,7 +120,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
     <div className="pc-site min-h-screen bg-background text-foreground">
       <header className={cn("sticky top-0 z-50 border-b bg-[#0b0f1a]/80 backdrop-blur-xl transition-colors", scrolled ? "border-[#162035]" : "border-transparent")}>
         <div className="flex h-[65px] w-full items-center gap-4 px-10 max-[699px]:px-5">
-          <Link to="/site" search={{ s: undefined }} className="flex items-center gap-2.5" aria-label="Poscura home">
+          <Link to="/landing" search={{ s: undefined }} className="flex items-center gap-2.5" aria-label="Poscura home">
             <img src={logo} alt="" className="h-9 w-9 object-contain" />
             <span className="-ml-1.5 text-[24px] font-extrabold tracking-[0.01em]">OSCURA</span>
           </Link>
@@ -140,7 +140,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <footer className="mt-24 border-t border-[#162035] bg-[#0d1322]/30 pb-8 pt-24">
         <div className="grid w-full grid-cols-4 gap-10 px-6 max-[899px]:grid-cols-2 max-[499px]:grid-cols-1 min-[1024px]:px-10">
           <div>
-            <Link to="/site" search={{ s: undefined }} className="flex items-center" aria-label="Poscura home"><img src={logo} alt="" className="h-9 w-9 object-contain" /><span className="-ml-1.5 text-[24px] font-extrabold">OSCURA</span></Link>
+            <Link to="/landing" search={{ s: undefined }} className="flex items-center" aria-label="Poscura home"><img src={logo} alt="" className="h-9 w-9 object-contain" /><span className="-ml-1.5 text-[24px] font-extrabold">OSCURA</span></Link>
             <p className="mt-5 max-w-[260px] text-[16px] leading-[1.7] text-muted-foreground">{FOOTER.tagline}</p>
           </div>
           {[FOOTER.product, FOOTER.company, FOOTER.legal].map((g) => (
@@ -148,7 +148,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
               <div className="text-[12px] font-bold tracking-[0.2em]">{g.title}</div>
               <ul className="mt-6 grid gap-4">
                 {g.links.map(([label, to]) => (
-                  <li key={label}>{to.startsWith("/") ? <Link to={to as "/site/about"} className="text-[15px] text-muted-foreground transition hover:text-foreground">{label}</Link>
+                  <li key={label}>{to.startsWith("/") ? <Link to={to as "/landing/about"} className="text-[15px] text-muted-foreground transition hover:text-foreground">{label}</Link>
                     : <button onClick={() => go(to)} className="text-[15px] text-muted-foreground transition hover:text-foreground">{label}</button>}</li>
                 ))}
               </ul>

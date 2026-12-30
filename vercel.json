@@ -3,5 +3,11 @@
   "framework": null,
   "installCommand": "bun install",
   "buildCommand": "bun run build:preview",
-  "outputDirectory": "dist-preview"
+  "outputDirectory": "dist-preview",
+  "rewrites": [
+    {
+      "source": "/landing",
+      "destination": "/landing.html"
+    }
+  ]
 }

@@ -1,8 +1,8 @@
 /* poscura.ca copy, word for word from the live site (Dec 2026). Only the layout and style are new. */
 
 export const NAV = [
-  { label: "About Us", to: "/site/about" },
-  { label: "Our Story", to: "/site/our-story" },
+  { label: "About Us", to: "/landing/about" },
+  { label: "Our Story", to: "/landing/our-story" },
   { label: "How It Works", section: "how-it-works" },
   { label: "Why Poscura", section: "why-poscura" },
   { label: "Pricing", section: "pricing" },
@@ -165,8 +165,8 @@ export const CONTACT = {
 export const FOOTER = {
   tagline: "Your AI Personalized Posture Coach. Sit better, move better, feel better.",
   product: { title: "PRODUCT", links: [["How It Works", "how-it-works"], ["Pricing", "pricing"], ["Why Poscura", "why-poscura"]] as const },
-  company: { title: "COMPANY", links: [["About Us", "/site/about"], ["Our Story", "/site/our-story"], ["Contact", "contact"]] as const },
-  legal: { title: "LEGAL", links: [["Privacy Policy", "/site/privacy-policy"], ["Terms Of Service", "/site/term-of-service"], ["Data Deletion Instructions", "/site/data-deletion"]] as const },
+  company: { title: "COMPANY", links: [["About Us", "/landing/about"], ["Our Story", "/landing/our-story"], ["Contact", "contact"]] as const },
+  legal: { title: "LEGAL", links: [["Privacy Policy", "/landing/privacy-policy"], ["Terms Of Service", "/landing/term-of-service"], ["Data Deletion Instructions", "/landing/data-deletion"]] as const },
   social: [
     ["LinkedIn", "https://linkedin.com/company/motion-future-inc/"],
     ["Facebook", "https://www.facebook.com/profile.php?id=61584930211267"],

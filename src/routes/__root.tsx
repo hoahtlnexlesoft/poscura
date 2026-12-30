@@ -109,13 +109,13 @@ function AuthGate() {
   }, [isSub]);
   useEffect(() => { setMounted(true); }, []);
   useEffect(() => {
-    if (mounted && !user && !isLogin && !location.pathname.startsWith("/site")) {
+    if (mounted && !user && !isLogin && !location.pathname.startsWith("/landing")) {
       navigate({ to: "/login" });
     }
   }, [mounted, user, isLogin, navigate]);
 
   // the website (poscura.ca rebuilt): public, full width, none of the app's chrome
-  if (location.pathname === "/site" || location.pathname.startsWith("/site/")) {
+  if (location.pathname === "/landing" || location.pathname.startsWith("/landing/")) {
     return (
       <div data-site className="w-full">
         <Outlet />

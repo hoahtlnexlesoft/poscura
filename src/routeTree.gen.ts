@@ -15,22 +15,22 @@ import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as DiscomfortRouteImport } from './routes/discomfort'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as LandingRouteImport } from './routes/landing'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PostureMonitorRouteImport } from './routes/posture-monitor'
 import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as SiteRouteImport } from './routes/site'
 import { Route as SubscribeRouteImport } from './routes/subscribe'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as WorkoutRouteImport } from './routes/workout'
 import { Route as BodyPartPartRouteImport } from './routes/body-part.$part'
-import { Route as SiteIndexRouteImport } from './routes/site.index'
-import { Route as SiteAboutRouteImport } from './routes/site.about'
-import { Route as SiteDataDeletionRouteImport } from './routes/site.data-deletion'
-import { Route as SiteOurStoryRouteImport } from './routes/site.our-story'
-import { Route as SitePrivacyPolicyRouteImport } from './routes/site.privacy-policy'
-import { Route as SiteTermOfServiceRouteImport } from './routes/site.term-of-service'
+import { Route as LandingIndexRouteImport } from './routes/landing.index'
+import { Route as LandingAboutRouteImport } from './routes/landing.about'
+import { Route as LandingDataDeletionRouteImport } from './routes/landing.data-deletion'
+import { Route as LandingOurStoryRouteImport } from './routes/landing.our-story'
+import { Route as LandingPrivacyPolicyRouteImport } from './routes/landing.privacy-policy'
+import { Route as LandingTermOfServiceRouteImport } from './routes/landing.term-of-service'
 import { Route as SupportIndexRouteImport } from './routes/support.index'
 import { Route as SupportReportRouteImport } from './routes/support.report'
 import { Route as SupportTicketsRouteImport } from './routes/support.tickets'
@@ -67,6 +67,11 @@ const HowItWorksRoute = HowItWorksRouteImport.update({
   path: '/how-it-works',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LandingRoute = LandingRouteImport.update({
+  id: '/landing',
+  path: '/landing',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -92,11 +97,6 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SiteRoute = SiteRouteImport.update({
-  id: '/site',
-  path: '/site',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SubscribeRoute = SubscribeRouteImport.update({
   id: '/subscribe',
   path: '/subscribe',
@@ -117,35 +117,35 @@ const BodyPartPartRoute = BodyPartPartRouteImport.update({
   path: '/body-part/$part',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SiteIndexRoute = SiteIndexRouteImport.update({
+const LandingIndexRoute = LandingIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => SiteRoute,
+  getParentRoute: () => LandingRoute,
 } as any)
-const SiteAboutRoute = SiteAboutRouteImport.update({
+const LandingAboutRoute = LandingAboutRouteImport.update({
   id: '/about',
   path: '/about',
-  getParentRoute: () => SiteRoute,
+  getParentRoute: () => LandingRoute,
 } as any)
-const SiteDataDeletionRoute = SiteDataDeletionRouteImport.update({
+const LandingDataDeletionRoute = LandingDataDeletionRouteImport.update({
   id: '/data-deletion',
   path: '/data-deletion',
-  getParentRoute: () => SiteRoute,
+  getParentRoute: () => LandingRoute,
 } as any)
-const SiteOurStoryRoute = SiteOurStoryRouteImport.update({
+const LandingOurStoryRoute = LandingOurStoryRouteImport.update({
   id: '/our-story',
   path: '/our-story',
-  getParentRoute: () => SiteRoute,
+  getParentRoute: () => LandingRoute,
 } as any)
-const SitePrivacyPolicyRoute = SitePrivacyPolicyRouteImport.update({
+const LandingPrivacyPolicyRoute = LandingPrivacyPolicyRouteImport.update({
   id: '/privacy-policy',
   path: '/privacy-policy',
-  getParentRoute: () => SiteRoute,
+  getParentRoute: () => LandingRoute,
 } as any)
-const SiteTermOfServiceRoute = SiteTermOfServiceRouteImport.update({
+const LandingTermOfServiceRoute = LandingTermOfServiceRouteImport.update({
   id: '/term-of-service',
   path: '/term-of-service',
-  getParentRoute: () => SiteRoute,
+  getParentRoute: () => LandingRoute,
 } as any)
 const SupportIndexRoute = SupportIndexRouteImport.update({
   id: '/',
@@ -180,24 +180,24 @@ export interface FileRoutesByFullPath {
   '/community': typeof CommunityRoute
   '/discomfort': typeof DiscomfortRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/landing': typeof LandingRouteWithChildren
   '/login': typeof LoginRoute
   '/notifications': typeof NotificationsRoute
   '/onboarding': typeof OnboardingRoute
   '/posture-monitor': typeof PostureMonitorRoute
   '/settings': typeof SettingsRoute
-  '/site': typeof SiteRouteWithChildren
   '/subscribe': typeof SubscribeRoute
   '/support': typeof SupportRouteWithChildren
   '/workout': typeof WorkoutRoute
   '/body-part/$part': typeof BodyPartPartRoute
-  '/site/about': typeof SiteAboutRoute
-  '/site/data-deletion': typeof SiteDataDeletionRoute
-  '/site/our-story': typeof SiteOurStoryRoute
-  '/site/privacy-policy': typeof SitePrivacyPolicyRoute
-  '/site/term-of-service': typeof SiteTermOfServiceRoute
+  '/landing/about': typeof LandingAboutRoute
+  '/landing/data-deletion': typeof LandingDataDeletionRoute
+  '/landing/our-story': typeof LandingOurStoryRoute
+  '/landing/privacy-policy': typeof LandingPrivacyPolicyRoute
+  '/landing/term-of-service': typeof LandingTermOfServiceRoute
   '/support/report': typeof SupportReportRoute
   '/support/tickets': typeof SupportTicketsRouteWithChildren
-  '/site/': typeof SiteIndexRoute
+  '/landing/': typeof LandingIndexRoute
   '/support/': typeof SupportIndexRoute
   '/support/tickets/$id': typeof SupportTicketsIdRoute
   '/support/tickets/': typeof SupportTicketsIndexRoute
@@ -217,13 +217,13 @@ export interface FileRoutesByTo {
   '/subscribe': typeof SubscribeRoute
   '/workout': typeof WorkoutRoute
   '/body-part/$part': typeof BodyPartPartRoute
-  '/site/about': typeof SiteAboutRoute
-  '/site/data-deletion': typeof SiteDataDeletionRoute
-  '/site/our-story': typeof SiteOurStoryRoute
-  '/site/privacy-policy': typeof SitePrivacyPolicyRoute
-  '/site/term-of-service': typeof SiteTermOfServiceRoute
+  '/landing/about': typeof LandingAboutRoute
+  '/landing/data-deletion': typeof LandingDataDeletionRoute
+  '/landing/our-story': typeof LandingOurStoryRoute
+  '/landing/privacy-policy': typeof LandingPrivacyPolicyRoute
+  '/landing/term-of-service': typeof LandingTermOfServiceRoute
   '/support/report': typeof SupportReportRoute
-  '/site': typeof SiteIndexRoute
+  '/landing': typeof LandingIndexRoute
   '/support': typeof SupportIndexRoute
   '/support/tickets/$id': typeof SupportTicketsIdRoute
   '/support/tickets': typeof SupportTicketsIndexRoute
@@ -236,24 +236,24 @@ export interface FileRoutesById {
   '/community': typeof CommunityRoute
   '/discomfort': typeof DiscomfortRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/landing': typeof LandingRouteWithChildren
   '/login': typeof LoginRoute
   '/notifications': typeof NotificationsRoute
   '/onboarding': typeof OnboardingRoute
   '/posture-monitor': typeof PostureMonitorRoute
   '/settings': typeof SettingsRoute
-  '/site': typeof SiteRouteWithChildren
   '/subscribe': typeof SubscribeRoute
   '/support': typeof SupportRouteWithChildren
   '/workout': typeof WorkoutRoute
   '/body-part/$part': typeof BodyPartPartRoute
-  '/site/about': typeof SiteAboutRoute
-  '/site/data-deletion': typeof SiteDataDeletionRoute
-  '/site/our-story': typeof SiteOurStoryRoute
-  '/site/privacy-policy': typeof SitePrivacyPolicyRoute
-  '/site/term-of-service': typeof SiteTermOfServiceRoute
+  '/landing/about': typeof LandingAboutRoute
+  '/landing/data-deletion': typeof LandingDataDeletionRoute
+  '/landing/our-story': typeof LandingOurStoryRoute
+  '/landing/privacy-policy': typeof LandingPrivacyPolicyRoute
+  '/landing/term-of-service': typeof LandingTermOfServiceRoute
   '/support/report': typeof SupportReportRoute
   '/support/tickets': typeof SupportTicketsRouteWithChildren
-  '/site/': typeof SiteIndexRoute
+  '/landing/': typeof LandingIndexRoute
   '/support/': typeof SupportIndexRoute
   '/support/tickets/$id': typeof SupportTicketsIdRoute
   '/support/tickets/': typeof SupportTicketsIndexRoute
@@ -267,24 +267,24 @@ export interface FileRouteTypes {
     | '/community'
     | '/discomfort'
     | '/how-it-works'
+    | '/landing'
     | '/login'
     | '/notifications'
     | '/onboarding'
     | '/posture-monitor'
     | '/settings'
-    | '/site'
     | '/subscribe'
     | '/support'
     | '/workout'
     | '/body-part/$part'
-    | '/site/about'
-    | '/site/data-deletion'
-    | '/site/our-story'
-    | '/site/privacy-policy'
-    | '/site/term-of-service'
+    | '/landing/about'
+    | '/landing/data-deletion'
+    | '/landing/our-story'
+    | '/landing/privacy-policy'
+    | '/landing/term-of-service'
     | '/support/report'
     | '/support/tickets'
-    | '/site/'
+    | '/landing/'
     | '/support/'
     | '/support/tickets/$id'
     | '/support/tickets/'
@@ -304,13 +304,13 @@ export interface FileRouteTypes {
     | '/subscribe'
     | '/workout'
     | '/body-part/$part'
-    | '/site/about'
-    | '/site/data-deletion'
-    | '/site/our-story'
-    | '/site/privacy-policy'
-    | '/site/term-of-service'
+    | '/landing/about'
+    | '/landing/data-deletion'
+    | '/landing/our-story'
+    | '/landing/privacy-policy'
+    | '/landing/term-of-service'
     | '/support/report'
-    | '/site'
+    | '/landing'
     | '/support'
     | '/support/tickets/$id'
     | '/support/tickets'
@@ -322,24 +322,24 @@ export interface FileRouteTypes {
     | '/community'
     | '/discomfort'
     | '/how-it-works'
+    | '/landing'
     | '/login'
     | '/notifications'
     | '/onboarding'
     | '/posture-monitor'
     | '/settings'
-    | '/site'
     | '/subscribe'
     | '/support'
     | '/workout'
     | '/body-part/$part'
-    | '/site/about'
-    | '/site/data-deletion'
-    | '/site/our-story'
-    | '/site/privacy-policy'
-    | '/site/term-of-service'
+    | '/landing/about'
+    | '/landing/data-deletion'
+    | '/landing/our-story'
+    | '/landing/privacy-policy'
+    | '/landing/term-of-service'
     | '/support/report'
     | '/support/tickets'
-    | '/site/'
+    | '/landing/'
     | '/support/'
     | '/support/tickets/$id'
     | '/support/tickets/'
@@ -352,12 +352,12 @@ export interface RootRouteChildren {
   CommunityRoute: typeof CommunityRoute
   DiscomfortRoute: typeof DiscomfortRoute
   HowItWorksRoute: typeof HowItWorksRoute
+  LandingRoute: typeof LandingRouteWithChildren
   LoginRoute: typeof LoginRoute
   NotificationsRoute: typeof NotificationsRoute
   OnboardingRoute: typeof OnboardingRoute
   PostureMonitorRoute: typeof PostureMonitorRoute
   SettingsRoute: typeof SettingsRoute
-  SiteRoute: typeof SiteRouteWithChildren
   SubscribeRoute: typeof SubscribeRoute
   SupportRoute: typeof SupportRouteWithChildren
   WorkoutRoute: typeof WorkoutRoute
@@ -408,6 +408,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HowItWorksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/landing': {
+      id: '/landing'
+      path: '/landing'
+      fullPath: '/landing'
+      preLoaderRoute: typeof LandingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -443,13 +450,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/site': {
-      id: '/site'
-      path: '/site'
-      fullPath: '/site'
-      preLoaderRoute: typeof SiteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/subscribe': {
       id: '/subscribe'
       path: '/subscribe'
@@ -478,47 +478,47 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BodyPartPartRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/site/': {
-      id: '/site/'
+    '/landing/': {
+      id: '/landing/'
       path: '/'
-      fullPath: '/site/'
-      preLoaderRoute: typeof SiteIndexRouteImport
-      parentRoute: typeof SiteRoute
+      fullPath: '/landing/'
+      preLoaderRoute: typeof LandingIndexRouteImport
+      parentRoute: typeof LandingRoute
     }
-    '/site/about': {
-      id: '/site/about'
+    '/landing/about': {
+      id: '/landing/about'
       path: '/about'
-      fullPath: '/site/about'
-      preLoaderRoute: typeof SiteAboutRouteImport
-      parentRoute: typeof SiteRoute
+      fullPath: '/landing/about'
+      preLoaderRoute: typeof LandingAboutRouteImport
+      parentRoute: typeof LandingRoute
     }
-    '/site/data-deletion': {
-      id: '/site/data-deletion'
+    '/landing/data-deletion': {
+      id: '/landing/data-deletion'
       path: '/data-deletion'
-      fullPath: '/site/data-deletion'
-      preLoaderRoute: typeof SiteDataDeletionRouteImport
-      parentRoute: typeof SiteRoute
+      fullPath: '/landing/data-deletion'
+      preLoaderRoute: typeof LandingDataDeletionRouteImport
+      parentRoute: typeof LandingRoute
     }
-    '/site/our-story': {
-      id: '/site/our-story'
+    '/landing/our-story': {
+      id: '/landing/our-story'
       path: '/our-story'
-      fullPath: '/site/our-story'
-      preLoaderRoute: typeof SiteOurStoryRouteImport
-      parentRoute: typeof SiteRoute
+      fullPath: '/landing/our-story'
+      preLoaderRoute: typeof LandingOurStoryRouteImport
+      parentRoute: typeof LandingRoute
     }
-    '/site/privacy-policy': {
-      id: '/site/privacy-policy'
+    '/landing/privacy-policy': {
+      id: '/landing/privacy-policy'
       path: '/privacy-policy'
-      fullPath: '/site/privacy-policy'
-      preLoaderRoute: typeof SitePrivacyPolicyRouteImport
-      parentRoute: typeof SiteRoute
+      fullPath: '/landing/privacy-policy'
+      preLoaderRoute: typeof LandingPrivacyPolicyRouteImport
+      parentRoute: typeof LandingRoute
     }
-    '/site/term-of-service': {
-      id: '/site/term-of-service'
+    '/landing/term-of-service': {
+      id: '/landing/term-of-service'
       path: '/term-of-service'
-      fullPath: '/site/term-of-service'
-      preLoaderRoute: typeof SiteTermOfServiceRouteImport
-      parentRoute: typeof SiteRoute
+      fullPath: '/landing/term-of-service'
+      preLoaderRoute: typeof LandingTermOfServiceRouteImport
+      parentRoute: typeof LandingRoute
     }
     '/support/': {
       id: '/support/'
@@ -558,25 +558,26 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface SiteRouteChildren {
-  SiteAboutRoute: typeof SiteAboutRoute
-  SiteDataDeletionRoute: typeof SiteDataDeletionRoute
-  SiteOurStoryRoute: typeof SiteOurStoryRoute
-  SitePrivacyPolicyRoute: typeof SitePrivacyPolicyRoute
-  SiteTermOfServiceRoute: typeof SiteTermOfServiceRoute
-  SiteIndexRoute: typeof SiteIndexRoute
+interface LandingRouteChildren {
+  LandingAboutRoute: typeof LandingAboutRoute
+  LandingDataDeletionRoute: typeof LandingDataDeletionRoute
+  LandingOurStoryRoute: typeof LandingOurStoryRoute
+  LandingPrivacyPolicyRoute: typeof LandingPrivacyPolicyRoute
+  LandingTermOfServiceRoute: typeof LandingTermOfServiceRoute
+  LandingIndexRoute: typeof LandingIndexRoute
 }
 
-const SiteRouteChildren: SiteRouteChildren = {
-  SiteAboutRoute: SiteAboutRoute,
-  SiteDataDeletionRoute: SiteDataDeletionRoute,
-  SiteOurStoryRoute: SiteOurStoryRoute,
-  SitePrivacyPolicyRoute: SitePrivacyPolicyRoute,
-  SiteTermOfServiceRoute: SiteTermOfServiceRoute,
-  SiteIndexRoute: SiteIndexRoute,
+const LandingRouteChildren: LandingRouteChildren = {
+  LandingAboutRoute: LandingAboutRoute,
+  LandingDataDeletionRoute: LandingDataDeletionRoute,
+  LandingOurStoryRoute: LandingOurStoryRoute,
+  LandingPrivacyPolicyRoute: LandingPrivacyPolicyRoute,
+  LandingTermOfServiceRoute: LandingTermOfServiceRoute,
+  LandingIndexRoute: LandingIndexRoute,
 }
 
-const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
+const LandingRouteWithChildren =
+  LandingRoute._addFileChildren(LandingRouteChildren)
 
 interface SupportTicketsRouteChildren {
   SupportTicketsIdRoute: typeof SupportTicketsIdRoute
@@ -614,12 +615,12 @@ const rootRouteChildren: RootRouteChildren = {
   CommunityRoute: CommunityRoute,
   DiscomfortRoute: DiscomfortRoute,
   HowItWorksRoute: HowItWorksRoute,
+  LandingRoute: LandingRouteWithChildren,
   LoginRoute: LoginRoute,
   NotificationsRoute: NotificationsRoute,
   OnboardingRoute: OnboardingRoute,
   PostureMonitorRoute: PostureMonitorRoute,
   SettingsRoute: SettingsRoute,
-  SiteRoute: SiteRouteWithChildren,
   SubscribeRoute: SubscribeRoute,
   SupportRoute: SupportRouteWithChildren,
   WorkoutRoute: WorkoutRoute,
