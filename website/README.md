@@ -12,7 +12,7 @@ background, like the originals. An `@2x` copy is included for sharper images on 
 
 | Website section | Replace on the site | With | Size (@2x) | What it shows |
 |---|---|---|---|---|
-| Hero — "Your AI Personalized Posture Coach" | `/assets/core/hero.png` | `assets/core/hero.png` | 1416×825 (2832×1650) | Office photo with the phone running a live check: "Head forward" alert, angle lines, Posture now · Poor |
+| Hero — "Your AI Personalized Posture Coach" | `/assets/core/hero.png` | `assets/core/hero.png` | 1416×825 (2832×1650) | As on the live site's hero: the office on both sides (desk and monitor left, her chair and the night window right) with the phone standing where she sits, running a live check ("Head forward" alert, angle lines, Posture now · Poor) |
 | Real-Time AI Posture Coaching | `/assets/core/real-time.png` | `assets/core/real-time.png` | 650×500 (1300×1000) | The original composition (posture icons, devices tile, ornaments) with the camera card swapped for the current live check (Head forward) |
 | Understand What's Causing Your Discomfort | `/assets/core/understand-what.png` | `assets/core/understand-what.png` | 650×500 (1300×1000) | The Posture Summary on a phone, with the Head & Neck area score and Deviation over time lifted out and magnified beside it |
 | Personalized Workouts Built Just For You | `/assets/core/personalized-workouts.png` | `assets/core/personalized-workouts.png` | 650×500 (1300×1000) | Two phones fanned like cards — Workout (Current workout, Today's sessions) behind, Workout's Exercise in front — with one exercise row lifted out |

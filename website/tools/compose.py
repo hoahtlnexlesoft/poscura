@@ -129,17 +129,25 @@ def lead(pts, col="#5aa8ff"):
                    f'<circle cx="{a}" cy="{b}" r="3.5" fill="{col}"/></svg>' for a, b, c, d in pts)
 
 
+def side_photo(img, x, y, w, h, sx, sy, k, iw=942, ih=552):
+    """one side of the office photo: the region from (sx, sy) at scale k, in a w x h panel"""
+    return (f'<div class="photo" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;'
+            f'background:url({uri(img)}) {-sx*k}px {-sy*k}px/{iw*k}px {ih*k}px no-repeat"></div>')
+
+
 CANVASES = {
-    # hero: office photo panel, the phone running a live check in front, network lines like the current hero
+    # hero: as on the live site's hero — the office around the desk on both sides (desk and monitor left, her chair
+    # and the night window right) and the phone standing where she sits, so she appears once, in the live check
     "hero": (1416, 825, lambda: "".join([
-        glow(760, 430, 760, "radial-gradient(#1e6fd9,transparent 70%)"),
+        glow(708, 430, 760, "radial-gradient(#1e6fd9,transparent 70%)"),
         net(1416, 825, [(40, 300), (210, 80), (330, 360), (120, 560), (280, 760), (520, 120), (600, 470), (470, 690),
                         (930, 40), (1040, 330), (1150, 120), (1330, 220), (1240, 470), (1390, 600), (1120, 700), (1300, 800), (820, 780), (20, 700)],
             [(0, 1), (0, 2), (1, 2), (0, 3), (2, 3), (3, 4), (2, 6), (1, 5), (5, 2), (5, 6), (6, 7), (3, 7), (4, 7), (3, 17), (17, 4),
              (5, 8), (8, 10), (8, 9), (9, 10), (10, 11), (11, 12), (9, 12), (12, 13), (11, 13), (12, 14), (13, 15), (14, 15), (14, 16), (7, 16), (6, 9)]),
-        f'<div class="photo" style="left:110px;top:150px;width:1080px;height:560px"><img src="{uri("office-night.jpg")}" style="object-position:20% 40%"/></div>',
-        net(1416, 825, [(110, 330), (330, 360), (600, 470), (470, 690), (330, 200)], [(0, 1), (1, 2), (2, 3), (1, 3), (1, 4), (4, 0)]),
-        phone("live4.png", 790, 830, 18),
+        side_photo("office-night.jpg", 150, 160, 420, 540, 0, 150, 1.8),
+        side_photo("office-night.jpg", 846, 160, 420, 540, 606, 150, 1.8),
+        net(1416, 825, [(150, 330), (330, 360), (470, 520), (250, 640), (330, 200)], [(0, 1), (1, 2), (2, 3), (1, 3), (1, 4), (4, 0)]),
+        phone("live4.png", 790, 708 - 790 * 410 / 912 / 2, 18),
     ])),
     # real-time: the desktop app mid-check behind, the phone in front, same detection on both
     "real-time": (650, 500, lambda: "".join([
