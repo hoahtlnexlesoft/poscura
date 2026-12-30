@@ -67,27 +67,27 @@ const ALL_PHASES: Phase[] = [
   {
     key: "shoulders", level: "adjust", flags: ["shoulders"], score: 70, ms: 6000,
     pose: { lean: 7, neck: 15, shrug: 12 },
-    banner: { tone: "warn", kicker: "Shoulders & Upper Back · Shoulders raised 14°", title: "Let your shoulders drop away from your ears." },
-    status: { word: "Adjust", note: "Shoulders raised 14°" },
+    banner: { tone: "warn", kicker: "Shoulders & Upper Back · Left shoulder higher 14°", title: "Drop the high shoulder, keep both level." },
+    status: { word: "Adjust", note: "Left shoulder higher 14°" },
   },
   { key: "fixed-1", level: "good", score: 78, ms: 4000, pose: { lean: 5, neck: 13, shrug: 0 }, banner: BETTER, status: GOOD },
   {
     key: "lean", level: "poor", flags: ["torso"], score: 54, ms: 6500,
     pose: { lean: 20, neck: 32, shrug: 2 },
-    banner: { tone: "bad", kicker: "Spine & Torso · Leaning forward 20°", title: "Sit back so the chair supports your lower back." },
-    status: { word: "Poor", note: "Leaning forward 20°" },
+    banner: { tone: "bad", kicker: "Spine & Torso · Spine lean 20°", title: "Sit centered, weight on both hips." },
+    status: { word: "Poor", note: "Spine lean 20°" },
   },
   { key: "fixed-2", level: "good", score: 77, ms: 4000, pose: { lean: 5, neck: 13, shrug: 0 }, banner: BETTER, status: GOOD },
   {
     key: "lean-head", level: "poor", flags: ["torso", "neck"], score: 48, ms: 6500,
     pose: { lean: 18, neck: 34, shrug: 2 },
-    banner: { tone: "bad", kicker: "Spine & Torso · Leaning forward 18°", title: "Sit back so the chair supports your lower back.", more: "+1 more: Head forward 16°" },
-    status: { word: "Poor", note: "2 areas · Leaning forward 18°, Head forward 16°" },
+    banner: { tone: "bad", kicker: "Spine & Torso · Spine lean 18°", title: "Sit centered, weight on both hips.", more: "+1 more: Head forward 16°" },
+    status: { word: "Poor", note: "2 areas · Spine lean 18°, Head forward 16°" },
   },
   {
     key: "head", level: "poor", flags: ["neck"], score: 62, ms: 6000,
     pose: { lean: 6, neck: 26, shrug: 0 },
-    banner: { tone: "bad", kicker: "Head & Neck · Head forward 20°", title: "Chin back a little, ears over shoulders." },
+    banner: { tone: "bad", kicker: "Head & Neck · Head forward 20°", title: "Look straight at the screen, not down." },
     status: { word: "Poor", note: "Head forward 20°" },
   },
   { key: "fixed-3", level: "good", score: 79, ms: 4000, pose: { lean: 5, neck: 13, shrug: 0 }, banner: BETTER, status: GOOD },
@@ -198,8 +198,8 @@ export type LiveReading = { neck: number; shoulders: number; torso: number; leve
 /** one still photo (the hero pictures): its angle lines are part of the picture, the coaching card and status describe it */
 const STILL: Phase = {
   key: "still", level: "adjust", flags: ["neck"], score: 66, ms: 2_000_000_000, pose: { lean: 6, neck: 22, shrug: 0 },
-  banner: { tone: "warn", kicker: "Head & Neck · Head tilt forward 10°", title: "Chin back a little, ears over shoulders." },
-  status: { word: "Adjust", note: "Head tilt forward 10°" },
+  banner: { tone: "warn", kicker: "Head & Neck · Head tilt 10°", title: "Level your head, ears over shoulders." },
+  status: { word: "Adjust", note: "Head tilt 10°" },
 };
 
 export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, still, glassBar }: { timeLeft: string; onEnd: () => void; onReading?: (r: LiveReading) => void;
@@ -354,7 +354,7 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, stil
           if (flagged("shoulders")) {
             const c = lineColor("shoulders");
             out.push(<g key="sh"><line x1={S.ls.x} y1={S.ls.y} x2={S.rs.x} y2={S.rs.y} stroke={c} strokeWidth={5 * u} strokeLinecap="round" />
-              {deg(S.ls.x - 30, S.ls.y + 18, shoulderDeg, c, "end")}{dot(S.ls, c, "LS", "r", 6)}{dot(S.rs, c, "RS")}</g>);
+              {deg(S.ls.x - 30, S.ls.y + 18, shoulderDeg, c, "end")}{dot(S.ls, c, "RS", "r", 6)}{dot(S.rs, c, "LS")}</g>);
           }
           return out;
         })()}

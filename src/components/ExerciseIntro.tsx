@@ -5,6 +5,23 @@ import { cn } from "@/lib/utils";
 import { StepTimeline } from "@/components/StepTimeline";
 import { guideFor, type Motion } from "@/lib/exercise-guides";
 import { BackButton } from "@/components/BackButton";
+import chinTuck from "@/assets/exercise/chin-tuck.mp4";
+import chinTuckPoster from "@/assets/exercise/chin-tuck.jpg";
+import neckFlexion from "@/assets/exercise/neck-flexion.mp4";
+import neckFlexionPoster from "@/assets/exercise/neck-flexion.jpg";
+import sideBend from "@/assets/exercise/side-bend.mp4";
+import sideBendPoster from "@/assets/exercise/side-bend.jpg";
+import neckStretch from "@/assets/exercise/neck-stretch.mp4";
+import neckStretchPoster from "@/assets/exercise/neck-stretch.jpg";
+
+/** the real demo clip for an exercise (a woman doing the move at her desk), matched by name */
+function clipFor(name: string) {
+  const n = name.toLowerCase();
+  if (n.includes("chin")) return { src: chinTuck, poster: chinTuckPoster };
+  if (n.includes("flexion") || n.includes("nod")) return { src: neckFlexion, poster: neckFlexionPoster };
+  if (n.includes("side") || n.includes("bend") || n.includes("lateral")) return { src: sideBend, poster: sideBendPoster };
+  return { src: neckStretch, poster: neckStretchPoster };
+}
 
 type Tab = "warmUp" | "steps" | "coolDown";
 const TABS: { id: Tab; label: string }[] = [
@@ -46,7 +63,9 @@ export function ExerciseIntro({
           </div>
 
           <div className="relative mt-4 aspect-[16/10] land:aspect-[16/9] overflow-hidden rounded-2xl border border-border desk:mt-5 desk:rounded-[24px] desk:border-white/[0.06] bg-[radial-gradient(60%_70%_at_50%_45%,#11223f,#05080f)]">
-            <Figure motion={g.motion} />
+            {(() => { const c = clipFor(name); return (
+              <video key={c.src} src={c.src} poster={c.poster} muted autoPlay loop playsInline preload="auto" className="absolute inset-0 h-full w-full object-cover" />
+            ); })()}
           </div>
           <p className="mt-2 text-xs text-muted-foreground">Preview loop · the full demo video is coming.</p>
 
