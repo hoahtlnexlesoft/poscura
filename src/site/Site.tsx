@@ -37,6 +37,8 @@ const siteTile = "grid shrink-0 place-items-center rounded-lg border border-[#3b
 const gTile = "grid shrink-0 place-items-center rounded-lg border border-primary/20 bg-primary/10 text-primary";
 /* the app's inner tile, used inside cards */
 const inner = "rounded-2xl border border-[#162035]/50 bg-[#0d1322]/60";
+// lift + blue glow on hover, shared by the steps, outcomes, why, testimonial and pricing cards
+const glowHover ="transition duration-300 hover:-translate-y-1 hover:border-[#3b82f6]/45 hover:shadow-[0_0_0_1px_rgba(59,130,246,0.18),0_18px_50px_-12px_rgba(59,130,246,0.45),0_0_70px_-20px_rgba(34,211,238,0.35)]";
 const Glow = () => null;
 
 /* ---------- scrolling to a home-page section (works from any site page) ---------- */
@@ -228,7 +230,7 @@ export function SiteHome({ section }: { section?: string }) {
           {STEPS.items.map((s, i) => {
             const I = [Eye, FileSearch, Dumbbell, TrendingUp][i];
             return (
-              <li key={s.title} className="relative rounded-2xl border border-[#162035]/50 bg-[#0d1322]/60 p-8">
+              <li key={s.title} className={cn("relative rounded-2xl border border-[#162035]/50 bg-[#0d1322]/60 p-8", glowHover)}>
                 <span className="absolute right-6 top-4 text-[64px] font-extrabold leading-none text-white/[0.05]">{i + 1}</span>
                 <span className={cn(siteTile, "h-14 w-14")}><I className="h-6 w-6" /></span>
                 <h3 className="mt-6 text-[20px] font-bold">{s.title}</h3>
@@ -252,7 +254,7 @@ export function SiteHome({ section }: { section?: string }) {
             const I = [Monitor, GraduationCap, Briefcase][i];
             const tone = ["border-[#3b82f6]/30 bg-[#3b82f6]/10 text-[#3b82f6]", "border-[#22c55e]/30 bg-[#22c55e]/10 text-[#22c55e]", "border-[#f59e0b]/30 bg-[#f59e0b]/10 text-[#f59e0b]"][i];
             return (
-              <div key={a.title} className="rounded-2xl border border-[#162035]/50 bg-[#0d1322]/60 p-8 text-center">
+              <div key={a.title} className={cn("rounded-2xl border border-[#162035]/50 bg-[#0d1322]/60 p-8 text-center", glowHover)}>
                 <span className={cn("mx-auto grid h-16 w-16 place-items-center rounded-xl border", tone)}><I className="h-7 w-7" /></span>
                 <h3 className="mt-5 text-[17.6px] font-bold">{a.title}</h3>
                 <p className="mt-3 text-[16px] leading-[1.7] text-muted-foreground">{a.body}</p>
@@ -269,7 +271,7 @@ export function SiteHome({ section }: { section?: string }) {
           {WHY.items.map((w, i) => {
             const I = [Zap, Activity, Shield, Target, TrendingUp][i];
             return (
-              <div key={w.title} className="rounded-2xl border border-[#162035]/50 bg-[#0d1322]/60 p-7">
+              <div key={w.title} className={cn("rounded-2xl border border-[#162035]/50 bg-[#0d1322]/60 p-7", glowHover)}>
                 <span className={cn(siteTile, "h-12 w-12")}><I className="h-5 w-5" /></span>
                 <h3 className="mt-5 text-[16px] font-bold leading-snug">{w.title}</h3>
                 <p className="mt-2 text-[14px] leading-[1.55] text-muted-foreground">{w.body}</p>
@@ -290,7 +292,7 @@ export function SiteHome({ section }: { section?: string }) {
         </div>
         <div className="mt-14 grid grid-cols-3 gap-6 max-[899px]:grid-cols-1">
           {TESTIMONIALS.items.map((t) => (
-            <figure key={t.name} className="flex flex-col rounded-2xl border border-[#162035]/50 bg-[#0d1322]/60 p-8">
+            <figure key={t.name} className={cn("flex flex-col rounded-2xl border border-[#162035]/50 bg-[#0d1322]/60 p-8", glowHover)}>
               <div className="flex gap-1 text-[#f59e0b]">{[0, 1, 2, 3, 4].map((k) => <Star key={k} className="h-5 w-5 fill-current" />)}</div>
               <blockquote className="mt-5 flex-1 text-[16px] font-medium leading-[1.7] text-foreground/95">"{t.quote}"</blockquote>
               <figcaption className="mt-6 border-t border-white/[0.06] pt-5"><span className="block text-[15.2px] font-semibold">{t.name}</span><span className="block text-[14px] text-muted-foreground">{t.role}</span></figcaption>
@@ -389,7 +391,7 @@ function Pricing() {
           const trial = p.points[0] === "3 months free trial";
           const points = trial ? p.points.slice(1) : p.points;
           return (
-            <div key={p.name} className={cn("relative flex flex-col rounded-2xl border bg-[#0d1322]/60 p-8", p.popular ? "border-[#3b82f6]/40 shadow-[0_0_40px_-10px_rgba(59,130,246,0.3)]" : "border-[#162035]/50")}>
+            <div key={p.name} className={cn("relative flex flex-col rounded-2xl border bg-[#0d1322]/60 p-8", glowHover, p.popular ? "border-[#3b82f6]/40 shadow-[0_0_40px_-10px_rgba(59,130,246,0.3)]" : "border-[#162035]/50")}>
               {p.popular && <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#3b82f6] px-4 py-0.5 text-[11.2px] font-bold text-white">Most Popular</span>}
               <div className="text-[16px] font-extrabold tracking-[0.04em]">{p.name}</div>
               {p.tag && <div className={cn(pill, "mt-2 self-start text-muted-foreground")}>{p.tag}</div>}
