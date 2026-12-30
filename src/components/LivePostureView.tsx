@@ -76,15 +76,15 @@ const ALL_PHASES: Phase[] = [
   {
     key: "lean", level: "poor", flags: ["torso"], score: 54, ms: 6500,
     pose: { lean: 20, neck: 32, shrug: 2 },
-    banner: { tone: "bad", kicker: "Spine & Torso · Leaning forward 20°", title: "Sit centered, weight on both hips." },
-    status: { word: "Poor", note: "Leaning forward 20°" },
+    banner: { tone: "bad", kicker: "Spine & Torso · Leaning right 20°", title: "Sit centered, weight on both hips." },
+    status: { word: "Poor", note: "Leaning right 20°" },
   },
   { key: "fixed-2", level: "good", score: 77, ms: 4000, pose: { lean: 5, neck: 13, shrug: 0 }, banner: BETTER, status: GOOD },
   {
     key: "lean-head", level: "poor", flags: ["torso", "neck"], score: 48, ms: 6500,
     pose: { lean: 18, neck: 34, shrug: 2 },
-    banner: { tone: "bad", kicker: "Spine & Torso · Leaning forward 18°", title: "Sit centered, weight on both hips.", more: "+1 more: Head forward 16°" },
-    status: { word: "Poor", note: "2 areas · Leaning forward 18°, Head forward 16°" },
+    banner: { tone: "bad", kicker: "Spine & Torso · Leaning right 18°", title: "Sit centered, weight on both hips.", more: "+1 more: Head forward 16°" },
+    status: { word: "Poor", note: "2 areas · Leaning right 18°, Head forward 16°" },
   },
   {
     key: "head", level: "poor", flags: ["neck"], score: 62, ms: 6000,
