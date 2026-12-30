@@ -136,6 +136,34 @@ def side_photo(img, x, y, w, h, sx, sy, k, iw=942, ih=552):
             f'background:url({uri(img)}) {-sx*k}px {-sy*k}px/{iw*k}px {ih*k}px no-repeat"></div>')
 
 
+def live_card_mirrored(x, y, w):
+    """the live-check card with her facing right (into the picture): the camera photo (posture-head.jpg) mirrored, the
+    angle drawn again on top (Tragus, C7, 17°), and the app's own alert and Posture now / Session panel from live4.png"""
+    h = w * 1948 / 1048
+    k = max(w / 941, h / 1672); ox = (w - 941 * k) / 2
+    P = lambda px, py: ((941 - px) * k + ox, py * k)
+    ex, ey = P(448, 595); cx, cy = P(510, 636)
+    s = w / 250
+    svg = (f'<svg viewBox="0 0 {w} {h}" width="{w}" height="{h}" style="position:absolute;inset:0;font-family:Quicksand,Inter,sans-serif">'
+           f'<line x1="{cx}" y1="{cy}" x2="{cx}" y2="{cy-60*s}" stroke="#fff" stroke-opacity=".8" stroke-width="{1.4*s}" stroke-dasharray="{4*s} {3*s}"/>'
+           f'<path d="M{cx} {cy} L{cx} {cy-26*s} A{26*s} {26*s} 0 0 1 {cx+16*s} {cy-20*s} Z" fill="#ef4444" fill-opacity=".45"/>'
+           f'<line x1="{cx}" y1="{cy}" x2="{ex}" y2="{ey}" stroke="#ef4444" stroke-width="{2.6*s}" stroke-linecap="round"/>'
+           f'<circle cx="{ex}" cy="{ey}" r="{5.5*s}" fill="#ef4444" fill-opacity=".35" stroke="#ef4444" stroke-width="{1.6*s}"/><circle cx="{ex}" cy="{ey}" r="{2.2*s}" fill="#fff"/>'
+           f'<circle cx="{cx}" cy="{cy}" r="{5.5*s}" fill="#ef4444" fill-opacity=".35" stroke="#fff" stroke-opacity=".8" stroke-width="{1.4*s}"/><circle cx="{cx}" cy="{cy}" r="{2.2*s}" fill="#ef4444"/>'
+           f'<text x="{ex+9*s}" y="{ey-8*s}" fill="#fff" font-size="{9*s}" font-weight="600">Tragus</text>'
+           f'<text x="{cx-8*s}" y="{cy+6*s}" fill="#ef4444" font-size="{17*s}" font-weight="700" text-anchor="end">17°</text>'
+           f'<text x="{cx-2*s}" y="{cy+16*s}" fill="#fff" fill-opacity=".85" font-size="{7.5*s}" font-weight="600">C7</text></svg>')
+    photo = (f'<div style="position:absolute;inset:0;background:url({uri("posture-head.jpg")}) {ox}px 0/{941*k}px {1672*k}px no-repeat;transform:scaleX(-1)"></div>'
+             f'<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,11,.25),transparent 25%,transparent 75%,rgba(5,7,11,.4))"></div>')
+    kk = w / 1048
+    alert = (f'<div style="position:absolute;left:{(124-50)*kk}px;top:{(306-268)*kk}px;width:{898*kk}px;height:{173*kk}px;border-radius:{26*kk}px;'
+             f'background:url({uri("live4.png")}) {-124*kk}px {-306*kk}px/{1170*kk}px {2532*kk}px no-repeat"></div>')
+    panel = (f'<div style="position:absolute;left:0;bottom:0;width:{w}px;height:{(2213-1990)*kk}px;'
+             f'background:url({uri("live4.png")}) {-50*kk}px {-1990*kk}px/{1170*kk}px {2532*kk}px no-repeat"></div>')
+    return (f'<div class="zoom cam" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;z-index:3;overflow:hidden;background:#05070b">'
+            + photo + svg + alert + panel + '</div>')
+
+
 CANVASES = {
     # hero: as on the live site's hero — the office around the desk on both sides (desk and monitor left, her chair
     # and the night window right) and the phone standing where she sits, so she appears once, in the live check
@@ -155,7 +183,7 @@ CANVASES = {
     "real-time": (650, 500, lambda: "".join([
         f'<div style="position:absolute;inset:0;background:url({uri("rt_base@2x.png")}) 0 0/650px 500px no-repeat;clip-path:inset(0 0 0 392px)"></div>',
         glow(190, 250, 380, "radial-gradient(#1e6fd9,transparent 70%)"),
-        crop("live4.png", 50, 268, 1048, 1948, 50, 18, 250, z=3, cls="zoom cam"),
+        live_card_mirrored(50, 18, 250),
         # in place of the desktop window: the scores of past checks from the desktop app, so the card says "every check is kept"
         crop("desklive3.png", 2172, 62, 626, 646, 212, 296, 180, iw=2880, ih=1800, rot=-2.5, z=4),
     ])),
