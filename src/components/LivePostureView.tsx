@@ -76,15 +76,15 @@ const ALL_PHASES: Phase[] = [
   {
     key: "lean", level: "poor", flags: ["torso"], score: 54, ms: 6500,
     pose: { lean: 20, neck: 32, shrug: 2 },
-    banner: { tone: "bad", kicker: "Spine & Torso · Spine lean 20°", title: "Sit centered, weight on both hips." },
-    status: { word: "Poor", note: "Spine lean 20°" },
+    banner: { tone: "bad", kicker: "Spine & Torso · Leaning forward 20°", title: "Sit centered, weight on both hips." },
+    status: { word: "Poor", note: "Leaning forward 20°" },
   },
   { key: "fixed-2", level: "good", score: 77, ms: 4000, pose: { lean: 5, neck: 13, shrug: 0 }, banner: BETTER, status: GOOD },
   {
     key: "lean-head", level: "poor", flags: ["torso", "neck"], score: 48, ms: 6500,
     pose: { lean: 18, neck: 34, shrug: 2 },
-    banner: { tone: "bad", kicker: "Spine & Torso · Spine lean 18°", title: "Sit centered, weight on both hips.", more: "+1 more: Head forward 16°" },
-    status: { word: "Poor", note: "2 areas · Spine lean 18°, Head forward 16°" },
+    banner: { tone: "bad", kicker: "Spine & Torso · Leaning forward 18°", title: "Sit centered, weight on both hips.", more: "+1 more: Head forward 16°" },
+    status: { word: "Poor", note: "2 areas · Leaning forward 18°, Head forward 16°" },
   },
   {
     key: "head", level: "poor", flags: ["neck"], score: 62, ms: 6000,
@@ -200,8 +200,8 @@ export type LiveReading = { neck: number; shoulders: number; torso: number; leve
 /** one still photo (the hero pictures): its angle lines are part of the picture, the coaching card and status describe it */
 const STILL: Phase = {
   key: "still", level: "adjust", flags: ["neck"], score: 66, ms: 2_000_000_000, pose: { lean: 6, neck: 22, shrug: 0 },
-  banner: { tone: "warn", kicker: "Head & Neck · Head tilt 10°", title: "Level your head, ears over shoulders." },
-  status: { word: "Adjust", note: "Head tilt 10°" },
+  banner: { tone: "warn", kicker: "Head & Neck · Head tilted left 10°", title: "Level your head, ears over shoulders." },
+  status: { word: "Adjust", note: "Head tilted left 10°" },
 };
 
 export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, still, glassBar }: { timeLeft: string; onEnd: () => void; onReading?: (r: LiveReading) => void;
