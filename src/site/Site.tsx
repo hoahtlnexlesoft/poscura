@@ -86,12 +86,12 @@ const PlayMark = (p: { className?: string }) => <svg viewBox="0 0 24 24" {...p}>
 const WinMark = (p: { className?: string }) => <svg viewBox="0 0 24 24" {...p}><path fill="#F35325" d="M3 3h8.5v8.5H3z" /><path fill="#81BC06" d="M12.5 3H21v8.5h-8.5z" /><path fill="#05A6F0" d="M3 12.5h8.5V21H3z" /><path fill="#FFBA08" d="M12.5 12.5H21V21h-8.5z" /></svg>;
 const XMark = (p: { className?: string }) => <svg viewBox="0 0 24 24" fill="currentColor" {...p}><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77L17.75 3Zm-1.08 16.2h1.7L7.4 4.73H5.58l11.09 14.47Z" /></svg>;
 
-function StoreBtn({ mark, small, big, tone = "blue" }: { mark: ReactNode; small: string; big: string; tone?: "blue" | "gold" }) {
+function StoreBtn({ mark, small, big }: { mark: ReactNode; small: string; big: string }) {
+  /* a store badge as the stores draw them: black, hairline border, white words */
   return (
-    <button type="button" className={cn("inline-flex h-[54px] w-[220px] items-center justify-center gap-3 rounded-full border-2 px-5 text-left text-[#0b0f1a] transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
-      tone === "blue" ? "border-[#60a5fa] bg-white shadow-[0_0_14px_rgba(96,165,250,0.6)]" : "border-[#f5b342] bg-[#fff7e8] shadow-[0_0_14px_rgba(245,179,66,0.6)]")}>
-      <span className="grid h-6 w-6 place-items-center">{mark}</span>
-      <span className="leading-tight"><span className="block text-[10.5px] text-[#475569]">{small}</span><span className="block text-[16px] font-bold">{big}</span></span>
+    <button type="button" className="group/b inline-flex h-[52px] w-full items-center gap-3 rounded-xl border border-white/[0.14] bg-black/70 px-4 text-left text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition hover:-translate-y-0.5 hover:border-white/30 hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
+      <span className="grid h-6 w-6 shrink-0 place-items-center">{mark}</span>
+      <span className="leading-tight"><span className="block text-[10.5px] text-white/60">{small}</span><span className="block text-[16px] font-semibold tracking-[-0.01em]">{big}</span></span>
     </button>
   );
 }
@@ -295,23 +295,34 @@ export function SiteHome({ section }: { section?: string }) {
         </div>
       </section>
 
-      {/* download banner */}
+      {/* download banner: the words on the left, one glass card per kind of device on the right, each tinted by its own
+          light (blue for mobile, amber for desktop) and carrying the store badges in a row */}
       <section className={cn(wrap, "pt-28")}>
-        <div className="relative overflow-hidden rounded-2xl bg-cover bg-center" style={{ backgroundImage: `url(${bannerImg})` }}>
-          <div className="relative grid grid-cols-[1fr_387px_387px] items-center gap-8 p-12 max-[1099px]:grid-cols-1 max-[699px]:p-6">
-            <div className="text-right max-[1099px]:text-left">
-              <h2 className="text-[36px] font-bold leading-[1.25]">{DOWNLOAD.title}</h2>
-              <p className="mt-4 text-[17px] leading-[1.6] text-white/85">{DOWNLOAD.sub}</p>
+        <div className="relative overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#070b14]">
+          <div aria-hidden className="absolute inset-0 bg-cover bg-center opacity-90" style={{ backgroundImage: `url(${bannerImg})` }} />
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-[#070b14]/95 via-[#070b14]/55 to-[#070b14]/10" />
+          <div aria-hidden className="absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
+          <div className="relative grid grid-cols-[minmax(0,1fr)_minmax(0,1.55fr)] items-center gap-12 p-14 max-[1099px]:grid-cols-1 max-[1099px]:gap-10 max-[699px]:p-6">
+            <div>
+              <h2 className="text-[40px] font-bold leading-[1.15] tracking-[-0.02em] max-[699px]:text-[30px]">{DOWNLOAD.title}</h2>
+              <p className="mt-5 max-w-[440px] text-[17px] leading-[1.65] text-white/70">{DOWNLOAD.sub}</p>
             </div>
-            {[{ ...DOWNLOAD.mobile, I: TabletSmartphone, bg: "bg-[#0e76bc]/40", btns: [<StoreBtn key="a" tone="blue" mark={<AppleMark className="h-6 w-6" />} small="Download on the" big="App Store" />, <StoreBtn key="g" tone="gold" mark={<PlayMark className="h-6 w-6" />} small="GET IT ON" big="Google Play" />] },
-              { ...DOWNLOAD.desktop, I: MonitorSmartphone, bg: "bg-[#c88b2c]/[0.79]", btns: [<StoreBtn key="m" tone="blue" mark={<AppleMark className="h-6 w-6" />} small="Download for" big="Mac OS" />, <StoreBtn key="w" tone="gold" mark={<WinMark className="h-6 w-6" />} small="Download for" big="Windows" />] }].map((d) => (
-              <div key={d.title} className={cn("flex flex-col items-center rounded-2xl p-6 text-center backdrop-blur-sm", d.bg)}>
-                <d.I className="h-12 w-12" strokeWidth={1.5} />
-                <h3 className="mt-3 text-[24px] font-bold">{d.title}</h3>
-                <p className="mt-2 text-[16px] leading-[1.5] text-white/90">{d.body}</p>
-                <div className="mt-5 grid gap-3">{d.btns}</div>
-              </div>
-            ))}
+            <div className="grid grid-cols-2 gap-5 max-[699px]:grid-cols-1">
+              {[{ ...DOWNLOAD.mobile, I: TabletSmartphone, tint: "#3b9cff", btns: [<StoreBtn key="a" mark={<AppleMark className="h-6 w-6" />} small="Download on the" big="App Store" />, <StoreBtn key="g" mark={<PlayMark className="h-6 w-6" />} small="GET IT ON" big="Google Play" />] },
+                { ...DOWNLOAD.desktop, I: MonitorSmartphone, tint: "#f5a524", btns: [<StoreBtn key="m" mark={<AppleMark className="h-6 w-6" />} small="Download for" big="Mac OS" />, <StoreBtn key="w" mark={<WinMark className="h-6 w-6" />} small="Download for" big="Windows" />] }].map((d) => (
+                <div key={d.title} className="group relative flex flex-col overflow-hidden rounded-[22px] border border-white/[0.10] bg-white/[0.04] p-7 backdrop-blur-xl transition hover:border-white/[0.18]"
+                  style={{ boxShadow: `inset 0 1px 0 rgba(255,255,255,0.06), 0 30px 60px -30px rgba(0,0,0,0.8)` }}>
+                  <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full blur-3xl transition-opacity group-hover:opacity-100" style={{ background: d.tint, opacity: 0.3 }} />
+                  <d.I aria-hidden className="pointer-events-none absolute -bottom-6 -right-6 h-36 w-36 text-white/[0.04]" strokeWidth={1} />
+                  <span className="relative grid h-12 w-12 place-items-center rounded-2xl text-white" style={{ background: `linear-gradient(135deg, ${d.tint}, color-mix(in oklab, ${d.tint} 55%, #0b0f1a))`, boxShadow: `0 12px 26px -12px ${d.tint}` }}>
+                    <d.I className="h-6 w-6" strokeWidth={1.8} />
+                  </span>
+                  <h3 className="relative mt-5 text-[22px] font-bold tracking-[-0.01em]">{d.title}</h3>
+                  <p className="relative mt-2 flex-1 text-[15px] leading-[1.6] text-white/65">{d.body}</p>
+                  <div className="relative mt-6 grid gap-2.5">{d.btns}</div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
