@@ -138,8 +138,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
         className={cn("fixed bottom-20 right-14 z-50 grid h-10 w-10 place-items-center rounded-full bg-[#3b82f6] text-white shadow-[0_6px_20px_rgba(59,130,246,0.45)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 max-[699px]:bottom-6 max-[699px]:right-5", far ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0")}>
         <ArrowUp className="h-5 w-5" />
       </button>
-      <footer className="mt-24 border-t border-[#162035] bg-[#0d1322]/30 pb-8 pt-24">
-        <div className="mx-auto grid w-full max-w-[1400px] grid-cols-4 gap-10 px-5 max-[899px]:grid-cols-2 max-[499px]:grid-cols-1 min-[1024px]:pl-4 min-[1024px]:pr-8">
+      <footer className="mt-24 border-t border-[#162035] bg-[#0d1322]/30 pb-7 pt-16">
+        <div className={cn(wrap, "grid grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] gap-8 max-[899px]:grid-cols-2 max-[499px]:grid-cols-1")}>
           <div>
             <Link to="/landing" search={{ s: undefined }} className="flex items-center" aria-label="Poscura home"><img src={logo} alt="" className="h-9 w-9 object-contain" /><span className="-ml-1.5 text-[24px] font-extrabold">OSCURA</span></Link>
             <p className="mt-5 max-w-[260px] text-[16px] leading-[1.7] text-muted-foreground">{FOOTER.tagline}</p>
@@ -147,7 +147,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           {[FOOTER.product, FOOTER.company, FOOTER.legal].map((g) => (
             <div key={g.title}>
               <div className="text-[12px] font-bold tracking-[0.2em]">{g.title}</div>
-              <ul className="mt-6 grid gap-4">
+              <ul className="mt-5 grid gap-3">
                 {g.links.map(([label, to]) => (
                   <li key={label}>{to.startsWith("/") ? <Link to={to as "/landing/about"} className="text-[15px] text-muted-foreground transition hover:text-foreground">{label}</Link>
                     : <button onClick={() => go(to)} className="text-[15px] text-muted-foreground transition hover:text-foreground">{label}</button>}</li>
@@ -156,7 +156,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
             </div>
           ))}
         </div>
-        <div className="mx-auto mt-14 flex w-full max-w-[1400px] items-center justify-between gap-4 border-t border-[#162035] px-5 pt-8 min-[1024px]:pl-4 min-[1024px]:pr-8">
+        <div className={cn(wrap, "mt-12")}><div className="flex items-center justify-between gap-4 border-t border-[#162035] pt-7">
           <span className="text-[16px] text-muted-foreground">{FOOTER.copy}</span>
           <div className="flex gap-3">
             {FOOTER.social.map(([n, href]) => {
@@ -165,7 +165,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
               return <a key={n} href={href} target="_blank" rel="noreferrer" aria-label={n} className={cn("grid h-[30px] w-[30px] place-items-center rounded-full transition hover:brightness-125", bg)}><I className="h-4 w-4" /></a>;
             })}
           </div>
-        </div>
+        </div></div>
       </footer>
     </div>
   );
@@ -201,7 +201,7 @@ export function SiteHome({ section }: { section?: string }) {
       </section>
 
       {/* outcomes */}
-      <section className={cn(wrap, "pt-20")}>
+      <section className={cn(wrap, "pt-12")}>
         <Head eyebrow={OUTCOMES.eyebrow} lines={OUTCOMES.title} sub={OUTCOMES.sub} />
         <div className="mt-14 grid gap-20">
           {OUTCOMES.features.map((f, i) => {
@@ -263,7 +263,7 @@ export function SiteHome({ section }: { section?: string }) {
       </section>
 
       {/* why poscura */}
-      <section id="why-poscura" className={cn(wrap, "scroll-mt-24 pt-28")}>
+      <section id="why-poscura" className={cn(wrap, "scroll-mt-24 pt-20")}>
         <Head eyebrow={WHY.eyebrow} lines={WHY.title} sub={WHY.sub} />
         <div className="mx-auto mt-12 grid max-w-[900px] grid-cols-3 gap-6 max-[899px]:grid-cols-2 max-[599px]:grid-cols-1">
           {WHY.items.map((w, i) => {
@@ -302,7 +302,7 @@ export function SiteHome({ section }: { section?: string }) {
       {/* download: the title over the starry banner, then one glowing card per kind of device (blue for mobile,
           amber for desktop, no border), each with its words and dark store badges on the left and the app itself bleeding off the
           card's lower right corner — a phone running a live check, a desktop window with the report. No borders */}
-      <section className="relative mt-28 overflow-hidden py-20 max-[699px]:py-14">
+      <section className="relative mt-16 overflow-hidden pb-4 pt-20 max-[699px]:pt-14">
         <div aria-hidden className="absolute inset-0 bg-cover bg-center opacity-70 [mask-image:linear-gradient(180deg,transparent,black_18%,black_82%,transparent)]" style={{ backgroundImage: `url(${bannerImg})` }} />
         <div className={cn(wrap, "relative")}>
           <div className="mx-auto max-w-[780px] text-center">
@@ -334,7 +334,7 @@ export function SiteHome({ section }: { section?: string }) {
       </section>
 
       {/* start today */}
-      <section className="mt-28 border-y border-[#162035]/60 bg-[#0d1322]/40 py-24">
+      <section className="mt-20 border-y border-[#162035]/60 bg-[#0d1322]/40 py-16">
         <div className="mx-auto w-[min(900px,calc(100%-40px))] rounded-2xl border border-[#162035]/50 bg-[#0d1322]/60 p-16 text-center max-[699px]:p-7">
           <Eyebrow>{START.eyebrow}</Eyebrow>
           <Title lines={START.title} br className="mt-3" />
@@ -368,7 +368,7 @@ function Pricing() {
   const plans: Plan[] = PRICING[who][term];
   const pill = "rounded-full bg-[#1d293d] px-4 py-1 text-[16px] font-medium";
   return (
-    <section id="pricing" className={cn(wrap, "scroll-mt-24 pt-28")}>
+    <section id="pricing" className={cn(wrap, "scroll-mt-24 pt-20")}>
       <Head eyebrow={PRICING.eyebrow} lines={PRICING.title} sub={PRICING.sub} />
       <div className="mt-8 flex justify-center">
         {(["personal", "business"] as const).map((v) => (
@@ -418,7 +418,7 @@ function Contact() {
   const field = "h-[52px] w-full rounded-2xl border border-white/[0.06] bg-[#0a0f1c] px-4.5 text-[14.5px] font-medium text-foreground placeholder:text-muted-foreground/80 transition hover:border-white/[0.14] focus:border-[#3b82f6]/70 focus:bg-white/[0.05] focus:outline-none focus:ring-4 focus:ring-[#3b82f6]/15";
   const rows: [typeof Globe, string, string][] = [[Globe, CONTACT.web, "https://www.poscura.ca"], ...CONTACT.phones.map((p) => [Phone, p, "tel:" + p.replace(/[^+\d]/g, "")] as [typeof Globe, string, string]), [Mail, CONTACT.email, "mailto:" + CONTACT.email]];
   return (
-    <section id="contact" className={cn(wrap, "scroll-mt-24 pt-28")}>
+    <section id="contact" className={cn(wrap, "scroll-mt-24 pt-20")}>
       <div className="mx-auto grid max-w-[1120px] grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] items-center gap-16 max-[999px]:grid-cols-1 max-[999px]:gap-10">
         {/* the heading and the ways to reach us, on the page itself */}
         <div>
