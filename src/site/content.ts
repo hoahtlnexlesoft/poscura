@@ -136,7 +136,7 @@ export const TESTIMONIALS = {
 };
 
 export const DOWNLOAD = {
-  title: "Get Poscura On All Your Devices",
+  title: "Get Poscura On Every Device",
   sub: "Improve your posture wherever you go. Download Poscura on your mobile devices and computers for seamless posture tracking.",
   mobile: { title: "Mobile Apps", body: "Take Poscura with you anywhere. Get real-time posture feedback and exercises on the go." },
   desktop: { title: "Desktop Apps", body: "Monitor your posture while working on your computer. Perfect for long hours at your desk." },
