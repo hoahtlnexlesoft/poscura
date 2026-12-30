@@ -148,7 +148,7 @@ CANVASES = {
         side_photo("office-night.jpg", 150, 160, 420, 540, 0, 150, 1.8),
         side_photo("office-night.jpg", 846, 160, 420, 540, 606, 150, 1.8),
         net(1416, 825, [(150, 330), (330, 360), (470, 520), (250, 640), (330, 200)], [(0, 1), (1, 2), (2, 3), (1, 3), (1, 4), (4, 0)]),
-        phone("live4.png", 790, 708 - 790 * 410 / 912 / 2, 18),
+        phone("live4z.png", 790, 708 - 790 * 410 / 912 / 2, 18),
     ])),
     # real-time: as on the live site — the live check on its own as the camera card (she appears once), beside the
     # original posture icons and the devices tile (rt_base@2x.png keeps those; only its right part is used)
