@@ -416,13 +416,6 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
         {/* guidance + plan */}
         <Card title="Smart Guidance" icon={Lightbulb}>
           <div className="grid gap-4">
-            {s.aiTips.length > 0 && (
-              <div className="grid gap-2">
-                <span className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">Workplace{!aiReady && <AiStatus />}</span>
-                {!aiReady ? <AiLoading lines={s.aiTips.length} boxed /> :
-                <ul className="grid gap-2 rounded-xl border border-primary/15 bg-gradient-to-br from-primary/[0.08] to-transparent p-3 text-[13.5px]">{s.aiTips.map((t, i) => <li key={t} className="ps-rise flex items-start gap-2.5" style={{ animationDelay: `${i * 260}ms` }}><span className="ps-pop mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-primary/20 text-primary" style={{ animationDelay: `${i * 260 + 120}ms` }} aria-hidden><Check className="h-3 w-3" strokeWidth={3} /></span><span className="flex-1 leading-relaxed text-foreground/85">{t}</span></li>)}</ul>}
-              </div>
-            )}
             <div className="grid gap-2">
               <span className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">Daily habits</span>
               <ul className="grid gap-2.5 text-[13.5px]">{s.habits.map((h) => <li key={h.k} className="flex items-start gap-2.5"><Tile icon={HABIT_ICON[h.k] ?? Check} tone="secondary" /><span className="flex-1 pt-[3px] leading-relaxed"><span className="font-semibold">{h.k}:</span> <span className="text-foreground/75">{h.v}</span></span></li>)}</ul>
@@ -433,6 +426,13 @@ export function PostureSummary({ scenario = "painsharp", onClose }: { scenario?:
               </summary>
               <ul className="-mt-1 grid gap-0 px-3 pb-2 text-[12.5px] leading-[1.45] text-foreground/85">{s.advice.map((a) => <li key={a}>• {a}</li>)}</ul>
             </details>
+            {s.aiTips.length > 0 && (
+              <div className="grid gap-2">
+                <span className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">Workplace{!aiReady && <AiStatus />}</span>
+                {!aiReady ? <AiLoading lines={s.aiTips.length} boxed /> :
+                <ul className="grid gap-2 rounded-xl border border-primary/15 bg-gradient-to-br from-primary/[0.08] to-transparent p-3 text-[13.5px]">{s.aiTips.map((t, i) => <li key={t} className="ps-rise flex items-start gap-2.5" style={{ animationDelay: `${i * 260}ms` }}><span className="ps-pop mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-primary/20 text-primary" style={{ animationDelay: `${i * 260 + 120}ms` }} aria-hidden><Check className="h-3 w-3" strokeWidth={3} /></span><span className="flex-1 leading-relaxed text-foreground/85">{t}</span></li>)}</ul>}
+              </div>
+            )}
             <div className="grid gap-2">
               <span className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">Workout Plan</span>
               {/* plan card: what the plan is, how far today, the one action — all from data, shown at once; only the reason line waits for the AI */}

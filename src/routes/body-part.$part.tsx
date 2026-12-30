@@ -150,14 +150,6 @@ function BodyPartDetail() {
         {/* guidance (same look as the Session Report) */}
         <Card title="Smart Guidance" icon={Lightbulb}>
           <div className="grid gap-4">
-            {d.workplace && (
-              <div className="grid gap-2">
-                <span className="text-xs font-bold text-muted-foreground">Workplace</span>
-                <ul className="grid gap-2 rounded-xl border border-primary/15 bg-gradient-to-br from-primary/[0.08] to-transparent p-3 text-[13.5px]">
-                  {d.workplace.map((t) => <li key={t} className="flex items-start gap-2.5"><span className="mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-primary/20 text-primary" aria-hidden><Check className="h-3 w-3" strokeWidth={3} /></span><span className="flex-1 leading-relaxed text-foreground/85">{t}</span></li>)}
-                </ul>
-              </div>
-            )}
             <div className="grid gap-2">
               <span className="text-xs font-bold text-muted-foreground">Daily habits</span>
               <ul className="grid gap-2.5 text-[13.5px]">{d.habits.map((h) => <li key={h.k} className="flex items-start gap-2.5"><Tile icon={HABIT_ICON[h.k] ?? Check} tone="secondary" /><span className="flex-1 pt-[3px] leading-relaxed"><span className="font-semibold">{h.k}:</span> <span className="text-foreground/75">{h.v}</span></span></li>)}</ul>
@@ -168,6 +160,14 @@ function BodyPartDetail() {
               </summary>
               <ul className="-mt-1 grid gap-0 px-3 pb-2 text-[12.5px] leading-[1.45] text-foreground/85">{d.advice.map((a) => <li key={a}>• {a}</li>)}</ul>
             </details>
+            {d.workplace && (
+              <div className="grid gap-2">
+                <span className="text-xs font-bold text-muted-foreground">Workplace</span>
+                <ul className="grid gap-2 rounded-xl border border-primary/15 bg-gradient-to-br from-primary/[0.08] to-transparent p-3 text-[13.5px]">
+                  {d.workplace.map((t) => <li key={t} className="flex items-start gap-2.5"><span className="mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-primary/20 text-primary" aria-hidden><Check className="h-3 w-3" strokeWidth={3} /></span><span className="flex-1 leading-relaxed text-foreground/85">{t}</span></li>)}
+                </ul>
+              </div>
+            )}
             <p className="text-[11.5px] leading-relaxed text-muted-foreground">For wellness and habit awareness only. See a professional for ongoing pain.</p>
           </div>
         </Card>
