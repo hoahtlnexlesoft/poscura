@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import {
   Activity, ArrowRight, ArrowUp, Building, User, Briefcase, Building2, Camera, ChartColumn, Check, CircleCheck, Dumbbell, Eye, Facebook, FileSearch, FileText, Globe, GraduationCap,
   Instagram, Linkedin, ListChecks, Mail, Menu, Monitor, MonitorSmartphone, Phone, Play, Quote, Send, Shield, Smartphone, Sparkles, Star, TabletSmartphone, Target, TrendingUp, Users, X, Zap,
@@ -435,12 +435,13 @@ function Contact() {
                [Mail, [[CONTACT.email, "mailto:" + CONTACT.email]], "#8b5cf6"]] as [typeof Globe, string[][], string][]).map(([Icon, links, tone]) => (
               <li key={links[0][0]} className="flex items-center gap-4 rounded-[14px] bg-white/[0.03] px-3.5 py-3 transition hover:bg-white/[0.06]">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] text-white" style={{ background: `linear-gradient(145deg, ${tone}, color-mix(in oklab, ${tone} 55%, #0b0f1a))`, boxShadow: `inset 0 1px 0 rgba(255,255,255,0.25), 0 8px 18px -10px ${tone}` }}><Icon className="h-4 w-4" strokeWidth={2} /></span>
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1 max-[699px]:gap-x-1.5">
                   {links.map(([label, href], i) => (
-                    <a key={label} href={href} className={cn("group inline-flex w-fit min-w-0 items-center gap-1.5 text-[17px] font-semibold tracking-[-0.01em] text-white/90 transition hover:text-white", i > 0 && "")}>
+                    <Fragment key={label}>{i > 0 && <span aria-hidden className="text-[17px] font-medium text-white/30 max-[699px]:text-[14px]">/</span>}
+                    <a href={href} className="group relative inline-flex w-fit min-w-0 items-center text-[17px] font-semibold tracking-[-0.01em] text-white/90 transition hover:text-white max-[699px]:text-[14px]">
                       <span className="truncate">{label}</span>
-                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 -translate-x-1 opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100" style={{ color: tone }} />
-                    </a>
+                      <ArrowUpRight className="pointer-events-none absolute -right-5 top-1/2 h-3.5 w-3.5 -translate-x-1 -translate-y-1/2 opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100" style={{ color: tone }} />
+                    </a></Fragment>
                   ))}
                 </div>
               </li>
