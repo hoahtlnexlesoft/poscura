@@ -299,7 +299,7 @@ export function SiteHome({ section }: { section?: string }) {
       </section>
 
       {/* download: the title over the starry banner, then one dark glass card per kind of device (a soft blue glow for mobile,
-          amber for desktop, hairline tinted edge), each with its words and dark store badges on the left and the app itself bleeding off the
+          amber for desktop, no border), each with its words and dark store badges on the left and the app itself bleeding off the
           card's lower right corner — a phone running a live check, a desktop window with the report. No borders */}
       <section className="relative mt-28 overflow-hidden py-20 max-[699px]:py-14">
         <div aria-hidden className="absolute inset-0 bg-cover bg-center opacity-70 [mask-image:linear-gradient(180deg,transparent,black_18%,black_82%,transparent)]" style={{ backgroundImage: `url(${bannerImg})` }} />
@@ -315,8 +315,8 @@ export function SiteHome({ section }: { section?: string }) {
               { ...DOWNLOAD.desktop, I: MonitorSmartphone, bg: "#f5a524", glow: "#f5a524",
                 art: <img src={dlDesk} alt="" className="absolute -bottom-[22%] -right-[10%] w-[50%] min-w-[220px] -rotate-[4deg] rounded-[12px] opacity-90 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9),0_0_0_5px_rgba(10,14,24,0.95)] transition duration-500 group-hover:-translate-y-2 max-[699px]:-bottom-[10%] max-[699px]:w-[70%]" />,
                 btns: [<StoreBtn key="m" mark={<AppleMark className="h-6 w-6" />} small="Download for" big="Mac OS" />, <StoreBtn key="w" mark={<WinMark className="h-6 w-6" />} small="Download for" big="Windows" />] }].map((d) => (
-              <div key={d.title} className="group relative isolate min-h-[250px] overflow-hidden rounded-[22px] bg-[#0d1322]/85 p-7 shadow-[0_30px_70px_-40px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md max-[699px]:min-h-[420px] max-[699px]:p-6"
-                style={{ boxShadow: `inset 0 0 0 1px ${d.bg}33, inset 0 1px 0 rgba(255,255,255,0.06), 0 30px 70px -40px rgba(0,0,0,0.9)` }}>
+              <div key={d.title} className="group relative isolate min-h-[250px] overflow-hidden rounded-[22px] bg-[#0d1322]/85 p-7 backdrop-blur-md max-[699px]:min-h-[420px] max-[699px]:p-6"
+                style={{ boxShadow: "0 30px 70px -40px rgba(0,0,0,0.9)" }}>
                 <div aria-hidden className="pointer-events-none absolute -left-20 -top-28 -z-10 h-64 w-64 rounded-full opacity-[0.22] blur-3xl" style={{ background: d.glow }} />
                 <div aria-hidden className="pointer-events-none absolute -bottom-24 right-0 -z-10 h-56 w-56 rounded-full opacity-[0.12] blur-3xl" style={{ background: d.glow }} />
                 {d.art}
