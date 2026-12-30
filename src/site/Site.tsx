@@ -19,6 +19,9 @@ import communityImg from "@/assets/site/community-support.webp";
 import demoMp4 from "@/assets/site/poscura-demo.mp4";
 import demoPoster from "@/assets/site/poscura-demo-poster.jpg";
 import bannerImg from "@/assets/site/download-banner.jpg";
+import dlPhone from "@/assets/site/dl-phone.webp";
+import dlDesk from "@/assets/site/dl-desk.webp";
+import devicesImg from "@/assets/site/devices.webp";
 import { ABOUT, CONTACT, DOWNLOAD, FOOTER, HERO, TRIAL, NAV, OUTCOMES, PRICING, PROBLEM, START, STEPS, STORY, TESTIMONIALS, WHY, type LegalDoc, type Plan } from "./content";
 
 /* poscura.ca rebuilt in the app's "calm premium" style: tonal surfaces, hairline borders, one blue accent,
@@ -87,11 +90,11 @@ const WinMark = (p: { className?: string }) => <svg viewBox="0 0 24 24" {...p}><
 const XMark = (p: { className?: string }) => <svg viewBox="0 0 24 24" fill="currentColor" {...p}><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77L17.75 3Zm-1.08 16.2h1.7L7.4 4.73H5.58l11.09 14.47Z" /></svg>;
 
 function StoreBtn({ mark, small, big }: { mark: ReactNode; small: string; big: string }) {
-  /* a store badge as the stores draw them: black, hairline border, white words */
+  /* a white store badge: solid, soft shadow, no border */
   return (
-    <button type="button" className="group/b inline-flex h-[52px] w-full items-center gap-3 rounded-xl border border-white/[0.14] bg-black/70 px-4 text-left text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition hover:-translate-y-0.5 hover:border-white/30 hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
+    <button type="button" className="inline-flex h-[52px] items-center gap-3 rounded-[14px] bg-white px-5 text-left text-[#0b0f1a] shadow-[0_10px_24px_-12px_rgba(0,0,0,0.7)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-14px_rgba(0,0,0,0.8)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
       <span className="grid h-6 w-6 shrink-0 place-items-center">{mark}</span>
-      <span className="leading-tight"><span className="block text-[10.5px] text-white/60">{small}</span><span className="block text-[16px] font-semibold tracking-[-0.01em]">{big}</span></span>
+      <span className="leading-tight"><span className="block text-[10px] font-medium text-[#64748b]">{small}</span><span className="block text-[15px] font-bold tracking-[-0.01em]">{big}</span></span>
     </button>
   );
 }
@@ -295,34 +298,35 @@ export function SiteHome({ section }: { section?: string }) {
         </div>
       </section>
 
-      {/* download banner: the words on the left, one glass card per kind of device on the right, each tinted by its own
-          light (blue for mobile, amber for desktop) and carrying the store badges in a row */}
-      <section className={cn(wrap, "pt-28")}>
-        <div className="relative overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#070b14]">
-          <div aria-hidden className="absolute inset-0 bg-cover bg-center opacity-90" style={{ backgroundImage: `url(${bannerImg})` }} />
-          <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-[#070b14]/95 via-[#070b14]/55 to-[#070b14]/10" />
-          <div aria-hidden className="absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
-          <div className="relative grid grid-cols-[minmax(0,1fr)_minmax(0,1.55fr)] items-center gap-12 p-14 max-[1099px]:grid-cols-1 max-[1099px]:gap-10 max-[699px]:p-6">
-            <div>
-              <h2 className="text-[40px] font-bold leading-[1.15] tracking-[-0.02em] max-[699px]:text-[30px]">{DOWNLOAD.title}</h2>
-              <p className="mt-5 max-w-[440px] text-[17px] leading-[1.65] text-white/70">{DOWNLOAD.sub}</p>
-            </div>
-            <div className="grid grid-cols-2 gap-5 max-[699px]:grid-cols-1">
-              {[{ ...DOWNLOAD.mobile, I: TabletSmartphone, tint: "#3b9cff", btns: [<StoreBtn key="a" mark={<AppleMark className="h-6 w-6" />} small="Download on the" big="App Store" />, <StoreBtn key="g" mark={<PlayMark className="h-6 w-6" />} small="GET IT ON" big="Google Play" />] },
-                { ...DOWNLOAD.desktop, I: MonitorSmartphone, tint: "#f5a524", btns: [<StoreBtn key="m" mark={<AppleMark className="h-6 w-6" />} small="Download for" big="Mac OS" />, <StoreBtn key="w" mark={<WinMark className="h-6 w-6" />} small="Download for" big="Windows" />] }].map((d) => (
-                <div key={d.title} className="group relative flex flex-col overflow-hidden rounded-[22px] border border-white/[0.10] bg-white/[0.04] p-7 backdrop-blur-xl transition hover:border-white/[0.18]"
-                  style={{ boxShadow: `inset 0 1px 0 rgba(255,255,255,0.06), 0 30px 60px -30px rgba(0,0,0,0.8)` }}>
-                  <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full blur-3xl transition-opacity group-hover:opacity-100" style={{ background: d.tint, opacity: 0.3 }} />
-                  <d.I aria-hidden className="pointer-events-none absolute -bottom-6 -right-6 h-36 w-36 text-white/[0.04]" strokeWidth={1} />
-                  <span className="relative grid h-12 w-12 place-items-center rounded-2xl text-white" style={{ background: `linear-gradient(135deg, ${d.tint}, color-mix(in oklab, ${d.tint} 55%, #0b0f1a))`, boxShadow: `0 12px 26px -12px ${d.tint}` }}>
-                    <d.I className="h-6 w-6" strokeWidth={1.8} />
-                  </span>
-                  <h3 className="relative mt-5 text-[22px] font-bold tracking-[-0.01em]">{d.title}</h3>
-                  <p className="relative mt-2 flex-1 text-[15px] leading-[1.6] text-white/65">{d.body}</p>
-                  <div className="relative mt-6 grid gap-2.5">{d.btns}</div>
+      {/* download: the title over the starry banner, then one deep-coloured card per kind of device (blue for mobile,
+          amber for desktop), each with its words and store badges on the left and the app itself bleeding off the
+          card's lower right corner — a phone running a live check, a desktop window with the report. No borders */}
+      <section className="relative mt-28 overflow-hidden py-20 max-[699px]:py-14">
+        <div aria-hidden className="absolute inset-0 bg-cover bg-center opacity-70 [mask-image:linear-gradient(180deg,transparent,black_18%,black_82%,transparent)]" style={{ backgroundImage: `url(${bannerImg})` }} />
+        <div className={cn(wrap, "relative")}>
+          <div className="mx-auto max-w-[780px] text-center">
+            <h2 className="text-[44px] font-bold leading-[1.12] tracking-[-0.025em] max-[699px]:text-[30px]">{DOWNLOAD.title}</h2>
+            <p className="mx-auto mt-5 max-w-[620px] text-[17px] leading-[1.65] text-white/70">{DOWNLOAD.sub}</p>
+          </div>
+          <div className="mt-12 grid grid-cols-2 gap-6 max-[999px]:grid-cols-1">
+            {[{ ...DOWNLOAD.mobile, I: TabletSmartphone, bg: "linear-gradient(135deg,#1a63d6 0%,#0d2f73 48%,#081430 100%)", glow: "#5fb0ff",
+                art: <img src={dlPhone} alt="" className="absolute -bottom-[38%] right-[7%] w-[34%] min-w-[150px] rotate-[8deg] rounded-[26px] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9),0_0_0_6px_rgba(10,14,24,0.9)] transition duration-500 group-hover:-translate-y-2 max-[699px]:-bottom-[24%] max-[699px]:right-[6%] max-[699px]:w-[48%]" />,
+                btns: [<StoreBtn key="a" mark={<AppleMark className="h-6 w-6" />} small="Download on the" big="App Store" />, <StoreBtn key="g" mark={<PlayMark className="h-6 w-6" />} small="GET IT ON" big="Google Play" />] },
+              { ...DOWNLOAD.desktop, I: MonitorSmartphone, bg: "linear-gradient(135deg,#d98a1c 0%,#7a3f0c 48%,#2a1406 100%)", glow: "#ffc061",
+                art: <img src={dlDesk} alt="" className="absolute -bottom-[22%] -right-[14%] w-[66%] min-w-[260px] -rotate-[4deg] rounded-[14px] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9),0_0_0_6px_rgba(10,14,24,0.9)] transition duration-500 group-hover:-translate-y-2 max-[699px]:-bottom-[4%] max-[699px]:w-[90%]" />,
+                btns: [<StoreBtn key="m" mark={<AppleMark className="h-6 w-6" />} small="Download for" big="Mac OS" />, <StoreBtn key="w" mark={<WinMark className="h-6 w-6" />} small="Download for" big="Windows" />] }].map((d) => (
+              <div key={d.title} className="group relative isolate min-h-[380px] overflow-hidden rounded-[28px] p-10 shadow-[0_40px_80px_-40px_rgba(0,0,0,0.9)] max-[699px]:min-h-[620px] max-[699px]:p-7" style={{ background: d.bg }}>
+                <div aria-hidden className="pointer-events-none absolute -left-24 -top-24 -z-10 h-72 w-72 rounded-full opacity-40 blur-3xl" style={{ background: d.glow }} />
+                <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-[0.07] [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:18px_18px] [mask-image:linear-gradient(120deg,black,transparent_60%)]" />
+                {d.art}
+                <div className="relative max-w-[56%] max-[699px]:max-w-none">
+                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/15 text-white backdrop-blur-md"><d.I className="h-6 w-6" strokeWidth={1.8} /></span>
+                  <h3 className="mt-6 text-[28px] font-bold tracking-[-0.02em]">{d.title}</h3>
+                  <p className="mt-3 text-[16px] leading-[1.6] text-white/80">{d.body}</p>
+                  <div className="mt-8 grid w-[196px] gap-3 [&>button]:w-full">{d.btns}</div>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
