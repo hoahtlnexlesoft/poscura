@@ -18,7 +18,7 @@ const SHOTS: Record<Shot, { src: string; tragus: Pt; c7: Pt; midhip: Pt; ls: Pt;
   good: { src: photoGood, tragus: { x: 884, y: 981 }, c7: { x: 801, y: 1188 }, midhip: { x: 822, y: 1935 }, ls: { x: 615, y: 1376 }, rs: { x: 989, y: 1261 } }, // sitting back, settled
   tilt: { src: photoTilt, tragus: { x: 620, y: 945 }, c7: { x: 700, y: 1096 }, midhip: { x: 781, y: 1935 }, ls: { x: 449, y: 1292 }, rs: { x: 912, y: 1230 } }, // head tilted to her left, neck bent forward
   rounded: { src: photoRounded, tragus: { x: 729, y: 946 }, c7: { x: 774, y: 1119 }, midhip: { x: 656, y: 1935 }, ls: { x: 479, y: 1315 }, rs: { x: 981, y: 1277 } }, // shoulders rolled forward
-  shoulder: { src: photoShoulder, tragus: { x: 859, y: 1071 }, c7: { x: 884, y: 1243 }, midhip: { x: 822, y: 1935 }, ls: { x: 960, y: 1359 }, rs: { x: 702, y: 1415 } }, // left shoulder riding higher
+  shoulder: { src: photoShoulder, tragus: { x: 859, y: 1071 }, c7: { x: 884, y: 1243 }, midhip: { x: 822, y: 1935 }, ls: { x: 702, y: 1415 }, rs: { x: 960, y: 1359 } }, // right shoulder riding higher (mirrored view: LS on the left, like the real app)
   lean: { src: photoLean, tragus: { x: 546, y: 953 }, c7: { x: 580, y: 1167 }, midhip: { x: 760, y: 1768 }, ls: { x: 345, y: 1340 }, rs: { x: 815, y: 1105 } }, // whole torso leaning to her left, elbow on the armrest
 };
 const shotFor = (key: string): Shot => (key === "tilt" || key === "rounded" || key === "shoulder" || key === "lean" ? key : "good");
@@ -87,8 +87,8 @@ const PHASES: Phase[] = [
   {
     key: "shoulder", level: "poor", flags: ["shoulders"], score: 56, ms: 6000,
     pose: { lean: 5, neck: 13, shrug: 32 },
-    banner: { tone: "bad", kicker: "Shoulders & Upper Back · Left shoulder higher 32°", title: "Drop the high shoulder, keep both level." },
-    status: { word: "Poor", note: "Left shoulder higher 32°" },
+    banner: { tone: "bad", kicker: "Shoulders & Upper Back · Right shoulder higher 32°", title: "Drop the high shoulder, keep both level." },
+    status: { word: "Poor", note: "Right shoulder higher 32°" },
   },
   { key: "fixed-3", level: "good", score: 79, ms: 3500, pose: { lean: 5, neck: 13, shrug: 0 }, banner: BETTER, status: GOOD },
   {
@@ -362,8 +362,8 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, stil
             out.push(<g key="sh"><line x1={S.ls.x} y1={S.ls.y} x2={S.rs.x} y2={S.rs.y} stroke={c} strokeWidth={5 * u} strokeLinecap="round" />
               {phase.key === "rounded"
                 ? <>{deg(S.ls.x + 4 * u, S.ls.y + 96 * u, shoulderDeg, c, "end")}{dot(S.ls, c, "LS", "l")}{dot(S.rs, c, "RS", "l")}</>
-                : <>{S.rs.x < S.ls.x
-                  ? <>{deg(S.rs.x - 30 * u, S.rs.y + 4 * u, shoulderDeg, c, "end")}{dot(S.ls, c, "LS")}{dot(S.rs, c, "RS")}</>
+                : <>{S.ls.y > S.rs.y
+                  ? <>{deg(S.ls.x - 30 * u, S.ls.y + 4 * u, shoulderDeg, c, "end")}{dot(S.ls, c, "LS")}{dot(S.rs, c, "RS")}</>
                   : <>{deg(S.rs.x + 30 * u, S.rs.y + 4 * u, shoulderDeg, c)}{dot(S.ls, c, "LS")}{dot(S.rs, c, "RS", "l")}</>}</>}</g>);
           }
           return out;
