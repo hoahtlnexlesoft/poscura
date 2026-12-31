@@ -16,9 +16,9 @@ type Pt = { x: number; y: number };
 // keypoints the real app draws (PW × PH photo space): Tragus (ear), C7 (base of the neck), Mid hip, LS / RS (shoulders)
 const SHOTS: Record<Shot, { src: string; tragus: Pt; c7: Pt; midhip: Pt; ls: Pt; rs: Pt }> = {
   good: { src: photoGood, tragus: { x: 884, y: 981 }, c7: { x: 801, y: 1188 }, midhip: { x: 822, y: 1935 }, ls: { x: 615, y: 1376 }, rs: { x: 989, y: 1261 } }, // sitting back, settled
-  tilt: { src: photoTilt, tragus: { x: 615, y: 939 }, c7: { x: 667, y: 1116 }, midhip: { x: 781, y: 1935 }, ls: { x: 408, y: 1292 }, rs: { x: 822, y: 1084 } }, // head tilted to her left, neck bent forward
-  rounded: { src: photoRounded, tragus: { x: 735, y: 888 }, c7: { x: 636, y: 1137 }, midhip: { x: 656, y: 1935 }, ls: { x: 449, y: 1282 }, rs: { x: 995, y: 1242 } }, // shoulders rolled forward
-  shoulder: { src: photoShoulder, tragus: { x: 884, y: 981 }, c7: { x: 801, y: 1188 }, midhip: { x: 822, y: 1935 }, ls: { x: 975, y: 1268 }, rs: { x: 615, y: 1376 } }, // left shoulder riding higher
+  tilt: { src: photoTilt, tragus: { x: 620, y: 945 }, c7: { x: 700, y: 1096 }, midhip: { x: 781, y: 1935 }, ls: { x: 449, y: 1292 }, rs: { x: 912, y: 1230 } }, // head tilted to her left, neck bent forward
+  rounded: { src: photoRounded, tragus: { x: 729, y: 946 }, c7: { x: 774, y: 1119 }, midhip: { x: 656, y: 1935 }, ls: { x: 479, y: 1315 }, rs: { x: 981, y: 1277 } }, // shoulders rolled forward
+  shoulder: { src: photoShoulder, tragus: { x: 859, y: 1071 }, c7: { x: 884, y: 1243 }, midhip: { x: 822, y: 1935 }, ls: { x: 960, y: 1359 }, rs: { x: 702, y: 1415 } }, // left shoulder riding higher
   lean: { src: photoLean, tragus: { x: 546, y: 953 }, c7: { x: 580, y: 1167 }, midhip: { x: 760, y: 1768 }, ls: { x: 345, y: 1340 }, rs: { x: 815, y: 1105 } }, // whole torso leaning to her left, elbow on the armrest
 };
 const shotFor = (key: string): Shot => (key === "tilt" || key === "rounded" || key === "shoulder" || key === "lean" ? key : "good");
