@@ -18,7 +18,7 @@ const SHOTS: Record<Shot, { src: string; tragus: Pt; c7: Pt; midhip: Pt; ls: Pt;
   good: { src: photoGood, tragus: { x: 884, y: 981 }, c7: { x: 801, y: 1188 }, midhip: { x: 822, y: 1935 }, ls: { x: 615, y: 1376 }, rs: { x: 989, y: 1261 } }, // sitting back, settled
   tilt: { src: photoTilt, tragus: { x: 615, y: 939 }, c7: { x: 667, y: 1116 }, midhip: { x: 781, y: 1935 }, ls: { x: 408, y: 1292 }, rs: { x: 822, y: 1084 } }, // head tilted to her left, neck bent forward
   rounded: { src: photoRounded, tragus: { x: 735, y: 888 }, c7: { x: 636, y: 1137 }, midhip: { x: 656, y: 1935 }, ls: { x: 449, y: 1282 }, rs: { x: 995, y: 1242 } }, // shoulders rolled forward
-  shoulder: { src: photoShoulder, tragus: { x: 416, y: 981 }, c7: { x: 499, y: 1188 }, midhip: { x: 478, y: 1935 }, ls: { x: 365, y: 1268 }, rs: { x: 685, y: 1376 } }, // left shoulder riding higher (photo mirrored like the app's selfie view)
+  shoulder: { src: photoShoulder, tragus: { x: 884, y: 981 }, c7: { x: 801, y: 1188 }, midhip: { x: 822, y: 1935 }, ls: { x: 975, y: 1268 }, rs: { x: 615, y: 1376 } }, // left shoulder riding higher
   lean: { src: photoLean, tragus: { x: 546, y: 953 }, c7: { x: 580, y: 1167 }, midhip: { x: 760, y: 1768 }, ls: { x: 345, y: 1340 }, rs: { x: 815, y: 1105 } }, // whole torso leaning to her left, elbow on the armrest
 };
 const shotFor = (key: string): Shot => (key === "tilt" || key === "rounded" || key === "shoulder" || key === "lean" ? key : "good");
@@ -29,7 +29,7 @@ const PW = 1300, PH = 2310;
 const HEAD_TOP: Record<Shot, number> = { good: 826, tilt: 721, rounded: 711, shoulder: 826, lean: 760 };
 const MEDIA_HEAD_Y = 545;
 // the shots are centred on the person, so each is nudged right to sit in the middle of the tall crop
-const DX: Record<Shot, number> = { good: -50, tilt: 0, rounded: 0, shoulder: 150, lean: 120 };
+const DX: Record<Shot, number> = { good: -50, tilt: 0, rounded: 0, shoulder: -50, lean: 120 };
 // Dashboard pane: where the top of the head sits (px from the top of the frame) — lower when the coaching card is taller or the Tragus label sits above the ear
 const HEAD_AT: Record<Shot, number> = { good: 64, tilt: 84, rounded: 70, shoulder: 70, lean: 70 }; // px below the frame's top edge (just under the coaching card)
 const VB_TALL = "207 345 1040 1849", VB_WIDE = "-138 442 1438 1079", VB_MEDIA = "110 318 1209 967", VB_BACKDROP = `0 0 ${PW} ${PH}`;
@@ -362,7 +362,9 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, stil
             out.push(<g key="sh"><line x1={S.ls.x} y1={S.ls.y} x2={S.rs.x} y2={S.rs.y} stroke={c} strokeWidth={5 * u} strokeLinecap="round" />
               {phase.key === "rounded"
                 ? <>{deg(S.ls.x + 4 * u, S.ls.y + 96 * u, shoulderDeg, c, "end")}{dot(S.ls, c, "LS", "l")}{dot(S.rs, c, "RS", "l")}</>
-                : <>{deg(S.rs.x + 30 * u, S.rs.y + 4 * u, shoulderDeg, c)}{dot(S.ls, c, "LS")}{dot(S.rs, c, "RS", "l")}</>}</g>);
+                : <>{S.rs.x < S.ls.x
+                  ? <>{deg(S.rs.x - 30 * u, S.rs.y + 4 * u, shoulderDeg, c, "end")}{dot(S.ls, c, "LS")}{dot(S.rs, c, "RS")}</>
+                  : <>{deg(S.rs.x + 30 * u, S.rs.y + 4 * u, shoulderDeg, c)}{dot(S.ls, c, "LS")}{dot(S.rs, c, "RS", "l")}</>}</>}</g>);
           }
           return out;
         })()}
