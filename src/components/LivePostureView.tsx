@@ -3,32 +3,35 @@ import { cloneElement, useEffect, useId, useMemo, useRef, useState } from "react
 import { AlertTriangle, Check, CheckCircle2, Clock, Eye, Square } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useFitFrame } from "@/hooks/useFitFrame";
-import photoGood from "@/assets/posture-good.jpg";
-import photoLean from "@/assets/posture-lean.jpg";
-import photoHead from "@/assets/posture-head.jpg";
-import photoShrug from "@/assets/posture-shoulder-left.jpg";
+import photoGood from "@/assets/live-good.jpg";
+import photoTilt from "@/assets/live-tilt.jpg";
+import photoRounded from "@/assets/live-rounded.jpg";
+import photoShoulder from "@/assets/live-shoulder.jpg";
+import photoLean from "@/assets/live-lean.jpg";
 
 /* ---------- real-person photos (941 × 1672, 9:16), one per posture, with the measured points on each ---------- */
-type Shot = "good" | "lean" | "head" | "shrug";
+// one woman at a night desk, seen from the desk camera and mirrored like the real app's selfie view (her left side on the left)
+type Shot = "good" | "tilt" | "rounded" | "shoulder" | "lean";
 type Pt = { x: number; y: number };
-// keypoints the real app draws (PW × PH photo space; the client's four night photos of one woman): Tragus (ear), C7 (base of the neck), Mid hip, LS / RS (shoulders)
+// keypoints the real app draws (PW × PH photo space): Tragus (ear), C7 (base of the neck), Mid hip, LS / RS (shoulders)
 const SHOTS: Record<Shot, { src: string; tragus: Pt; c7: Pt; midhip: Pt; ls: Pt; rs: Pt }> = {
-  good: { src: photoGood, tragus: { x: 760, y: 725 }, c7: { x: 822, y: 870 }, midhip: { x: 822, y: 1437 }, ls: { x: 787, y: 939 }, rs: { x: 863, y: 919 } }, // upright
-  lean: { src: photoLean, tragus: { x: 553, y: 877 }, c7: { x: 663, y: 939 }, midhip: { x: 898, y: 1423 }, ls: { x: 677, y: 1015 }, rs: { x: 753, y: 988 } }, // leaning in, head forward
-  head: { src: photoHead, tragus: { x: 622, y: 822 }, c7: { x: 725, y: 891 }, midhip: { x: 843, y: 1423 }, ls: { x: 698, y: 967 }, rs: { x: 774, y: 939 } }, // head forward
-  shrug: { src: photoShrug, tragus: { x: 520, y: 745 }, c7: { x: 650, y: 1000 }, midhip: { x: 650, y: 1800 }, ls: { x: 282, y: 1025 }, rs: { x: 930, y: 1119 } }, // seen from the front, mirrored like the selfie camera: LS on the left, riding higher
+  good: { src: photoGood, tragus: { x: 760, y: 830 }, c7: { x: 690, y: 1085 }, midhip: { x: 690, y: 1720 }, ls: { x: 420, y: 1075 }, rs: { x: 960, y: 1060 } }, // upright
+  tilt: { src: photoTilt, tragus: { x: 684, y: 836 }, c7: { x: 712, y: 1088 }, midhip: { x: 732, y: 1727 }, ls: { x: 345, y: 1105 }, rs: { x: 1008, y: 1064 } }, // head tilted to her left, neck bent forward
+  rounded: { src: photoRounded, tragus: { x: 760, y: 790 }, c7: { x: 698, y: 1064 }, midhip: { x: 732, y: 1720 }, ls: { x: 414, y: 1105 }, rs: { x: 981, y: 1078 } }, // shoulders rolled forward
+  shoulder: { src: photoShoulder, tragus: { x: 520, y: 745 }, c7: { x: 650, y: 1000 }, midhip: { x: 650, y: 1800 }, ls: { x: 282, y: 1025 }, rs: { x: 930, y: 1119 } }, // left shoulder riding higher
+  lean: { src: photoLean, tragus: { x: 622, y: 815 }, c7: { x: 548, y: 1095 }, midhip: { x: 739, y: 1720 }, ls: { x: 290, y: 1060 }, rs: { x: 860, y: 1030 } }, // leaning to her left
 };
-const shotFor = (key: string): Shot => (key === "shoulders" ? "shrug" : key === "lean" || key === "lean-head" ? "lean" : key === "head" ? "head" : "good");
+const shotFor = (key: string): Shot => (key === "tilt" || key === "rounded" || key === "shoulder" || key === "lean" ? key : "good");
 // photo space: the 941 × 1672 photos drawn at PW × PH
 const PW = 1300, PH = 2310;
 // framing in photo units: 9:16 around the person (head to feet; a shorter frame keeps the top, so the head stays near the coaching card); 4:3 for the open foldable (head to seat, pulled back on the left for the coaching card); 5:4 card header (first login): head and shoulders
 // card header (media): each photo is shifted so the top of the head sits just under the coaching card, whatever the pose
-const HEAD_TOP: Record<Shot, number> = { good: 566, lean: 711, head: 663, shrug: 514 };
+const HEAD_TOP: Record<Shot, number> = { good: 546, tilt: 594, rounded: 580, shoulder: 514, lean: 580 };
 const MEDIA_HEAD_Y = 545;
-// the front-view shot is centred on the person, so it is nudged right to sit in the middle of the tall crop
-const DX: Record<Shot, number> = { good: 0, lean: 0, head: 0, shrug: 70 };
+// the shots are centred on the person, so each is nudged right to sit in the middle of the tall crop
+const DX: Record<Shot, number> = { good: 70, tilt: 60, rounded: 70, shoulder: 70, lean: 100 };
 // Dashboard pane: where the top of the head sits (px from the top of the frame) — lower when the coaching card is taller or the Tragus label sits above the ear
-const HEAD_AT: Record<Shot, number> = { good: 64, shrug: 70, head: 92, lean: 114 }; // px below the frame's top edge (just under the coaching card)
+const HEAD_AT: Record<Shot, number> = { good: 64, tilt: 84, rounded: 70, shoulder: 70, lean: 70 }; // px below the frame's top edge (just under the coaching card)
 const VB_TALL = "207 345 1040 1849", VB_WIDE = "-138 442 1438 1079", VB_MEDIA = "110 318 1209 967", VB_BACKDROP = `0 0 ${PW} ${PH}`;
 
 /* ------------------------------------------------------------------------
@@ -64,39 +67,38 @@ interface Phase {
 const GOOD = { word: "Good", note: "Keep it up." };
 const BETTER = { tone: "ok" as const, title: "Better. Keep it there." };
 
-const ALL_PHASES: Phase[] = [
-  { key: "good", level: "good", score: 82, ms: 6000, pose: { lean: 4, neck: 12, shrug: 0 }, status: GOOD },
+// the real app's alerts, word for word (joint → instruction from the client's table)
+const PHASES: Phase[] = [
+  { key: "good", level: "good", score: 82, ms: 5000, pose: { lean: 4, neck: 12, shrug: 0 }, status: GOOD },
   {
-    key: "shoulders", level: "adjust", flags: ["shoulders"], score: 70, ms: 6000,
-    pose: { lean: 7, neck: 15, shrug: 12 },
-    banner: { tone: "warn", kicker: "Shoulders & Upper Back · Left shoulder higher 14°", title: "Drop the high shoulder, keep both level." },
-    status: { word: "Adjust", note: "Left shoulder higher 14°" },
+    key: "tilt", level: "adjust", flags: ["neck"], score: 68, ms: 6000,
+    pose: { lean: 4, neck: 29, shrug: 0 },
+    banner: { tone: "warn", kicker: "Head & Neck · Head tilted left 32°", title: "Level your head, ears over shoulders.", more: "+1 more: Neck bent forward 25°" },
+    status: { word: "Adjust", note: "2 areas · Head tilted left 32°, Neck bent forward 25°" },
   },
-  { key: "fixed-1", level: "good", score: 78, ms: 4000, pose: { lean: 5, neck: 13, shrug: 0 }, banner: BETTER, status: GOOD },
+  { key: "fixed-1", level: "good", score: 78, ms: 3500, pose: { lean: 5, neck: 13, shrug: 0 }, banner: BETTER, status: GOOD },
   {
-    key: "lean", level: "poor", flags: ["torso"], score: 54, ms: 6500,
-    pose: { lean: 20, neck: 32, shrug: 2 },
-    banner: { tone: "bad", kicker: "Spine & Torso · Leaning right 20°", title: "Sit centered, weight on both hips." },
-    status: { word: "Poor", note: "Leaning right 20°" },
+    key: "rounded", level: "adjust", flags: ["shoulders"], score: 66, ms: 6000,
+    pose: { lean: 6, neck: 14, shrug: 37 },
+    banner: { tone: "warn", kicker: "Shoulders & Upper Back · Shoulders rounded forward 37°", title: "Roll your shoulders back and down." },
+    status: { word: "Adjust", note: "Shoulders rounded forward 37°" },
   },
-  { key: "fixed-2", level: "good", score: 77, ms: 4000, pose: { lean: 5, neck: 13, shrug: 0 }, banner: BETTER, status: GOOD },
+  { key: "fixed-2", level: "good", score: 77, ms: 3500, pose: { lean: 5, neck: 13, shrug: 0 }, banner: BETTER, status: GOOD },
   {
-    key: "lean-head", level: "poor", flags: ["torso", "neck"], score: 48, ms: 6500,
-    pose: { lean: 18, neck: 34, shrug: 2 },
-    banner: { tone: "bad", kicker: "Spine & Torso · Leaning right 18°", title: "Sit centered, weight on both hips.", more: "+1 more: Head forward 16°" },
-    status: { word: "Poor", note: "2 areas · Leaning right 18°, Head forward 16°" },
+    key: "shoulder", level: "poor", flags: ["shoulders"], score: 56, ms: 6000,
+    pose: { lean: 5, neck: 13, shrug: 32 },
+    banner: { tone: "bad", kicker: "Shoulders & Upper Back · Left shoulder higher 32°", title: "Drop the high shoulder, keep both level." },
+    status: { word: "Poor", note: "Left shoulder higher 32°" },
   },
+  { key: "fixed-3", level: "good", score: 79, ms: 3500, pose: { lean: 5, neck: 13, shrug: 0 }, banner: BETTER, status: GOOD },
   {
-    key: "head", level: "poor", flags: ["neck"], score: 62, ms: 6000,
-    pose: { lean: 6, neck: 26, shrug: 0 },
-    banner: { tone: "bad", kicker: "Head & Neck · Head forward 20°", title: "Look straight at the screen, not down." },
-    status: { word: "Poor", note: "Head forward 20°" },
+    key: "lean", level: "adjust", flags: ["torso"], score: 64, ms: 6000,
+    pose: { lean: 15, neck: 27, shrug: 0 },
+    banner: { tone: "warn", kicker: "Spine & Torso · Leaning left 15°", title: "Sit centered, weight on both hips." },
+    status: { word: "Adjust", note: "Leaning left 15°" },
   },
-  { key: "fixed-3", level: "good", score: 79, ms: 4000, pose: { lean: 5, neck: 13, shrug: 0 }, banner: BETTER, status: GOOD },
+  { key: "fixed-4", level: "good", score: 80, ms: 3500, pose: { lean: 5, neck: 13, shrug: 0 }, banner: BETTER, status: GOOD },
 ];
-// the client's night photos: upright, leaning in with the head forward, head forward (shoulders raised is left out)
-const PHASES = ALL_PHASES.filter((p) => ["good", "lean-head", "fixed-2", "head", "fixed-3"].includes(p.key));
-
 
 const LEVEL_TEXT: Record<Level, string> = { good: "text-success", adjust: "text-warning", poor: "text-destructive" };
 
@@ -278,7 +280,7 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, stil
   const neckDeg = Math.round(phase.flags?.includes("neck") ? phase.pose.neck - phase.pose.lean : pose.neck - pose.lean); // head forward, measured against the torso
 
   const flagged = (a: Area) => !!phase.flags?.includes(a);
-  const shoulderDeg = flagged("shoulders") ? 14 : Math.max(0, Math.round(pose.shrug));
+  const shoulderDeg = flagged("shoulders") ? phase.pose.shrug : Math.max(0, Math.round(pose.shrug));
   const flagKey = (phase.flags ?? []).join(",");
   useEffect(() => {
     onReading?.({ neck: neckDeg, shoulders: shoulderDeg, torso: torsoDeg, level: phase.level, flags: phase.flags ?? [] });
@@ -358,7 +360,9 @@ export function LivePostureView({ timeLeft, onEnd, onReading, frame, media, stil
             const c = lineColor("shoulders");
             // like the real app: LS – RS line, angle beside the lower shoulder
             out.push(<g key="sh"><line x1={S.ls.x} y1={S.ls.y} x2={S.rs.x} y2={S.rs.y} stroke={c} strokeWidth={5 * u} strokeLinecap="round" />
-              {deg(S.rs.x + 30 * u, S.rs.y + 4 * u, shoulderDeg, c)}{dot(S.ls, c, "LS")}{dot(S.rs, c, "RS", "l")}</g>);
+              {phase.key === "rounded"
+                ? <>{deg(S.ls.x + 4 * u, S.ls.y + 96 * u, shoulderDeg, c, "end")}{dot(S.ls, c, "LS", "l")}{dot(S.rs, c, "RS", "l")}</>
+                : <>{deg(S.rs.x + 30 * u, S.rs.y + 4 * u, shoulderDeg, c)}{dot(S.ls, c, "LS")}{dot(S.rs, c, "RS", "l")}</>}</g>);
           }
           return out;
         })()}
