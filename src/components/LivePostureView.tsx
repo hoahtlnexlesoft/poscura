@@ -10,26 +10,26 @@ import photoShoulder from "@/assets/live-shoulder.jpg";
 import photoLean from "@/assets/live-lean.jpg";
 
 /* ---------- real-person photos (941 × 1672, 9:16), one per posture, with the measured points on each ---------- */
-// one woman at a night desk, seen from the desk camera and mirrored like the real app's selfie view (her left side on the left)
+// one woman in a night office, seen like the real app: a phone low on the desk looking up, her body at three-quarters, mirrored (her left side on the left)
 type Shot = "good" | "tilt" | "rounded" | "shoulder" | "lean";
 type Pt = { x: number; y: number };
 // keypoints the real app draws (PW × PH photo space): Tragus (ear), C7 (base of the neck), Mid hip, LS / RS (shoulders)
 const SHOTS: Record<Shot, { src: string; tragus: Pt; c7: Pt; midhip: Pt; ls: Pt; rs: Pt }> = {
-  good: { src: photoGood, tragus: { x: 760, y: 830 }, c7: { x: 690, y: 1085 }, midhip: { x: 690, y: 1720 }, ls: { x: 420, y: 1075 }, rs: { x: 960, y: 1060 } }, // upright
-  tilt: { src: photoTilt, tragus: { x: 684, y: 836 }, c7: { x: 712, y: 1088 }, midhip: { x: 732, y: 1727 }, ls: { x: 345, y: 1105 }, rs: { x: 1008, y: 1064 } }, // head tilted to her left, neck bent forward
-  rounded: { src: photoRounded, tragus: { x: 760, y: 790 }, c7: { x: 698, y: 1064 }, midhip: { x: 732, y: 1720 }, ls: { x: 414, y: 1105 }, rs: { x: 981, y: 1078 } }, // shoulders rolled forward
-  shoulder: { src: photoShoulder, tragus: { x: 520, y: 745 }, c7: { x: 650, y: 1000 }, midhip: { x: 650, y: 1800 }, ls: { x: 282, y: 1025 }, rs: { x: 930, y: 1119 } }, // left shoulder riding higher
-  lean: { src: photoLean, tragus: { x: 622, y: 815 }, c7: { x: 548, y: 1095 }, midhip: { x: 739, y: 1720 }, ls: { x: 290, y: 1060 }, rs: { x: 860, y: 1030 } }, // leaning to her left
+  good: { src: photoGood, tragus: { x: 865, y: 948 }, c7: { x: 819, y: 1119 }, midhip: { x: 837, y: 1800 }, ls: { x: 580, y: 1174 }, rs: { x: 1078, y: 1196 } }, // sitting back, settled
+  tilt: { src: photoTilt, tragus: { x: 615, y: 925 }, c7: { x: 645, y: 1155 }, midhip: { x: 746, y: 1763 }, ls: { x: 396, y: 1230 }, rs: { x: 948, y: 1137 } }, // head tilted to her left, neck bent forward
+  rounded: { src: photoRounded, tragus: { x: 642, y: 916 }, c7: { x: 691, y: 1155 }, midhip: { x: 857, y: 1800 }, ls: { x: 432, y: 1238 }, rs: { x: 965, y: 1205 } }, // shoulders rolled forward
+  shoulder: { src: photoShoulder, tragus: { x: 865, y: 948 }, c7: { x: 819, y: 1119 }, midhip: { x: 837, y: 1800 }, ls: { x: 580, y: 1174 }, rs: { x: 1078, y: 1196 } }, // left shoulder riding higher
+  lean: { src: photoLean, tragus: { x: 606, y: 902 }, c7: { x: 598, y: 1147 }, midhip: { x: 857, y: 1785 }, ls: { x: 431, y: 1214 }, rs: { x: 1020, y: 1159 } }, // leaning to her left
 };
 const shotFor = (key: string): Shot => (key === "tilt" || key === "rounded" || key === "shoulder" || key === "lean" ? key : "good");
 // photo space: the 941 × 1672 photos drawn at PW × PH
 const PW = 1300, PH = 2310;
 // framing in photo units: 9:16 around the person (head to feet; a shorter frame keeps the top, so the head stays near the coaching card); 4:3 for the open foldable (head to seat, pulled back on the left for the coaching card); 5:4 card header (first login): head and shoulders
 // card header (media): each photo is shifted so the top of the head sits just under the coaching card, whatever the pose
-const HEAD_TOP: Record<Shot, number> = { good: 546, tilt: 594, rounded: 580, shoulder: 514, lean: 580 };
+const HEAD_TOP: Record<Shot, number> = { good: 727, tilt: 742, rounded: 705, shoulder: 727, lean: 750 };
 const MEDIA_HEAD_Y = 545;
 // the shots are centred on the person, so each is nudged right to sit in the middle of the tall crop
-const DX: Record<Shot, number> = { good: 70, tilt: 60, rounded: 70, shoulder: 70, lean: 100 };
+const DX: Record<Shot, number> = { good: -130, tilt: 110, rounded: 60, shoulder: -130, lean: 80 };
 // Dashboard pane: where the top of the head sits (px from the top of the frame) — lower when the coaching card is taller or the Tragus label sits above the ear
 const HEAD_AT: Record<Shot, number> = { good: 64, tilt: 84, rounded: 70, shoulder: 70, lean: 70 }; // px below the frame's top edge (just under the coaching card)
 const VB_TALL = "207 345 1040 1849", VB_WIDE = "-138 442 1438 1079", VB_MEDIA = "110 318 1209 967", VB_BACKDROP = `0 0 ${PW} ${PH}`;
